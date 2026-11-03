@@ -2,3 +2,10 @@
 .Rhistory
 .RData
 .Ruserdata
+
+# Large raw shapefiles / boundary data
+data/shape/
+.DS_Store
+/archive
+/.claude
+.DS_Store
