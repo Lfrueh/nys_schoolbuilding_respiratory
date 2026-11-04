@@ -1,18 +1,11 @@
 default:
   base_paths:
-    drive: !expr path.expand(
-        if (.Platform$OS.type == "windows") {
-          "~/OneDrive - Drexel University/01_Research"
-        } else {
-          "~/Library/CloudStorage/OneDrive-DrexelUniversity/01_Research"
-        }
-      )
     encrypted: !expr if (.Platform$OS.type == "windows") {
         "//files.drexel.edu/encrypted/SOPH-EOH/CloughertyLab/data2 Active encrypted"
       } else {
         "/Volumes/SOPH-EOH/CloughertyLab/data2 Active encrypted"
       }
-  
+
   project_subpaths:
     active: "active/dissertation/data"
     archived: "archived/dissertation/data"

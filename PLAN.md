@@ -1,6 +1,6 @@
 # Plan: school crosswalks for BG x age x school year
 
-Goal: for every 2010 block group (BG) x age x school year (non-NYC NY, 2005-2019), give four ways to
+Goal: for every 2010 block group (BG) x age x school year (non-NYC NY, school years ending 2005-2020), give four ways to
 assign CCD schools, to be joined later to health records (by BG, age, year) and to the BCS building
 quality data (via `ncessch`). Age = grade + 5 (age 5 = K, age 17 = grade 12).
 Year = school year end (`sch_yr_end`); the calendar-year -> school-year mapping is done downstream.
@@ -19,7 +19,7 @@ Draft for review. Nothing here has been run yet.
 | Building quality | `nysed_bcs_2005_2015/03_clean_data/data_rds/bcs_building_year.rds` (has `ncessch`) | Joined later; not needed to build crosswalks |
 
 ## Script flow (`R/`, helpers in `R/helper_functions/`)
-1. `00_pull_ccd.R` - school directory (location, level, charter/BOCES flags) and grade enrollment, 2005-2019, non-NYC.
+1. `00_pull_ccd.R` - school directory (location, level, charter/BOCES flags) and grade enrollment, 2005-2020, non-NYC.
 2. `01_prep_geography.R` - 2010 BGs, centroids, district polygons by year; project to one CRS (UTM 18N).
 3. `02_assign_districts.R` - BG x grade x year -> district(s) serving that grade, with % BG area overlap.
 4. `03_build_candidates.R` - within each BG x grade x year x district: every school with grade enrollment > 0,
@@ -70,4 +70,7 @@ distance distribution, % BG-grade-years by district overlap flag, % with no scho
 | `04_method_ab_weights.R` | `data/crosswalks/A`, `B_a1_b1`, `B_a1_b2` |
 | `05_method_c_nearest.R` | `data/crosswalks/C` (ties broken at random) |
 | `06_validate_sabs.R`, `07_method_d_tuned.R` | `data/validation/sabs_truth_2014.rds`, `data/crosswalks/D` |
-| `08_summarize_crosswalks.R` | `results/summary_stats/crosswalk_{coverage,agreement,distance}.csv` |
+| `08_summarize_crosswalks.R` | `results/data_prep/school_crosswalks/crosswalk_{coverage,agreement,distance}.csv` |
+| `00b_pull_ccd_covariates.R` | `data/ccd/ccd_school_covariates.rds` (locale, Title I, lunch, race shares; used only by the EDA) |
+| `00c_clean_open_enrollment.R` | `data/ccd/district_open_enrollment.rds` (open_enrollment Y/N + confidence flag per CCD district-year, from `data/district_openenrollment_info.xlsx`) |
+| `R/04_run_analysis/03_eda_report.Rmd` | HTML report in `results/analytic/` (needs the encrypted drive for sections 5-9) |

@@ -1,0 +1,1620 @@
+---
+title: "School building quality and respiratory visits: data and assignment overview"
+subtitle: "Non-NYC New York, school-age visits 2005-2019"
+author: "Lisa Frueh"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+    toc_float: true
+    number_sections: true
+    code_folding: hide
+    self_contained: true
+    df_print: paged
+# Knit button: writes the HTML to results/analytic/ and, only if pandoc is not
+# found, points to RStudio's bundled copy.
+knit: >
+  (function(input, ...) {
+    if (!rmarkdown::pandoc_available()) {
+      Sys.setenv(RSTUDIO_PANDOC = "/Applications/RStudio.app/Contents/Resources/app/quarto/bin/tools/aarch64")
+    }
+    rmarkdown::render(input,
+                      output_dir = file.path(dirname(dirname(dirname(input))),
+                                             "results", "analytic"),
+                      envir = globalenv())
+  })
+---
+
+<!--
+HOW TO RENDER (from any working directory, in R, drive mounted):
+  rmarkdown::render(here::here("R", "04_run_analysis", "03_eda_report.Rmd"),
+                    output_dir = here::here("results", "analytic"))
+Run after R/03_prep_school_data/00b_pull_ccd_covariates.R,
+00c_clean_open_enrollment.R and 09_*.R and, for sections 5-10,
+R/04_run_analysis/01_build_analytic_dataset.R (both parts).
+Everything is a count or a summary: nothing here changes the data. Individual
+health records stay on the drive; the report only holds aggregated tables.
+Each plot or table is preceded by the question it answers.
+-->
+
+```{r setup, include=FALSE}
+# Libraries up top; paths through here::here() so the report knits from
+# anywhere inside the project
+library(arrow)
+library(tidyverse)
+library(scales)
+library(patchwork)
+library(lubridate)
+library(knitr)
+library(here)
+
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      fig.width = 9, fig.height = 5, dpi = 110)
+theme_set(theme_minimal(base_size = 11))
+
+source(here("R", "00_helper_functions", "sparcs_paths.R"))
+
+## Paths ----
+LF_PATH <- tryCatch(sparcs_path("lf-dissertation-data"), error = \(e) NA_character_)
+HAVE_DRIVE <- !is.na(LF_PATH) && dir.exists(LF_PATH)
+
+HEALTH_PATH <- file.path(LF_PATH, "health-only")
+AIM2_PATH <- file.path(LF_PATH, "analytic_aim2")
+BCS_PATH <- file.path(LF_PATH, "analytic_bcs")
+
+# analytic_aim2 (respiratory cases and controls with exposures) and
+# analytic_bcs (the same rows with building quality) exist only after
+# 01_build_analytic_dataset.R has run
+HAVE_AIM2 <- HAVE_DRIVE && dir.exists(AIM2_PATH)
+HAVE_BCS <- HAVE_AIM2 && dir.exists(BCS_PATH)
+
+VARS_PATH <- here("data", "analytic_vars")
+XWALK_PATH <- here("data", "crosswalks")
+RES_DIR <- here("results", "data_prep", "school_crosswalks")
+COV_FILE <- here("data", "ccd", "ccd_school_covariates.rds")
+OE_FILE <- here("data", "ccd", "district_open_enrollment.rds")
+HAVE_COV <- file.exists(COV_FILE)
+HAVE_OE <- file.exists(OE_FILE)
+
+## Constants ----
+METHODS <- c("A", "B_a1_b1", "B_a1_b2", "C", "D")
+METHOD_LABELS <- c(
+  A = "A: district, enrollment-weighted",
+  B_a1_b1 = "B1: district, enrollment + distance (beta 1)",
+  B_a1_b2 = "B2: district, enrollment + distance (beta 2)",
+  C = "C: nearest school",
+  D = "D: tuned score, one school"
+)
+method_factor <- \(x) factor(x, levels = METHODS, labels = METHOD_LABELS[METHODS])
+
+# 0/1 flags (shares for the weighted-average methods) and the covariate
+BQ_FLAGS <- c("heating_poor", "cooling_none_or_poor", "hvac_poor",
+              "moisture_poor", "ventilation_poor_adj", "leaks_any",
+              "intake_hazard_flag")
+BQ_VARS <- c(BQ_FLAGS, "bldg_age")
+
+# One school year per survey wave (school year = wave year; waves carry
+# forward: 2005 wave -> 2005-2009, 2010 -> 2010-2014, 2015 -> 2015-2020)
+WAVE_YEARS <- c(2005, 2010, 2015)
+
+# ICD-9 to ICD-10 switch in the hospital data
+ICD10_START <- as.Date("2015-10-01")
+
+## Colors ----
+# Three clearly different hues for the survey years (colorblind-safe), and one
+# hue per assignment method
+WAVE_COLORS <- c(`2005` = "#D55E00", `2010` = "#009E73", `2015` = "#0072B2")
+METHOD_COLORS <- setNames(
+  c("#E69F00", "#56B4E9", "#009E73", "#D55E00", "#CC79A7"),
+  METHOD_LABELS[METHODS]
+)
+
+## Helpers ----
+drive_note <- function(need = c("drive", "aim2", "bcs")) {
+  need <- match.arg(need)
+  ok <- switch(need, drive = HAVE_DRIVE, aim2 = HAVE_AIM2, bcs = HAVE_BCS)
+  if (!ok) {
+    cat("> **Placeholder:** this section needs",
+        switch(need,
+               drive = "the encrypted drive (health data)",
+               aim2 = "`analytic_aim2` (01_build_analytic_dataset.R, part 1)",
+               bcs = "`analytic_bcs` and `analytic_aim2` (01_build_analytic_dataset.R)"),
+        "and they were not found when the report was rendered.",
+        "The code below runs when they are.\n")
+  }
+}
+
+# Quartiles of a variable, with equal values in the same group; Q4 = highest
+quartile <- \(x) cut(percent_rank(x), c(-Inf, .25, .5, .75, Inf),
+                     labels = paste0("Q", 1:4), include.lowest = TRUE)
+
+# p-value of a Spearman correlation from its large-sample t approximation
+# (the same test cor.test() uses when there are ties and many observations)
+rho_p <- \(r, n) 2 * pt(-abs(r * sqrt((n - 2) / pmax(1 - r^2, 1e-12))), df = n - 2)
+
+# Correlation heat map: significant values (Holm-adjusted p < 0.05 across all
+# tests in the figure) are bold and boxed. Cases in the same block group and
+# year share exposure and building values, so p-values are too small; read
+# "significant" as "clearly not zero", not as an effect size.
+plot_corr <- function(tab, x, y, limit = 0.5) {
+  ggplot(tab, aes(x = {{ x }}, y = {{ y }}, fill = rho)) +
+    geom_tile(aes(color = sig), linewidth = 0.9) +
+    geom_text(aes(label = sprintf("%.2f", rho),
+                  fontface = ifelse(sig, "bold", "plain")), size = 3) +
+    scale_color_manual(values = c(`TRUE` = "black", `FALSE` = "transparent"),
+                       guide = "none") +
+    scale_fill_gradient2(low = "#b2182b", mid = "white", high = "#2166ac",
+                         limits = c(-limit, limit), oob = squish,
+                         name = "Spearman") +
+    labs(x = NULL, y = NULL,
+         caption = "Bold and boxed = significant (Holm-adjusted p < 0.05).") +
+    theme(axis.text.x = element_text(angle = 40, hjust = 1))
+}
+
+add_sig <- \(tab) tab |>
+  mutate(p = rho_p(rho, n), sig = p.adjust(p, "holm") < 0.05)
+```
+
+```{r school-data}
+# CCD school directory (non-NYC, kept schools) with the optional covariates
+schools <- readRDS(here("data", "ccd", "ccd_schools.rds")) |>
+  filter(is.na(exclude_reason), nyc == 0) |>
+  mutate(
+    school_level = factor(school_level, levels = 1:4,
+                          labels = c("Primary", "Middle", "High", "Other"))
+  )
+
+if (HAVE_COV) {
+  covs <- readRDS(COV_FILE)
+
+  # Locale is stable for a school, and the portal has none for the earliest
+  # years, so a missing locale takes the school's most common one
+  school_locale <- covs |>
+    filter(!is.na(locale_group)) |>
+    count(ncessch, locale_group) |>
+    slice_max(n, by = ncessch, with_ties = FALSE) |>
+    select(ncessch, locale_group_any = locale_group)
+
+  covs <- covs |>
+    left_join(school_locale, by = "ncessch") |>
+    mutate(locale_group = coalesce(locale_group, locale_group_any)) |>
+    select(-locale_group_any)
+
+  schools <- left_join(schools, covs, by = c("ncessch", "sch_yr_end"))
+} else {
+  schools <- mutate(schools, locale_group = NA_character_, title_i = NA_integer_,
+                    pct_frl = NA_real_, pct_white = NA_real_,
+                    pct_black = NA_real_, pct_hispanic = NA_real_)
+}
+schools <- mutate(schools,
+                  locale_group = factor(locale_group,
+                                        levels = c("city", "suburb", "town", "rural")))
+
+# One row per school and school year: building quality (with the share filled
+# from another survey wave) joined to the school's CCD characteristics
+school_bq <- readRDS(file.path(VARS_PATH, "school_year_values.rds")) |>
+  inner_join(schools, by = c("ncessch", "sch_yr_end"))
+```
+
+# Overview
+
+This report describes the pieces of the analytic dataset in the order they are
+built. Each figure or table is preceded by the question it answers.
+
+2. what the building quality (BQ) variables mean,
+3. which kinds of schools have which building quality,
+4. how schools are assigned to block groups (four ways),
+5. the overall health burden (all diagnoses),
+6. the respiratory visits in the analytic data,
+7. coverage and missing values by assignment type,
+8. how confident the assignments are, including open enrollment districts, and
+   whether that varies by outcome, school level and urban vs rural,
+9. how building quality relates to the exposures (PM2.5, temperature) of the
+   cases it is assigned to.
+
+```{r drive-status, results="asis"}
+cat("- Encrypted drive:", if (HAVE_DRIVE) "**mounted**." else
+      "**not mounted**: sections 5-9 show only what can be built from project data; case-level parts are placeholders.", "\n")
+cat("- Analytic datasets (`analytic_aim2`, `analytic_bcs`):",
+    if (HAVE_BCS) "**found**." else if (HAVE_AIM2) "**`analytic_aim2` found, `analytic_bcs` missing**: run part 2 of 01_build_analytic_dataset.R." else "**not found**.", "\n")
+cat("- CCD covariates (locale, lunch, race):",
+    if (HAVE_COV) "**found**." else
+      "**missing**: run `R/03_prep_school_data/00b_pull_ccd_covariates.R`.", "\n")
+cat("- District open enrollment:",
+    if (HAVE_OE) "**found**." else
+      "**missing**: run `R/03_prep_school_data/00c_clean_open_enrollment.R`.", "\n")
+```
+
+# Building quality variables: definitions
+
+Building quality comes from the NYS Building Condition Survey (BCS), done in
+2005, 2010 and 2015 (`nysed_bcs_2005_2015`). Buildings are linked to CCD
+schools, collapsed to one value per school and survey wave, and then to one
+value per school and school year. All variables are coded so that **1 = the
+unfavorable condition**.
+
+**Question: what does each building quality variable measure, and which
+exposure is it meant to modify?**
+
+```{r definitions}
+tribble(
+  ~Variable, ~`Meant to modify`, ~Definition,
+  "heating_poor", "Temperature",
+  "Worst of the heat generation, heating fuel and piped distribution ratings is Unsatisfactory or Non-functional. Ratings are the *derived* ones (see below).",
+  "cooling_none_or_poor", "Temperature",
+  "No cooling in the building, or the worst of the cooling, ducted distribution and air handling ratings is Unsatisfactory or Non-functional.",
+  "hvac_poor", "Temperature",
+  "Either heating_poor or cooling_none_or_poor. Because 'no cooling' counts, it is positive for most buildings (about 60-70%), so it separates schools less than the others.",
+  "moisture_poor", "PM2.5 (IAQ)",
+  "IAQ moisture rating is Poor after the downgrade rule below.",
+  "ventilation_poor_adj", "PM2.5 (IAQ)",
+  "IAQ ventilation rating is Poor after the downgrade rule below.",
+  "leaks_any", "PM2.5 (IAQ)",
+  "Any reported water leak or condensation problem (roof, windows, pipes, etc.).",
+  "intake_hazard_flag", "PM2.5 (IAQ)",
+  "Fresh-air intake near a bus lane, garbage or truck area (2005 and 2010); intake location rated a hazard (2015).",
+  "bldg_age", "Covariate",
+  "Survey year minus year built, floored at 0 and capped at 150 years; implausible years built are set to missing."
+) |>
+  kable()
+```
+
+**Derived ratings.** The as-reported ratings were adjusted because the survey's
+own ratings looked too generous:
+
+- *Remaining life.* A building system rated Excellent or Satisfactory with a
+  reported remaining life at or below the cutoff is downgraded to Unsatisfactory.
+  The cutoff is 5 years, and 3 years for the heating components (with 5 years,
+  about 45% of buildings were flagged as poor).
+- *Moisture and ventilation.* A Fair rating that comes with two or more signs
+  of trouble becomes Poor (moisture: leaks, mold/stains/odors, foundation water;
+  ventilation: dampers not working, outside air inadequate, intakes blocked,
+  duct or intake debris). Only Poor is used as the flag.
+
+**From building to school to cell.**
+
+1. *Building to school.* A building belongs to the CCD school it was matched to.
+   A school that shares a campus building with other schools also gets that
+   building if it has none of its own (`campus_link`).
+2. *Several buildings.* A school's value is the share of its buildings with the
+   flag, weighted by gross square feet (only buildings with an answer).
+3. *Missing values.* A school with no value in a wave takes the value from its
+   nearest other wave (ties go to the earlier wave). Every variable has a
+   `_filled` indicator, and `_obs` gives the share of the cell's weight that was
+   observed, so results can be rerun without filled values.
+4. *Wave to school year.* A school year uses the most recent wave at or before
+   it (2005 wave: school years 2005-2009; 2010: 2010-2014; 2015: 2015-2020).
+5. *School to block group.* The assignment methods in section 4 decide which
+   schools a block group x age x school year cell gets; the cell's value is the
+   weighted average over them (for A and B) or the single school's value (C and
+   D). Weights are rescaled over schools that have a value.
+
+**Question: how common is each condition among schools in the three survey
+years, and how much of each value was filled in from another wave?**
+
+```{r school-prevalence}
+# School-level prevalence in the wave years, and the share of those values that
+# were filled from another wave
+prev <- school_bq |>
+  filter(sch_yr_end %in% WAVE_YEARS) |>
+  summarize(
+    schools = n(),
+    across(all_of(BQ_VARS), \(x) mean(x, na.rm = TRUE)),
+    .by = sch_yr_end
+  )
+
+filled <- school_bq |>
+  filter(sch_yr_end %in% WAVE_YEARS) |>
+  summarize(across(paste0(BQ_VARS, "_filled"), \(x) 100 * mean(x, na.rm = TRUE)),
+            .by = sch_yr_end) |>
+  rename_with(\(x) sub("_filled$", "", x), -sch_yr_end)
+
+bind_rows(
+  prev |> mutate(measure = "mean (share of schools; years for bldg_age)"),
+  filled |> mutate(measure = "% of values filled from another wave")
+) |>
+  select(measure, sch_yr_end, everything()) |>
+  arrange(measure, sch_yr_end) |>
+  mutate(across(where(is.numeric) & !c(sch_yr_end, schools), \(x) round(x, 2))) |>
+  kable(caption = "Building quality at the school level in the survey years (kept non-NYC CCD schools)")
+```
+
+# Building quality by school characteristics
+
+School-level values (not yet assigned to block groups) in the three survey
+years, against what the CCD says about the school. The bar charts show the
+share of schools with each condition. **All condition panels share the same
+0-100% axis**, so the bars can be compared across conditions as well as across
+groups; building age is in the tables.
+
+```{r school-char-helpers}
+# Mean of each BQ variable (schools, and weighted by enrollment) by a grouping
+# variable, in the survey years
+bq_by_group <- function(data, group) {
+  data |>
+    filter(sch_yr_end %in% WAVE_YEARS, !is.na({{ group }})) |>
+    pivot_longer(all_of(BQ_VARS), names_to = "variable", values_to = "value") |>
+    filter(!is.na(value)) |>
+    summarize(
+      n_schools = n(),
+      schools = mean(value),
+      students = weighted.mean(value, w = pmax(coalesce(enrollment, 0), 1)),
+      .by = c(sch_yr_end, {{ group }}, variable)
+    ) |>
+    mutate(variable = factor(variable, levels = BQ_VARS))
+}
+
+# Same 0-100% axis in every panel; one color per survey year
+plot_bq_group <- function(tab, group, xlab) {
+  tab |>
+    filter(variable != "bldg_age") |>
+    ggplot(aes(x = {{ group }}, y = schools, fill = factor(sch_yr_end))) +
+    geom_col(position = "dodge") +
+    facet_wrap(~variable, nrow = 2) +
+    scale_y_continuous(labels = label_percent(), limits = c(0, 1),
+                       expand = expansion(mult = c(0, 0.02))) +
+    scale_fill_manual(values = WAVE_COLORS, name = "School year") +
+    labs(x = xlab, y = "Share of schools with the condition") +
+    theme(axis.text.x = element_text(angle = 30, hjust = 1))
+}
+```
+
+## School level and size
+
+**Question: do primary, middle and high schools differ in building quality?**
+(School level is the CCD's classification of the school.)
+
+```{r char-level}
+by_level <- bq_by_group(school_bq, school_level)
+plot_bq_group(by_level, school_level, "School level (CCD)")
+```
+
+**Question: how old are the buildings of each school level?**
+
+```{r char-level-age}
+by_level |>
+  filter(variable == "bldg_age") |>
+  select(sch_yr_end, school_level, n_schools, `mean building age` = schools) |>
+  mutate(`mean building age` = round(`mean building age`, 1)) |>
+  kable(caption = "Building age (years) by school level")
+```
+
+**Question: is building quality related to school size?** *Enrollment quartile*
+is the quartile of the school's **total number of students enrolled** (CCD
+enrollment, all grades) among the non-NYC schools of the same school year; Q1 =
+smallest quarter of schools, Q4 = largest. The table gives the student counts
+that bound each quartile.
+
+```{r char-size}
+enroll <- school_bq |>
+  filter(sch_yr_end %in% WAVE_YEARS, !is.na(enrollment), enrollment > 0) |>
+  mutate(enrollment_q = quartile(enrollment), .by = sch_yr_end)
+
+enroll |>
+  summarize(`fewest students` = min(enrollment), `most students` = max(enrollment),
+            schools = n(), .by = c(sch_yr_end, enrollment_q)) |>
+  arrange(sch_yr_end, enrollment_q) |>
+  kable(caption = "Students enrolled in the schools of each enrollment quartile")
+
+enroll |>
+  bq_by_group(enrollment_q) |>
+  plot_bq_group(enrollment_q, "Enrollment quartile (total students, within school year)")
+```
+
+## Urban vs rural, Title I, lunch and race
+
+**Definitions.**
+
+- *Locale:* the CCD urban-centric locale of the school, grouped as city, suburb,
+  town or rural (NCES locale codes 11-13, 21-23, 31-33, 41-43).
+- *Title I:* the school gets federal Title I money for schools with many
+  low-income students. "Title I" here means the CCD lists the school as a
+  Title I school or as eligible for Title I (targeted assistance, schoolwide
+  program or eligible without a program: CCD status codes 1-5); "Not Title I" is
+  status 6. The CCD has no Title I status for school years 2005-2010 or 2013 in
+  this pull, so only 2015 has a bar in the Title I figure.
+- *Free or reduced-price lunch (FRL) quartile:* quartile of the school's
+  percent of enrolled students receiving free or reduced-price lunch (Q4 =
+  highest poverty). Not reported for every school-year.
+- *Non-Hispanic white quartile:* quartile of the school's percent of students
+  who are white and not Hispanic (the CCD race categories are mutually
+  exclusive, with Hispanic its own category).
+
+**Question: is building quality different in city, suburban, town and rural
+schools?**
+
+```{r char-locale, eval=HAVE_COV}
+school_bq <- school_bq |>
+  mutate(
+    title_i_lbl = factor(title_i, levels = c(0, 1),
+                         labels = c("Not Title I", "Title I")),
+    frl_q = quartile(pct_frl), white_q = quartile(pct_white),
+    .by = sch_yr_end
+  )
+
+bq_by_group(school_bq, locale_group) |>
+  plot_bq_group(locale_group, "Locale")
+```
+
+**Question: do Title I schools have poorer building quality than other
+schools?**
+
+```{r char-titlei, eval=HAVE_COV}
+bq_by_group(school_bq, title_i_lbl) |>
+  plot_bq_group(title_i_lbl, "Title I status")
+```
+
+**Question: is building quality worse in schools where more students receive
+free or reduced-price lunch?**
+
+```{r char-frl, eval=HAVE_COV}
+bq_by_group(school_bq, frl_q) |>
+  plot_bq_group(frl_q, "Free or reduced-price lunch quartile (Q4 = highest share)")
+```
+
+**Question: is building quality related to the share of non-Hispanic white
+students?**
+
+```{r char-white, eval=HAVE_COV}
+bq_by_group(school_bq, white_q) |>
+  plot_bq_group(white_q, "Non-Hispanic white share quartile (Q4 = highest share)")
+```
+
+**Question: for how many schools do we have each CCD characteristic?** (The
+plots above only use schools with a value.)
+
+```{r char-covariate-missing, eval=HAVE_COV}
+school_bq |>
+  filter(sch_yr_end %in% WAVE_YEARS) |>
+  summarize(across(c(locale_group, title_i, pct_frl, pct_white),
+                   \(x) round(100 * mean(!is.na(x)))),
+            n_schools = n(), .by = sch_yr_end) |>
+  kable(caption = "% of schools with each CCD covariate")
+```
+
+## Correlations with the continuous characteristics
+
+**Question: which school characteristics move together with building quality?**
+Spearman correlation (flags are 0/1 or shares and the characteristics are
+skewed), one value per school in each survey year. **Bold and boxed values are
+statistically significant** (Holm-adjusted p < 0.05 over all 120 tests); with
+about 2,500 schools per year even small correlations are significant, so look at
+the size too.
+
+```{r char-correlation, eval=HAVE_COV, fig.height=4.5, fig.width=11}
+school_bq |>
+  filter(sch_yr_end %in% WAVE_YEARS) |>
+  select(sch_yr_end, all_of(BQ_VARS), enrollment, pct_frl, pct_white, pct_black,
+         pct_hispanic) |>
+  pivot_longer(c(enrollment, pct_frl, pct_white, pct_black, pct_hispanic),
+               names_to = "characteristic", values_to = "x") |>
+  pivot_longer(all_of(BQ_VARS), names_to = "variable", values_to = "y") |>
+  filter(!is.na(x), !is.na(y)) |>
+  summarize(rho = cor(x, y, method = "spearman"), n = n(),
+            .by = c(sch_yr_end, characteristic, variable)) |>
+  add_sig() |>
+  mutate(variable = factor(variable, levels = BQ_VARS)) |>
+  plot_corr(variable, characteristic) +
+  facet_wrap(~sch_yr_end, nrow = 1)
+```
+
+**Question: does building age line up with the other flags?** (It is also a
+building quality variable, so this matters when the flags are used as
+modifiers.) Spearman correlation by survey year; **bold = significant**
+(Holm-adjusted p < 0.05).
+
+```{r char-bldgage}
+school_bq |>
+  filter(sch_yr_end %in% WAVE_YEARS) |>
+  select(sch_yr_end, all_of(BQ_VARS)) |>
+  pivot_longer(all_of(BQ_FLAGS), names_to = "variable", values_to = "flag") |>
+  filter(!is.na(flag), !is.na(bldg_age)) |>
+  summarize(rho = cor(bldg_age, flag, method = "spearman"), n = n(),
+            .by = c(sch_yr_end, variable)) |>
+  add_sig() |>
+  mutate(value = if_else(sig, paste0("**", sprintf("%.2f", rho), "**"),
+                         sprintf("%.2f", rho))) |>
+  select(variable, sch_yr_end, value) |>
+  pivot_wider(names_from = sch_yr_end, values_from = value) |>
+  kable(caption = "Spearman correlation of building age with each flag (bold = significant)")
+```
+
+# School to block group assignment types
+
+The goal is one school-based value for every 2010 block group (BG) x age x
+school year cell. Age = grade + 5 (age 5 = K, age 17 = grade 12), and the school
+year is the year it ends. For each cell:
+
+1. **District.** Every district serving the grade whose boundary overlaps the
+   BG by at least 1% is kept; the one with the largest overlap is the primary
+   district. The flag says how much of the BG it covers: Excellent (> 95%),
+   Good (> 75%), Fair (> 50%), Poor (50% or less). If the primary district has
+   no school for the grade, the next district is used (`district_fallback`).
+   District boundaries are from the year of the cell, or the nearest year
+   available (2005 and 2007 use the 2006 and 2008 files). BG boundaries are
+   always 2010.
+2. **Candidate schools.** Every school in that district with grade-level
+   enrollment above 0 (charter, BOCES and special-education schools are dropped).
+   `defacto` marks a district with only one such school. `dist_m` is the
+   distance from the BG's population-weighted centroid to the school.
+3. **Assignment**, four ways:
+
+**Question: what are the four assignment types and how do they differ?**
+
+```{r method-table}
+tribble(
+  ~Type, ~`Unit assigned`, ~Rule, ~`Weights / parameters`,
+  "A", "All schools of the district (weighted average)",
+  "Schools share the cell in proportion to their enrollment in the grade.",
+  "weight = grade enrollment / district grade enrollment. Same for every BG of the district.",
+  "B1, B2", "All schools of the district (weighted average)",
+  "Like A, but nearer schools count more.",
+  "weight ~ enrollment^alpha x (1 / distance)^beta, normalized in the BG. alpha = 1; beta = 1 (B1) or 2 (B2).",
+  "C", "One school per cell",
+  "The school nearest the BG's population-weighted centroid (ties broken at random).",
+  "weight = 1.",
+  "D", "One school per cell",
+  "The school with the largest B-style score, with alpha and beta tuned to match the SABS attendance boundaries (2013-14, split by district into train and test).",
+  "weight = 1; global alpha = 1, beta = 2."
+) |>
+  kable()
+```
+
+**Reading the two families.** A and B are district-level averages: they never
+claim to know which school a child attended, they average the district's
+schools and so give smoother values that depend less on school choice or
+centroid placement. C and D try to link each case to one school, which uses
+more of the geography but is wrong whenever the nearest or highest-scored school
+is not the one the child attended. For C and D, a building quality value is a
+single school's value (0 or 1 for the flags); for A and B it is a share.
+
+## A worked example
+
+**Question: for one block group and grade, which schools does each type give
+weight to?**
+
+```{r example-cell}
+# One cell in 2015 with 3-5 candidate schools in an Excellent district, so the
+# methods visibly disagree. The seed only picks which cell to show.
+set.seed(2024)
+example_cell <- open_dataset(here("data", "candidates")) |>
+  filter(sch_yr_end == 2015, age == 10, overlap_flag == "Excellent",
+         !district_fallback, n_candidates %in% 3:5) |>
+  select(bg_id, age, sch_yr_end) |>
+  distinct() |>
+  collect() |>
+  slice_sample(n = 1)
+
+get_xwalk <- \(m) {
+  open_dataset(file.path(XWALK_PATH, m)) |>
+    filter(sch_yr_end == example_cell$sch_yr_end, age == example_cell$age,
+           bg_id == example_cell$bg_id) |>
+    collect()
+}
+
+xw <- map(set_names(METHODS), get_xwalk)
+
+xw$A |>
+  select(ncessch, grade_enrollment, dist_m, w_A = weight) |>
+  left_join(select(xw$B_a1_b1, ncessch, w_B1 = weight), by = "ncessch") |>
+  left_join(select(xw$B_a1_b2, ncessch, w_B2 = weight), by = "ncessch") |>
+  mutate(
+    C = ncessch %in% xw$C$ncessch,
+    D = ncessch %in% xw$D$ncessch
+  ) |>
+  left_join(
+    schools |> filter(sch_yr_end == example_cell$sch_yr_end) |>
+      select(ncessch, school_name),
+    by = "ncessch"
+  ) |>
+  select(school_name, grade_enrollment, `distance (km)` = dist_m,
+         w_A, w_B1, w_B2, `chosen by C` = C, `chosen by D` = D) |>
+  mutate(`distance (km)` = round(`distance (km)` / 1000, 1),
+         across(starts_with("w_"), \(x) round(x, 2))) |>
+  arrange(`distance (km)`) |>
+  kable(caption = paste0("Block group ", example_cell$bg_id, ", age ",
+                         example_cell$age, " (grade ", example_cell$age - 5,
+                         "), school year ", example_cell$sch_yr_end))
+```
+
+## How the types compare
+
+**Question: how many cells does each type cover, and how far away are the
+schools it uses?**
+
+```{r method-compare}
+coverage <- read_csv(file.path(RES_DIR, "crosswalk_coverage.csv"),
+                     show_col_types = FALSE) |>
+  filter(sch_yr_end %in% c(2005, 2010, 2015, 2020)) |>
+  transmute(method = method_factor(method), sch_yr_end, n_cells,
+            `% cells with > 1 school` = round(pct_cells_multi_school, 1))
+
+distance <- read_csv(file.path(RES_DIR, "crosswalk_distance.csv"),
+                     show_col_types = FALSE) |>
+  filter(sch_yr_end %in% c(2005, 2010, 2015, 2020)) |>
+  transmute(method = method_factor(method), sch_yr_end,
+            `median distance (km)` = round(median_dist_m / 1000, 2),
+            `95th pct distance (km)` = round(p95_dist_m / 1000, 1))
+
+left_join(coverage, distance, by = c("method", "sch_yr_end")) |>
+  kable(caption = "Cells and school distance by method (A and B: weighted average distance of the district's schools)")
+```
+
+**Question: how often do two types put the most weight on the same school?**
+(2015; 100 = always the same school.)
+
+```{r method-agreement}
+read_csv(file.path(RES_DIR, "crosswalk_agreement.csv"), show_col_types = FALSE) |>
+  filter(sch_yr_end == 2015) |>
+  mutate(m1 = method_factor(m1), m2 = method_factor(m2)) |>
+  ggplot(aes(x = m1, y = m2, fill = pct_same_top_school)) +
+  geom_tile() +
+  geom_text(aes(label = round(pct_same_top_school)), size = 3) +
+  scale_fill_gradient(low = "white", high = "#2166ac", limits = c(0, 100),
+                      name = "% same\ntop school") +
+  labs(x = NULL, y = NULL) +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+# Health data: overall burden
+
+```{r health-note, results="asis"}
+drive_note("drive")
+```
+
+This section is the **full health data**: every primary-diagnosis inpatient and
+outpatient (ED and ambulatory surgery) SPARCS visit for ages 5-17 in 2005-2019
+with a block group, non-NYC only, for **all diagnoses**. It only sets the scale.
+The respiratory visits that go into the analysis are described in section 6.
+(An inpatient stay admitted through the ED can appear in both files.)
+
+```{r health-load, eval=HAVE_DRIVE}
+# Counts are made in Arrow (nothing but the grouped counts is collected)
+icd_labels <- readRDS(here("data", "health", "icd_categories.rds")) |>
+  distinct(icd_cat, icd_cat_desc) |>
+  mutate(icd_cat = as.character(icd_cat)) |>
+  slice(1, .by = icd_cat)
+
+burden <- open_dataset(HEALTH_PATH) |>
+  filter(nyc == 0) |>
+  mutate(year = as.integer(substr(as.character(admit_dt), 1, 4)),
+         respiratory = !is.na(resp_icd_cat)) |>
+  count(year, inpt, respiratory, icd_cat) |>
+  collect() |>
+  mutate(patient = if_else(inpt == 1, "Inpatient", "Outpatient"),
+         icd_cat = as.character(icd_cat)) |>
+  left_join(icd_labels, by = "icd_cat")
+```
+
+**Question: how many school-age visits are there each year, by patient type,
+and how many of them are respiratory?**
+
+```{r health-year, eval=HAVE_DRIVE}
+burden |>
+  summarize(`All diagnoses` = sum(n), Respiratory = sum(n[respiratory]),
+            .by = c(year, patient)) |>
+  pivot_longer(c(`All diagnoses`, Respiratory), names_to = "visits",
+               values_to = "n") |>
+  ggplot(aes(x = year, y = n, color = visits)) +
+  geom_line() +
+  geom_point() +
+  facet_wrap(~patient, scales = "free_y") +
+  scale_y_continuous(labels = label_comma(), limits = c(0, NA)) +
+  scale_color_manual(values = c(`All diagnoses` = "grey40", Respiratory = "#0072B2")) +
+  labs(x = "Admit year", y = "Visits", color = NULL)
+```
+
+**Question: which diagnostic categories make up the full health data?**
+
+```{r health-cat, eval=HAVE_DRIVE}
+burden |>
+  summarize(n = sum(n), .by = c(icd_cat_desc, patient)) |>
+  mutate(icd_cat_desc = fct_reorder(coalesce(icd_cat_desc, "(not classified)"),
+                                    n, .fun = sum)) |>
+  ggplot(aes(x = n, y = icd_cat_desc, fill = patient)) +
+  geom_col(position = "dodge") +
+  scale_x_continuous(labels = label_comma()) +
+  labs(x = "Visits, 2005-2019", y = NULL, fill = NULL)
+```
+
+# Respiratory visits in the analytic data
+
+```{r resp-note, results="asis"}
+drive_note("aim2")
+```
+
+This section describes only the **cases of the analytic data**: non-NYC
+respiratory primary-diagnosis visits, ages 5-17, 2005-2019 (the case rows of
+`analytic_aim2`, one row per case). These are the visits the models will use.
+
+**Respiratory categories** (`resp_icd_cat`): *infectious* (acute upper
+respiratory infections, influenza, pneumonia, acute bronchitis/bronchiolitis),
+*noninfectious* (asthma, rhinitis) and *unspecified* (cough/wheeze/breathing
+symptoms, unspecified bronchitis, respiratory failure). `resp_group` is the
+finer group inside them.
+
+```{r resp-load, eval=HAVE_AIM2}
+resp_n <- open_dataset(AIM2_PATH) |>
+  filter(case == 1) |>
+  mutate(month = month(case_date)) |>
+  count(year, month, age, inpt, resp_icd_cat, resp_group, asthma_exacerbation) |>
+  collect() |>
+  ungroup() |>
+  mutate(
+    year = as.integer(year), month = as.integer(month),
+    date = make_date(year, month, 1),
+    age = as.integer(age),
+    age_group = cut(age, c(4, 9, 13, 17), labels = c("5-9", "10-13", "14-17")),
+    patient = if_else(inpt == 1, "Inpatient", "Outpatient"),
+    period = if_else(date < ICD10_START, "ICD-9", "ICD-10")
+  )
+```
+
+## How many cases, by year and patient type
+
+**Question: how many respiratory cases are there each year, and how do the
+three categories split between inpatient and outpatient?**
+
+```{r resp-year, eval=HAVE_AIM2}
+resp_n |>
+  summarize(n = sum(n), .by = c(year, patient, resp_icd_cat)) |>
+  ggplot(aes(x = year, y = n, fill = resp_icd_cat)) +
+  geom_col() +
+  facet_wrap(~patient, scales = "free_y") +
+  scale_y_continuous(labels = label_comma()) +
+  scale_fill_brewer(palette = "Dark2") +
+  labs(x = "Admit year", y = "Cases", fill = NULL)
+
+resp_n |>
+  summarize(n = sum(n), .by = c(year, patient)) |>
+  pivot_wider(names_from = patient, values_from = n, values_fill = 0) |>
+  mutate(Total = Inpatient + Outpatient) |>
+  kable(format.args = list(big.mark = ","), caption = "Respiratory cases by year")
+```
+
+## Categories and groups
+
+**Question: which respiratory groups are the most common, and what share are
+asthma exacerbations?**
+
+```{r resp-groups, eval=HAVE_AIM2}
+resp_n |>
+  summarize(n = sum(n), asthma_exac = sum(n[asthma_exacerbation %in% TRUE]),
+            .by = c(resp_icd_cat, resp_group, patient)) |>
+  pivot_wider(names_from = patient, values_from = c(n, asthma_exac),
+              values_fill = 0) |>
+  mutate(Total = n_Inpatient + n_Outpatient,
+         `% of all cases` = round(100 * Total / sum(Total), 1),
+         `asthma exacerbations` = asthma_exac_Inpatient + asthma_exac_Outpatient) |>
+  select(resp_icd_cat, resp_group, Inpatient = n_Inpatient, Outpatient = n_Outpatient,
+         Total, `% of all cases`, `asthma exacerbations`) |>
+  arrange(resp_icd_cat, desc(Total)) |>
+  kable(format.args = list(big.mark = ","),
+        caption = "Respiratory cases by category and group, 2005-2019")
+```
+
+## Over time and by season
+
+**Question: how do respiratory cases change from month to month, and does the
+pattern differ by category and patient type?** (The dashed line is the
+ICD-10 start, see 6.4.)
+
+```{r resp-time, eval=HAVE_AIM2}
+resp_n |>
+  summarize(n = sum(n), .by = c(date, resp_icd_cat, patient)) |>
+  ggplot(aes(x = date, y = n, color = resp_icd_cat)) +
+  geom_line() +
+  geom_vline(xintercept = ICD10_START, linetype = "dashed") +
+  facet_wrap(~patient, scales = "free_y", ncol = 1) +
+  scale_y_continuous(labels = label_comma()) +
+  scale_color_brewer(palette = "Dark2") +
+  labs(x = NULL, y = "Cases per month", color = NULL)
+```
+
+**Question: in which months of the year are cases most common for each
+category?** (Share of the category's cases falling in each calendar month, so
+the three categories are on the same axis.)
+
+```{r resp-season, eval=HAVE_AIM2}
+resp_n |>
+  summarize(n = sum(n), .by = c(month, resp_icd_cat)) |>
+  mutate(share = n / sum(n), .by = resp_icd_cat) |>
+  ggplot(aes(x = factor(month), y = share, fill = resp_icd_cat)) +
+  geom_col(position = "dodge") +
+  scale_y_continuous(labels = label_percent()) +
+  scale_fill_brewer(palette = "Dark2") +
+  labs(x = "Month", y = "Share of the category's cases", fill = NULL)
+```
+
+## The ICD-9 to ICD-10 switch
+
+**What the switch is.** Hospitals changed the diagnosis coding system on
+**1 October 2015**: visits before that date carry ICD-9-CM codes, visits from
+that date ICD-10-CM codes. The respiratory groups were defined separately in
+both systems, so a coding change could move cases between groups without any
+real change in illness.
+
+**Question: did the number of cases in any respiratory group jump or drop at
+the switch?** Each group's monthly cases, 2013-2018, one panel per group (the
+dashed line is 1 October 2015).
+
+```{r resp-switch-series, eval=HAVE_AIM2, fig.height=7}
+resp_n |>
+  filter(year %in% 2013:2018) |>
+  summarize(n = sum(n), .by = c(date, resp_group, patient)) |>
+  ggplot(aes(x = date, y = n, color = patient)) +
+  geom_line() +
+  geom_vline(xintercept = ICD10_START, linetype = "dashed") +
+  facet_wrap(~resp_group, scales = "free_y") +
+  scale_color_manual(values = c(Inpatient = "#D55E00", Outpatient = "#0072B2")) +
+  labs(x = NULL, y = "Cases per month", color = NULL)
+```
+
+**Question: how much did the average monthly number of cases change after the
+switch, by group?** Cases per month in the 33 months **after** the switch
+(Oct 2015-Jun 2018) divided by the 33 months **before** it (Jan 2013-Sep 2015).
+A ratio of 1 (dotted line) means no change; groups far from the others may have
+been affected by how the codes were mapped.
+
+```{r resp-switch-ratio, eval=HAVE_AIM2}
+window_pre <- ICD10_START %m-% months(33)
+window_post <- ICD10_START %m+% months(33) - days(1)
+
+resp_n |>
+  filter(date >= window_pre, date <= window_post) |>
+  summarize(n = sum(n), .by = c(resp_group, resp_icd_cat, patient, period)) |>
+  mutate(per_month = n / 33) |>
+  select(-n) |>
+  pivot_wider(names_from = period, values_from = per_month) |>
+  mutate(ratio = `ICD-10` / `ICD-9`) |>
+  ggplot(aes(x = ratio, y = fct_reorder(resp_group, ratio), color = resp_icd_cat)) +
+  geom_vline(xintercept = 1, linetype = "dotted") +
+  geom_point(size = 2) +
+  facet_wrap(~patient) +
+  scale_color_brewer(palette = "Dark2") +
+  labs(x = "Cases per month after / before the switch", y = NULL, color = NULL)
+```
+
+## By age
+
+**Question: how do respiratory cases distribute across ages 5-17, by category
+and patient type?**
+
+```{r resp-age, eval=HAVE_AIM2}
+resp_n |>
+  summarize(n = sum(n), .by = c(age, resp_icd_cat, patient)) |>
+  ggplot(aes(x = age, y = n, color = resp_icd_cat)) +
+  geom_line() +
+  facet_wrap(~patient, scales = "free_y") +
+  scale_x_continuous(breaks = 5:17) +
+  scale_y_continuous(labels = label_comma()) +
+  scale_color_brewer(palette = "Dark2") +
+  labs(x = "Age", y = "Cases, 2005-2019", color = NULL)
+```
+
+**Question: how do the categories split within each age group** (5-9, 10-13,
+14-17: the age groups used in the case-crossover data)?
+
+```{r resp-agegroup, eval=HAVE_AIM2}
+resp_n |>
+  summarize(n = sum(n), .by = c(age_group, resp_icd_cat)) |>
+  mutate(`% within age group` = round(100 * n / sum(n), 1), .by = age_group) |>
+  pivot_wider(names_from = resp_icd_cat,
+              values_from = c(n, `% within age group`), values_fill = 0) |>
+  kable(format.args = list(big.mark = ","),
+        caption = "Respiratory cases by age group and category")
+```
+
+## Where: block groups with cases
+
+**Question: how many block groups contribute cases, and how concentrated are
+the cases?** Few cases per block group means little information in any one
+block group's building quality value.
+
+```{r resp-bg, eval=HAVE_AIM2}
+bg_counts <- open_dataset(AIM2_PATH) |>
+  filter(case == 1) |>
+  count(year, bg_id) |>
+  collect() |>
+  ungroup()
+
+bg_counts |>
+  summarize(`block groups with a case` = n(), cases = sum(n),
+            `median cases per block group` = median(n),
+            `90th percentile` = quantile(n, 0.9),
+            `max` = max(n), .by = year) |>
+  arrange(year) |>
+  kable(format.args = list(big.mark = ","),
+        caption = "Cases per block group and year")
+```
+
+# Coverage and missing values by assignment type
+
+## Cells (block group x age x school year)
+
+**Question: for what share of block group x age x school year cells does each
+assignment type give a value, and how much of each variable is missing?** A and
+B can be missing only when none of the district's schools has a value; C and D
+when the one school has none.
+
+```{r coverage-cells}
+bq_missing_exprs <- c(
+  paste0("mean(as.integer(is.na(", BQ_VARS, "))) * 100") |>
+    setNames(paste0("miss__", BQ_VARS)),
+  paste0("mean(", BQ_VARS, "_filled, na.rm = TRUE) * 100") |>
+    setNames(paste0("filled__", BQ_VARS))
+)
+
+cell_cov <- map(METHODS, \(m) {
+  open_dataset(file.path(VARS_PATH, m)) |>
+    group_by(sch_yr_end) |>
+    summarize(n_cells = n(),
+              any_value = mean(bq_any_obs, na.rm = TRUE) * 100,
+              !!!rlang::parse_exprs(bq_missing_exprs)) |>
+    collect() |>
+    ungroup() |>
+    mutate(method = m)
+}) |>
+  list_rbind() |>
+  mutate(method = method_factor(method))
+
+cell_cov |>
+  summarize(across(c(any_value, starts_with("miss__")), \(x) round(mean(x), 2)),
+            .by = method) |>
+  rename_with(\(x) sub("miss__", "% missing: ", x)) |>
+  rename(`% cells with any observed value` = any_value) |>
+  kable(caption = "Mean over school years 2005-2020 (cells of non-NYC block groups, ages 5-17)")
+```
+
+**Question: does missingness change over time, and do the variables differ?**
+(All variable panels share the same 0-100% axis.)
+
+```{r coverage-cells-year}
+cell_cov |>
+  pivot_longer(c(starts_with("miss__")), names_to = "variable", values_to = "pct") |>
+  mutate(variable = sub("miss__", "", variable)) |>
+  ggplot(aes(x = sch_yr_end, y = pct, color = method)) +
+  geom_line() +
+  facet_wrap(~variable, nrow = 2) +
+  scale_y_continuous(limits = c(0, 100)) +
+  scale_color_manual(values = METHOD_COLORS) +
+  labs(x = "School year (end)", y = "% of cells missing", color = NULL)
+```
+
+**Question: how much of the building quality values comes from another survey
+wave (filled values)?** Average share of each cell's weight that was filled, for
+three variables (same axis).
+
+```{r coverage-cells-filled}
+cell_cov |>
+  pivot_longer(starts_with("filled__"), names_to = "variable", values_to = "pct") |>
+  mutate(variable = sub("filled__", "", variable)) |>
+  filter(variable %in% c("hvac_poor", "moisture_poor", "ventilation_poor_adj")) |>
+  ggplot(aes(x = sch_yr_end, y = pct, color = method)) +
+  geom_line() +
+  facet_wrap(~variable) +
+  scale_y_continuous(limits = c(0, 100)) +
+  scale_color_manual(values = METHOD_COLORS) +
+  labs(x = "School year (end)", y = "Average % of weight filled", color = NULL)
+```
+
+## Cases (the assigned analytic data)
+
+```{r coverage-cases-note, results="asis"}
+drive_note("bcs")
+```
+
+This is the missingness the models will see: the case rows of `analytic_bcs`
+(**respiratory cases only**; controls share their case's value).
+
+**Question: among the actual cases, what share has no building quality value,
+by assignment type?**
+
+```{r coverage-cases, eval=HAVE_BCS}
+case_miss_exprs <- c(
+  paste0("mean(as.integer(is.na(", BQ_VARS, "))) * 100") |>
+    setNames(paste0("miss__", BQ_VARS)),
+  paste0("mean(", BQ_VARS, "_filled, na.rm = TRUE) * 100") |>
+    setNames(paste0("filled__", BQ_VARS))
+)
+
+case_cov <- open_dataset(BCS_PATH) |>
+  filter(case == 1) |>
+  group_by(bcs_method, year) |>
+  summarize(n_cases = n(), !!!rlang::parse_exprs(case_miss_exprs)) |>
+  collect() |>
+  ungroup() |>
+  mutate(method = method_factor(bcs_method))
+
+case_cov |>
+  summarize(cases = sum(n_cases),
+            across(starts_with("miss__"), \(x) round(weighted.mean(x, n_cases), 2)),
+            .by = method) |>
+  rename_with(\(x) sub("miss__", "% missing: ", x)) |>
+  kable(format.args = list(big.mark = ","),
+        caption = "Cases and % missing by method, 2005-2019")
+```
+
+**Question: does the missingness of cases change over the study years?** (Same
+0-100% axis in every variable panel.)
+
+```{r coverage-cases-year, eval=HAVE_BCS}
+case_cov |>
+  pivot_longer(starts_with("miss__"), names_to = "variable", values_to = "pct") |>
+  mutate(variable = sub("miss__", "", variable)) |>
+  ggplot(aes(x = year, y = pct, color = method)) +
+  geom_line() +
+  facet_wrap(~variable, nrow = 2) +
+  scale_y_continuous(limits = c(0, 100)) +
+  scale_color_manual(values = METHOD_COLORS) +
+  labs(x = "Visit year", y = "% of cases missing", color = NULL)
+```
+
+**Question: is missingness different for some outcome categories or age
+groups?**
+
+```{r coverage-cases-resp, eval=HAVE_BCS}
+open_dataset(BCS_PATH) |>
+  filter(case == 1) |>
+  group_by(bcs_method, resp_icd_cat, age_cat) |>
+  summarize(n_cases = n(), pct_missing = mean(as.integer(is.na(hvac_poor))) * 100) |>
+  collect() |>
+  ungroup() |>
+  mutate(method = method_factor(bcs_method),
+         age_cat = factor(age_cat, 1:3, c("5-9", "10-13", "14-17"))) |>
+  ggplot(aes(x = age_cat, y = pct_missing, fill = resp_icd_cat)) +
+  geom_col(position = "dodge") +
+  facet_wrap(~method) +
+  scale_fill_brewer(palette = "Dark2") +
+  labs(x = "Age group", y = "% of cases with hvac_poor missing", fill = NULL)
+```
+
+# Assignment quality, open enrollment and case counts
+
+How sure is each assignment, and are the least sure ones the ones with few
+cases? Things that can make an assignment shaky, measured per cell:
+
+- **District** (shared by all four methods): how much of the block group the
+  primary district covers (Excellent to Poor) and whether the primary district
+  had to be replaced (`district_fallback`).
+- **School** (what C and D rely on): the distance from the block group centroid
+  to the assigned school, and whether C and D picked the same school. Cells with
+  a single candidate school (`defacto`) are the least ambiguous.
+- **Open enrollment** (section 8.3): in districts where students may choose
+  their school, the nearby or highest-scored school is less likely to be the one
+  the child attended.
+
+The school-level measures below use **method C (nearest school)** unless a
+heading says otherwise, because C gives one school per cell. The distance bins
+(< 2, 2-5, 5-10, > 10 km) are a judgment call, not a validated cut point.
+
+```{r conf-cells}
+# Cell-level attributes from C (one school per cell), plus D's school
+xw_c <- open_dataset(file.path(XWALK_PATH, "C")) |>
+  select(bg_id, age, sch_yr_end, leaid, ncessch, pct_bg_area, overlap_flag,
+         district_fallback, n_candidates, defacto, dist_m) |>
+  collect()
+
+xw_d <- open_dataset(file.path(XWALK_PATH, "D")) |>
+  select(bg_id, age, sch_yr_end, ncessch_d = ncessch, dist_m_d = dist_m) |>
+  collect()
+
+cells <- xw_c |>
+  left_join(xw_d, by = c("bg_id", "age", "sch_yr_end")) |>
+  left_join(
+    schools |> select(ncessch, sch_yr_end, school_level, locale_group),
+    by = c("ncessch", "sch_yr_end")
+  ) |>
+  mutate(
+    overlap_flag = factor(overlap_flag, c("Excellent", "Good", "Fair", "Poor")),
+    dist_bin = cut(dist_m / 1000, c(0, 2, 5, 10, Inf),
+                   labels = c("< 2 km", "2-5 km", "5-10 km", "> 10 km"),
+                   include.lowest = TRUE),
+    c_equals_d = ncessch == ncessch_d,
+    candidates = cut(n_candidates, c(0, 1, 3, 6, Inf),
+                     labels = c("1 (defacto)", "2-3", "4-6", "7+")),
+    # Grade = age - 5; K-5 elementary, 6-8 middle, 9-12 high school
+    child_level = case_when(age - 5L <= 5 ~ "elementary",
+                            age - 5L <= 8 ~ "middle", TRUE ~ "high")
+  )
+
+# District open enrollment (Y / N, with a confidence flag) of the assigned
+# district; a district missing from the table is "not in table"
+OE_LEVELS <- c("open (choice) at child's level",
+               "open at other levels only", "zoned", "one school per grade",
+               "unknown")
+if (HAVE_OE) {
+  oe <- readRDS(OE_FILE) |>
+    select(leaid, sch_yr_end, oe = open_enrollment, oe_type = open_enrollment_type,
+           oe_flag = open_enrollment_flag, open_e, open_m, open_h)
+
+  cells <- cells |>
+    left_join(oe, by = c("leaid", "sch_yr_end")) |>
+    mutate(
+      oe_flag = coalesce(oe_flag, "not in table"),
+      open_at_level = case_when(child_level == "elementary" ~ open_e,
+                                child_level == "middle" ~ open_m,
+                                TRUE ~ open_h),
+      oe_class = case_when(
+        oe %in% "Y" & open_at_level %in% TRUE ~ OE_LEVELS[1],
+        oe %in% "Y" ~ OE_LEVELS[2],
+        oe_type %in% "zoned" ~ OE_LEVELS[3],
+        oe_type %in% "one school per grade" ~ OE_LEVELS[4],
+        TRUE ~ OE_LEVELS[5]
+      ),
+      oe_class = factor(oe_class, OE_LEVELS)
+    ) |>
+    select(-oe, -oe_type, -open_e, -open_m, -open_h, -open_at_level)
+} else {
+  cells <- mutate(cells, oe_flag = NA_character_,
+                  oe_class = factor(NA_character_, OE_LEVELS))
+}
+
+rm(xw_d)
+```
+
+## Across all cells
+
+**Question: how sure are the assignments overall, and has that changed over
+time?** Cell-level measures for the cells of method C (the district measures
+are the same for every method).
+
+```{r conf-cells-summary}
+cells |>
+  summarize(
+    cells = n(),
+    `% Excellent overlap` = 100 * mean(overlap_flag == "Excellent"),
+    `% Fair or Poor overlap` = 100 * mean(overlap_flag %in% c("Fair", "Poor")),
+    `% fallback district` = 100 * mean(district_fallback),
+    `% defacto (1 school)` = 100 * mean(defacto),
+    `median distance (km)` = median(dist_m, na.rm = TRUE) / 1000,
+    `% > 10 km` = 100 * mean(dist_m > 10000, na.rm = TRUE),
+    `% C = D` = 100 * mean(c_equals_d, na.rm = TRUE),
+    .by = sch_yr_end
+  ) |>
+  mutate(across(where(is.double) & !sch_yr_end, \(x) round(x, 1))) |>
+  filter(sch_yr_end %in% c(2005, 2010, 2015, 2020)) |>
+  kable(format.args = list(big.mark = ","),
+        caption = "Cell-level assignment quality (method C cells)")
+```
+
+## By school level and urban vs rural
+
+**Question: is assignment less certain for some school levels or for rural
+block groups?** School level and locale are those of the school assigned by
+**method C**.
+
+```{r conf-level-locale}
+conf_by <- function(group) {
+  cells |>
+    filter(!is.na({{ group }})) |>
+    summarize(
+      cells = n(),
+      `% Fair or Poor overlap` = 100 * mean(overlap_flag %in% c("Fair", "Poor")),
+      `% fallback` = 100 * mean(district_fallback),
+      `% defacto` = 100 * mean(defacto),
+      `median dist (km)` = median(dist_m, na.rm = TRUE) / 1000,
+      `% > 10 km` = 100 * mean(dist_m > 10000, na.rm = TRUE),
+      `% C = D` = 100 * mean(c_equals_d, na.rm = TRUE),
+      .by = {{ group }}
+    ) |>
+    mutate(across(where(is.double), \(x) round(x, 1)))
+}
+
+conf_by(school_level) |>
+  kable(format.args = list(big.mark = ","),
+        caption = "By level of the school assigned by method C")
+
+conf_by(locale_group) |>
+  kable(format.args = list(big.mark = ","),
+        caption = "By locale of the school assigned by method C (rural = CCD locale 41-43)")
+```
+
+**Question: how far is the school assigned by method C (nearest school) from
+the block group, by school level and locale?** (Cells, all years; distances
+above 30 km not shown.)
+
+```{r conf-level-locale-plot}
+cells |>
+  filter(!is.na(locale_group), !is.na(school_level)) |>
+  ggplot(aes(x = dist_m / 1000, fill = locale_group)) +
+  geom_histogram(binwidth = 1, boundary = 0) +
+  coord_cartesian(xlim = c(0, 30)) +
+  facet_wrap(~school_level, scales = "free_y") +
+  scale_y_continuous(labels = label_comma()) +
+  scale_fill_brewer(palette = "Set2") +
+  labs(x = "Distance to the school assigned by method C (km)", y = "Cells",
+       fill = "Locale")
+```
+
+## Open enrollment districts
+
+**Definitions** (from the hand-coded district table, cleaned in
+`00c_clean_open_enrollment.R` and matched to CCD districts by NYSED district
+code):
+
+- *Open enrollment = Y:* the district lets parents choose among its schools
+  (at the elementary, middle and/or high school level). *N:* students must
+  attend their zoned school (published attendance zones), or the district has
+  only one school per grade (`one school per grade`, no choice to make).
+  Exceptions for special services, class-size balancing or siblings are not
+  counted as open enrollment.
+- *Open at the child's level:* the district is open **and** the child's grade
+  band (K-5, 6-8, 9-12) is one of the open levels.
+- *Confidence flag:* **high** = coded from the district website or board policy
+  with no caveat; **medium** = coded from an email or call, or with a caveat
+  (exceptions, requests allowed, choice at only some levels); **low** = not
+  coded; **not in table** = the district is not in the spreadsheet or has no
+  CCD district record that year. The coding is assumed constant over the
+  years of the district's year range.
+
+```{r oe-note, results="asis"}
+if (!HAVE_OE) cat("> **Placeholder:** run `R/03_prep_school_data/00c_clean_open_enrollment.R` first; it makes `data/ccd/district_open_enrollment.rds`.\n")
+```
+
+**Question: how many cells (and districts) are in open enrollment districts,
+and how confident is that call?**
+
+```{r oe-cells, eval=HAVE_OE}
+cells |>
+  summarize(cells = n(), districts = n_distinct(leaid),
+            .by = c(oe_class, oe_flag)) |>
+  mutate(`% of cells` = round(100 * cells / sum(cells), 1)) |>
+  arrange(oe_class, oe_flag) |>
+  kable(format.args = list(big.mark = ","),
+        caption = "Cells of method C by open enrollment class and confidence flag (2005-2020)")
+```
+
+**Question: is open enrollment more common in urban or rural areas, and for
+which school levels?** Share of cells in each open enrollment class by the
+locale and by the child's grade band (method C school's locale).
+
+```{r oe-locale, eval=HAVE_OE}
+oe_by <- function(group, lab) {
+  cells |>
+    filter(!is.na({{ group }})) |>
+    count({{ group }}, oe_class) |>
+    mutate(pct = n / sum(n), .by = {{ group }}) |>
+    ggplot(aes(x = {{ group }}, y = pct, fill = oe_class)) +
+    geom_col() +
+    scale_y_continuous(labels = label_percent()) +
+    scale_fill_brewer(palette = "Set2", drop = FALSE) +
+    labs(x = lab, y = "% of cells", fill = NULL)
+}
+
+oe_by(locale_group, "Locale of the method C school") /
+  oe_by(child_level, "Child's grade band")
+```
+
+**Question: has the share of cells in open enrollment districts changed over
+the study years?** (The table is assumed constant within a district's year
+range, so changes reflect districts entering or leaving the table or the CCD.)
+
+```{r oe-year, eval=HAVE_OE}
+cells |>
+  count(sch_yr_end, oe_class) |>
+  mutate(pct = n / sum(n), .by = sch_yr_end) |>
+  ggplot(aes(x = sch_yr_end, y = pct, fill = oe_class)) +
+  geom_col() +
+  scale_y_continuous(labels = label_percent()) +
+  scale_fill_brewer(palette = "Set2", drop = FALSE) +
+  labs(x = "School year (end)", y = "% of cells", fill = NULL)
+```
+
+## Confidence and number of cases
+
+```{r conf-cases-note, results="asis"}
+drive_note("bcs")
+```
+
+If low-confidence cells are mostly small, rural block groups they will carry
+few cases, and the noisy assignments matter less.
+
+```{r conf-cases, eval=HAVE_BCS}
+# Cases per cell and outcome category (the analytic data: respiratory cases
+# only). Method C's rows are used only for the cell keys: every method has the
+# same case rows
+case_cells <- open_dataset(BCS_PATH) |>
+  filter(bcs_method == "C", case == 1) |>
+  group_by(bg_id, age, sch_yr_end, resp_icd_cat) |>
+  summarize(n_cases = n()) |>
+  collect() |>
+  ungroup()
+
+# All cells of the years with cases are the denominator for "share of cells"
+cell_cases <- cells |>
+  filter(sch_yr_end %in% unique(case_cells$sch_yr_end)) |>
+  left_join(case_cells, by = c("bg_id", "age", "sch_yr_end")) |>
+  mutate(n_cases = coalesce(n_cases, 0L),
+         resp_icd_cat = coalesce(resp_icd_cat, "none"))
+
+# One row per cell, with its total cases
+cell_totals <- cell_cases |>
+  summarize(n_cases = sum(n_cases),
+            .by = c(bg_id, age, sch_yr_end, overlap_flag, district_fallback,
+                    dist_bin, candidates, school_level, locale_group,
+                    c_equals_d, oe_class, oe_flag))
+
+share_table <- function(group) {
+  cell_totals |>
+    filter(!is.na({{ group }})) |>
+    summarize(cells = n(), cases = sum(n_cases), cases_per_cell = mean(n_cases),
+              .by = {{ group }}) |>
+    mutate(`% of cells` = 100 * cells / sum(cells),
+           `% of cases` = 100 * cases / sum(cases),
+           `ratio (cases / cells)` = `% of cases` / `% of cells`) |>
+    mutate(across(c(cases_per_cell, starts_with("%"), starts_with("ratio")),
+                  \(x) round(x, 2)))
+}
+```
+
+**Question: do cells with a less certain district assignment carry fewer
+cases?** Each group's share of cells and of cases; a ratio below 1 means the
+group has fewer cases than its share of cells.
+
+```{r conf-cases-overlap, eval=HAVE_BCS}
+share_table(overlap_flag) |>
+  kable(format.args = list(big.mark = ","), caption = "District overlap")
+```
+
+**Question: do cells far from their assigned school carry fewer cases?**
+(Distance to the school assigned by method C.)
+
+```{r conf-cases-dist, eval=HAVE_BCS}
+share_table(dist_bin) |>
+  kable(format.args = list(big.mark = ","), caption = "Distance to the school assigned by method C")
+```
+
+**Question: do cells with several candidate schools carry more or fewer cases
+than cells with only one?**
+
+```{r conf-cases-cand, eval=HAVE_BCS}
+share_table(candidates) |>
+  kable(format.args = list(big.mark = ","), caption = "Candidate schools in the cell")
+```
+
+**Question: how many cases are in city, suburb, town and rural areas?**
+(Locale of the school assigned by method C.)
+
+```{r conf-cases-locale, eval=HAVE_BCS}
+share_table(locale_group) |>
+  kable(format.args = list(big.mark = ","), caption = "Locale of the method C school")
+```
+
+**Question: how many cases fall in open enrollment districts?** Share of cells
+and of cases by open enrollment class.
+
+```{r conf-cases-oe, eval=HAVE_BCS && HAVE_OE}
+share_table(oe_class) |>
+  kable(format.args = list(big.mark = ","), caption = "Open enrollment class of the district")
+
+cell_totals |>
+  summarize(cases = sum(n_cases), .by = c(oe_class, oe_flag)) |>
+  mutate(`% of cases` = round(100 * cases / sum(cases), 1)) |>
+  arrange(oe_class, oe_flag) |>
+  kable(format.args = list(big.mark = ","),
+        caption = "Cases by open enrollment class and confidence flag")
+```
+
+**Question: does the share of cases in open enrollment districts differ between
+urban and rural areas?** Share of the cases of each locale (method C school) in
+each open enrollment class.
+
+```{r conf-cases-oe-locale, eval=HAVE_BCS && HAVE_OE}
+cell_totals |>
+  filter(!is.na(locale_group)) |>
+  summarize(cases = sum(n_cases), .by = c(locale_group, oe_class)) |>
+  mutate(pct = cases / sum(cases), .by = locale_group) |>
+  ggplot(aes(x = locale_group, y = pct, fill = oe_class)) +
+  geom_col() +
+  scale_y_continuous(labels = label_percent()) +
+  scale_fill_brewer(palette = "Set2", drop = FALSE) +
+  labs(x = "Locale of the method C school", y = "% of the locale's cases", fill = NULL)
+```
+
+## Does confidence vary by outcome category?
+
+**Question: do the three outcome categories (infectious, noninfectious,
+unspecified) differ in how certain their assignments are?** One panel per
+measure, each with its own legend; bars are the share of the outcome's cases at
+each level, so bars within a panel are on the same 0-100% scale.
+
+```{r conf-outcome, eval=HAVE_BCS, fig.height=15}
+outcome_conf <- cell_cases |>
+  filter(resp_icd_cat != "none") |>
+  select(resp_icd_cat, n_cases, overlap_flag, dist_bin, candidates,
+         locale_group, school_level, c_equals_d, district_fallback, oe_class) |>
+  mutate(c_equals_d = case_when(c_equals_d ~ "C = D", !c_equals_d ~ "C != D"),
+         district_fallback = if_else(district_fallback, "fallback", "primary")) |>
+  pivot_longer(-c(resp_icd_cat, n_cases), names_to = "measure", values_to = "level",
+               values_transform = as.character) |>
+  filter(!is.na(level)) |>
+  summarize(cases = sum(n_cases), .by = c(resp_icd_cat, measure, level)) |>
+  mutate(pct = cases / sum(cases), .by = c(resp_icd_cat, measure))
+
+measure_labels <- c(
+  overlap_flag = "District overlap", district_fallback = "Primary district used?",
+  dist_bin = "Distance to the school assigned by method C",
+  candidates = "Candidate schools in the cell",
+  locale_group = "Locale (method C school)", school_level = "School level (method C school)",
+  oe_class = "Open enrollment (district)", c_equals_d = "Methods C and D pick the same school"
+)
+
+plots <- imap(measure_labels, \(label, m) {
+  outcome_conf |>
+    filter(measure == m) |>
+    ggplot(aes(x = resp_icd_cat, y = pct, fill = level)) +
+    geom_col() +
+    scale_y_continuous(labels = label_percent()) +
+    scale_fill_brewer(palette = "Set2") +
+    labs(title = label, x = NULL, y = "% of the outcome's cases", fill = NULL) +
+    theme(legend.position = "bottom", plot.title = element_text(size = 10))
+})
+wrap_plots(plots, ncol = 2)
+```
+
+**Question: for the finer respiratory groups, how large a share of cases sits
+in lower-confidence or rural cells?**
+
+```{r conf-outcome-groups, eval=HAVE_BCS}
+open_dataset(BCS_PATH) |>
+  filter(bcs_method == "C", case == 1, !is.na(resp_group)) |>
+  group_by(bg_id, age, sch_yr_end, resp_group) |>
+  summarize(n_cases = n()) |>
+  collect() |>
+  ungroup() |>
+  left_join(select(cells, bg_id, age, sch_yr_end, overlap_flag, dist_bin,
+                   locale_group, oe_class),
+            by = c("bg_id", "age", "sch_yr_end")) |>
+  summarize(cases = sum(n_cases),
+            `% Fair/Poor overlap` = 100 * sum(n_cases[overlap_flag %in% c("Fair", "Poor")]) / cases,
+            `% > 5 km` = 100 * sum(n_cases[dist_bin %in% c("5-10 km", "> 10 km")]) / cases,
+            `% rural` = 100 * sum(n_cases[locale_group %in% "rural"]) / cases,
+            `% open at child's level` = 100 * sum(n_cases[oe_class %in% OE_LEVELS[1]]) / cases,
+            .by = resp_group) |>
+  mutate(across(starts_with("%"), \(x) round(x, 1))) |>
+  arrange(desc(cases)) |>
+  kable(format.args = list(big.mark = ","),
+        caption = "Share of each respiratory group's cases in lower-confidence, rural or open enrollment cells")
+```
+
+# Building quality and the exposures of the cases
+
+```{r expo-note, results="asis"}
+drive_note("bcs")
+```
+
+Building quality is constant within a case-crossover stratum, so it cannot
+change *within* a stratum's exposures; the figures below only show how it varies
+with exposure *levels* across cases (geography, season, year), i.e. whether it
+would carry that information as an effect modifier. The pre-specified pairs are
+PM2.5 with moisture, ventilation, leaks and intakes, and temperature with
+heating, cooling and HVAC. **Respiratory cases only** (the analytic data); the
+exposures are the case's own same-day (lag 0) PM2.5 (ug/m3) and daily maximum
+temperature (degrees C).
+
+```{r expo-load, eval=HAVE_BCS}
+# Same-day exposures for each case, from the case rows of analytic_aim2
+expo <- open_dataset(AIM2_PATH) |>
+  filter(case == 1) |>
+  select(stratum_id, ccdate, pm25 = pm25_lag0, temp_max = temp_max_lag0) |>
+  collect()
+
+bq_cases <- map(METHODS, \(m) {
+  open_dataset(BCS_PATH) |>
+    filter(bcs_method == m, case == 1) |>
+    select(stratum_id, ccdate, bcs_method, all_of(BQ_VARS)) |>
+    collect()
+}) |>
+  list_rbind() |>
+  inner_join(expo, by = c("stratum_id", "ccdate")) |>
+  mutate(method = method_factor(bcs_method),
+         season = if_else(month(ccdate) %in% 5:9, "May-Sep", "Oct-Apr"))
+
+rm(expo)
+```
+
+## Correlations
+
+**Question: is each building quality variable correlated with the case's
+same-day PM2.5 or temperature, and does that depend on the assignment type?**
+Spearman correlation, by season (the seasons keep the large summer-winter
+temperature difference out of the picture). **Bold and boxed = significant**
+(Holm-adjusted p < 0.05); with this many cases nearly everything is significant,
+so read the size of the correlation.
+
+```{r expo-correlation, eval=HAVE_BCS, fig.height=7.5, fig.width=10}
+bq_cases |>
+  pivot_longer(c(pm25, temp_max), names_to = "exposure", values_to = "x") |>
+  pivot_longer(all_of(BQ_VARS), names_to = "variable", values_to = "y") |>
+  filter(!is.na(x), !is.na(y)) |>
+  summarize(rho = cor(x, y, method = "spearman"), n = n(),
+            .by = c(method, exposure, variable, season)) |>
+  add_sig() |>
+  mutate(variable = factor(variable, levels = BQ_VARS)) |>
+  plot_corr(variable, method, limit = 0.3) +
+  facet_grid(exposure ~ season)
+```
+
+## PM2.5 and the indoor air quality variables
+
+**Question: do cases whose assigned school has a poor indoor air quality
+condition (moisture, ventilation, leaks, intake hazard) have higher same-day
+PM2.5 than cases whose school does not?** Each dot is the difference in mean
+PM2.5 (ug/m3) between cases with the condition and cases without, with a 95%
+interval (zero = no difference). For methods A and B (shares) "with the
+condition" means at least half of the weight is on schools with it. One panel
+per season, one color per assignment type.
+
+```{r expo-pm25, eval=HAVE_BCS, fig.height=5.5}
+poor_gap <- function(exposure, variables) {
+  map(variables, \(v) {
+    bq_cases |>
+      transmute(method, season, variable = v, x = .data[[exposure]],
+                poor = .data[[v]] >= 0.5) |>
+      filter(!is.na(x), !is.na(poor)) |>
+      summarize(n = n(), mean = mean(x), v = var(x),
+                .by = c(method, season, variable, poor))
+  }) |>
+    list_rbind() |>
+    pivot_wider(names_from = poor, values_from = c(n, mean, v)) |>
+    mutate(diff = mean_TRUE - mean_FALSE,
+           se = sqrt(v_TRUE / n_TRUE + v_FALSE / n_FALSE))
+}
+
+plot_gap <- function(gap, ylab) {
+  ggplot(gap, aes(x = variable, y = diff, color = method)) +
+    geom_hline(yintercept = 0, linetype = "dotted") +
+    geom_pointrange(aes(ymin = diff - 1.96 * se, ymax = diff + 1.96 * se),
+                    position = position_dodge(width = 0.7), size = 0.35) +
+    facet_wrap(~season) +
+    scale_color_manual(values = METHOD_COLORS) +
+    labs(x = NULL, y = ylab, color = NULL) +
+    theme(axis.text.x = element_text(angle = 25, hjust = 1))
+}
+
+poor_gap("pm25", c("moisture_poor", "ventilation_poor_adj", "leaks_any",
+                   "intake_hazard_flag")) |>
+  plot_gap("Mean PM2.5 with condition minus without (ug/m3)")
+```
+
+## Temperature and the HVAC variables
+
+**Question: do cases whose assigned school has poor heating, cooling or HVAC
+have a different same-day maximum temperature than cases whose school does
+not?** Same display as above: each dot is the difference in mean daily maximum
+temperature (degrees C) between cases with and without the condition, with a
+95% interval; one panel per season.
+
+```{r expo-temp, eval=HAVE_BCS, fig.height=5.5}
+poor_gap("temp_max", c("heating_poor", "cooling_none_or_poor", "hvac_poor")) |>
+  plot_gap("Mean daily max temperature with condition minus without (degrees C)")
+```
+
+## Building age
+
+**Question: do cases in older buildings have different same-day exposures?**
+Mean exposure by building age quartile (computed within each assignment type;
+Q4 = oldest). The two exposures are in different units, so each has its own
+axis.
+
+```{r expo-age-quartile, eval=HAVE_BCS}
+bq_cases |>
+  filter(!is.na(bldg_age)) |>
+  mutate(age_q = quartile(bldg_age), .by = method) |>
+  pivot_longer(c(pm25, temp_max), names_to = "exposure", values_to = "x") |>
+  summarize(mean = mean(x, na.rm = TRUE), .by = c(method, age_q, exposure)) |>
+  ggplot(aes(x = age_q, y = mean, color = method, group = method)) +
+  geom_line() +
+  geom_point() +
+  facet_wrap(~exposure, scales = "free_y") +
+  scale_color_manual(values = METHOD_COLORS) +
+  labs(x = "Building age quartile", y = "Mean same-day exposure", color = NULL)
+```
+
+# Session info
+
+```{r session}
+sessionInfo()
+```

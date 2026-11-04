@@ -1,0 +1,71 @@
+icd_vers,three_digit,n_codes,n_inpatient_pr,example
+ICD09,474,12,26166,Chronic disease of tonsils and adenoids
+ICD09,478,30,21650,Other diseases of upper respiratory tract
+ICD09,475,1,18294,Peritonsillar abscess
+ICD09,507,4,16193,Pneumonitis due to solids and liquids
+ICD09,512,10,14617,Pneumothorax and air leak
+ICD09,518,15,11251,Other diseases of lung
+ICD09,519,14,8061,Other diseases of respiratory system
+ICD09,473,7,5812,Chronic sinusitis
+ICD09,510,3,3438,Empyema
+ICD09,513,3,3388,Abscess of lung and mediastinum
+ICD09,511,7,2900,Pleurisy
+ICD09,494,3,2292,Bronchiectasis
+ICD09,491,9,1821,Chronic bronchitis
+ICD09,492,3,899,Emphysema
+ICD09,516,23,889,Other alveolar and parietoalveolar pneumonopathy
+ICD09,515,1,640,Postinflam pulm fibrosis
+ICD09,508,6,290,Respiratory conditions due to other and unspecified external agents
+ICD09,471,5,232,Nasal polyps
+ICD09,506,7,218,Respiratory conditions due to chemical fumes and vapors
+ICD09,470,1,135,Deviated nasal septum
+ICD09,496,1,118,Chr airway obstruct NEC
+ICD09,514,1,101,Pulm congest/hypostasis
+ICD09,495,11,96,Extrinsic allergic alveolitis
+ICD09,476,3,6,Chronic laryngitis and laryngotracheitis
+ICD09,504,1,6,Dust pneumonopathy NEC
+ICD09,503,1,1,Inorg dust pneumocon NEC
+ICD09,500,1,0,Coal workers' pneumocon
+ICD09,501,1,0,Asbestosis
+ICD09,502,1,0,Silica pneumocon NEC
+ICD09,505,1,0,Pneumoconiosis NOS
+ICD09,517,5,0,Lung involvement in conditions classified elsewhere
+ICD10,J35,10,6618,chronic diseases of tonsils and adenoids
+ICD10,J93,10,4433,pneumothorax and air leak
+ICD10,J39,7,3784,other diseases of upper respiratory tract
+ICD10,J36,1,3543,peritonsillar abscess
+ICD10,J69,4,3053,pneumonitis due to solids and liquids
+ICD10,J95,42,2697,"intraoperative and postprocedural complications and disorders of respiratory system, not elsewhere classified"
+ICD10,J98,16,1852,other respiratory disorders
+ICD10,J38,12,1568,"diseases of vocal cords and larynx, not elsewhere classified"
+ICD10,J85,5,970,abscess of lung and mediastinum
+ICD10,J80,1,905,acute respiratory distress syndrome
+ICD10,J32,8,677,chronic sinusitis
+ICD10,J41,4,551,simple and mucopurulent chronic bronchitis
+ICD10,J86,3,518,pyothorax
+ICD10,J47,4,517,bronchiectasis
+ICD10,J90,1,393,"pleural effusion, not elsewhere classified"
+ICD10,J84,31,377,other interstitial pulmonary diseases
+ICD10,J34,19,370,other and unspecified disorders of nose and nasal sinuses
+ICD10,J94,6,151,other pleural conditions
+ICD10,J43,6,76,emphysema
+ICD10,J70,9,58,respiratory conditions due to other external agents
+ICD10,J44,7,46,other chronic obstructive pulmonary disease
+ICD10,J81,3,34,pulmonary edema
+ICD10,J68,8,32,"respiratory conditions due to inhalation of chemicals, gases, fumes and vapors"
+ICD10,J42,1,18,unspecified chronic bronchitis
+ICD10,J82,6,12,"pulmonary eosinophilia, not elsewhere classified"
+ICD10,J37,3,5,chronic laryngitis and laryngotracheitis
+ICD10,J33,5,2,nasal polyp
+ICD10,J66,5,1,airway disease due to specific organic dust
+ICD10,J67,11,1,hypersensitivity pneumonitis due to organic dust
+ICD10,J4A,4,0,chronic lung allograft dysfunction
+ICD10,J60,1,0,coalworker's pneumoconiosis
+ICD10,J61,1,0,pneumoconiosis due to asbestos and other mineral fibers
+ICD10,J62,3,0,pneumoconiosis due to dust containing silica
+ICD10,J63,8,0,pneumoconiosis due to other inorganic dusts
+ICD10,J64,1,0,unspecified pneumoconiosis
+ICD10,J65,1,0,pneumoconiosis associated with tuberculosis
+ICD10,J91,3,0,pleural effusion in conditions classified elsewhere
+ICD10,J92,3,0,pleural plaque
+ICD10,J99,1,0,respiratory disorders in diseases classified elsewhere

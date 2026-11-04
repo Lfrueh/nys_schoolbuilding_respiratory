@@ -1,0 +1,54 @@
+icd_vers,prefix,resp_group,resp_icd_cat,description,n_codes
+ICD09,460,acute_uri,infectious,acute nasopharyngitis (common cold),1
+ICD09,461,acute_uri,infectious,acute sinusitis,7
+ICD09,462,acute_uri,infectious,acute pharyngitis,1
+ICD09,463,acute_uri,infectious,acute tonsillitis,1
+ICD09,464,acute_uri,infectious,"acute laryngitis, tracheitis, croup, epiglottitis",17
+ICD09,465,acute_uri,infectious,"acute URI, multiple or unspecified sites",4
+ICD10,J00,acute_uri,infectious,acute nasopharyngitis (common cold),1
+ICD10,J01,acute_uri,infectious,acute sinusitis,22
+ICD10,J02,acute_uri,infectious,acute pharyngitis,4
+ICD10,J03,acute_uri,infectious,acute tonsillitis,10
+ICD10,J04,acute_uri,infectious,acute laryngitis and tracheitis,9
+ICD10,J05,acute_uri,infectious,croup and epiglottitis,5
+ICD10,J06,acute_uri,infectious,"acute URI, multiple or unspecified sites",3
+ICD09,487,influenza,infectious,influenza,4
+ICD09,488,influenza,infectious,influenza due to identified novel viruses,13
+ICD10,J09,influenza,infectious,"influenza, identified novel influenza A virus",6
+ICD10,J10,influenza,infectious,"influenza, other identified virus",12
+ICD10,J11,influenza,infectious,"influenza, unidentified virus",11
+ICD09,480,pneumonia,infectious,viral pneumonia,7
+ICD09,481,pneumonia,infectious,pneumococcal pneumonia,1
+ICD09,482,pneumonia,infectious,other bacterial pneumonia,21
+ICD09,483,pneumonia,infectious,"pneumonia, other specified organism",4
+ICD09,484,pneumonia,infectious,pneumonia in infectious diseases classified elsewhere,7
+ICD09,485,pneumonia,infectious,"bronchopneumonia, organism unspecified",1
+ICD09,486,pneumonia,infectious,"pneumonia, organism unspecified",1
+ICD10,J12,pneumonia,infectious,viral pneumonia,10
+ICD10,J13,pneumonia,infectious,pneumonia due to S. pneumoniae,1
+ICD10,J14,pneumonia,infectious,pneumonia due to H. influenzae,1
+ICD10,J15,pneumonia,infectious,"bacterial pneumonia, not elsewhere classified",18
+ICD10,J16,pneumonia,infectious,pneumonia due to other infectious organisms,3
+ICD10,J17,pneumonia,infectious,pneumonia in diseases classified elsewhere,1
+ICD10,J18,pneumonia,infectious,"pneumonia, unspecified organism",6
+ICD09,466,acute_lri,infectious,acute bronchitis and bronchiolitis,5
+ICD10,J20,acute_lri,infectious,acute bronchitis,11
+ICD10,J21,acute_lri,infectious,acute bronchiolitis,5
+ICD10,J22,acute_lri,infectious,unspecified acute lower respiratory infection,1
+ICD09,490,bronchitis_nos,unspecified,"bronchitis, not specified as acute or chronic",1
+ICD10,J40,bronchitis_nos,unspecified,"bronchitis, not specified as acute or chronic",1
+ICD09,51881,resp_failure,unspecified,acute respiratory failure,1
+ICD09,51883,resp_failure,unspecified,chronic respiratory failure,1
+ICD09,51884,resp_failure,unspecified,acute and chronic respiratory failure,1
+ICD10,J96,resp_failure,unspecified,"respiratory failure, not elsewhere classified",17
+ICD09,7860,resp_symptoms,unspecified,dyspnea and respiratory abnormalities (incl. wheezing),10
+ICD09,7861,resp_symptoms,unspecified,stridor,1
+ICD09,7862,resp_symptoms,unspecified,cough,1
+ICD10,R05,resp_symptoms,unspecified,cough,7
+ICD10,R06,resp_symptoms,unspecified,"abnormalities of breathing (incl. wheezing, dyspnea)",20
+ICD09,493,asthma,noninfectious,asthma,20
+ICD10,J45,asthma,noninfectious,asthma,26
+ICD09,477,rhinitis,noninfectious,allergic rhinitis,6
+ICD09,472,rhinitis,noninfectious,"chronic pharyngitis and nasopharyngitis, chronic rhinitis",4
+ICD10,J30,rhinitis,noninfectious,vasomotor and allergic rhinitis,9
+ICD10,J31,rhinitis,noninfectious,"chronic rhinitis, nasopharyngitis and pharyngitis",4
