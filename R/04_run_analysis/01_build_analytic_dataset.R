@@ -12,9 +12,14 @@
 #' 02_create_cco_dataset.R (and, for the building quality part,
 #' R/03_prep_school_data/09_create_final_analytic_variables.R). Needs the
 #' encrypted drive mounted.
+#' (3) Exclusions, at the end: matched sets with any missing exposure are
+#'     dropped from both analytic datasets (existing files are filtered; no
+#'     need to rebuild parts 1 and 2), and the cases and rows left after each
+#'     exclusion are written to results/analytic/exclusions.txt.
 #' Output: lf-dissertation-data/analytic_aim2/ (partitioned by year and
 #' resp_icd_cat) and lf-dissertation-data/analytic_bcs/ (partitioned by
-#' bcs_method and year) on the encrypted drive.
+#' bcs_method and year) on the encrypted drive, and results/analytic/
+#' exclusions.txt (counts only, no individual data).
 #' ================================================
 
 ## ===============================================
@@ -46,12 +51,14 @@ EXPOSURES <- c(
 LAGS <- 0:14
 
 # Years of the exposure dataset to (re)build. Any subset works, e.g. 2017
-# alone: other years' files are left as they are. Use integer(0) to skip this
-# part (the existing dataset is then only checked).
+# alone: other years' files are left as they are. integer(0) skips the build
+# (the existing dataset is then only checked, and the exclusions at the end
+# still run). Use 2005:2019 only to rebuild from the CCO.
 YEARS <- integer(0)
 
 # Years of the building quality dataset to (re)build; integer(0) skips it
-BCS_YEARS <- 2005:2019
+# (as for YEARS)
+BCS_YEARS <- integer(0)
 
 # Building quality by assignment method: cell-level values (block group x age
 # x school year) made by 09_create_final_analytic_variables.R, one folder per
@@ -59,6 +66,28 @@ BCS_YEARS <- 2005:2019
 BCS_VARS_PATH <- here("data", "analytic_vars")
 BCS_METHODS <- c("A", "B_a1_b1", "B_a1_b2", "C", "D")
 BCS_OUT_PATH <- file.path(LF_PATH, "analytic_bcs")
+
+# Block group ids must be 12-digit New York GEOIDs (state FIPS 36). The source
+# BG_ID has a few malformed values (8-11 characters, no state prefix) that can
+# never match the exposure or school files; "drop faulty GEOIDs" removes them
+# (see the exclusions section). Used as a filter in both parts.
+GEOID_REGEX <- "^36[0-9]{10}$"
+
+# Counts of what each exclusion removes, written at the end of the script
+# (cases and rows only, safe to keep in the project's results folder)
+EXCLUSIONS_PATH <- here("results", "analytic", "exclusions.txt")
+STUDY_YEARS <- 2005:2019
+
+# Exclusion for missing exposure: a matched set (stratum) is dropped when any of
+# its rows has a missing value in any exposure column at these lags. All 15 lags
+# of all exposures by default, so the data left have no missing exposure
+# values. Use 0 to require only lag 0 (a set is then kept even when a long
+# lag, e.g. in early January 2005, is missing). Whole sets are dropped, never
+# single days: a set with a missing control day would otherwise be compared
+# against fewer control days than its neighbors.
+REQUIRE_LAGS <- LAGS
+REQUIRED_COLS <- paste0(rep(EXPOSURES, each = length(REQUIRE_LAGS)), "_lag", REQUIRE_LAGS)
+LAG0_COLS <- paste0(EXPOSURES, "_lag0")
 
 # A visit belongs to the school year that ends the following June when it is
 # in September or later; July and August count with the year just ended.
@@ -75,8 +104,59 @@ BCS_MAX_SCHOOL_YEAR <- 2020L
 BCS_KEEP_COLS <- c(
   "stratum_id", "ccdate", "case", "case_date", "bg_id", "age", "age_cat",
   "icd_cat", "resp_icd_cat", "resp_group", "asthma_exacerbation",
-  "school_year", "nyc", "year"
+  "school_year", "nyc", "year",
+  # patient id, ICD version and diagnosis code: for the data checks (matched
+  # sets of one patient, codes in each respiratory group)
+  "upide", "icd_vers", "dx_cd"
 )
+
+## ===============================================
+#' Exclusions ----
+## ===============================================
+
+# Cases and rows left after each exclusion ----
+# Starts from the CCO (school-age visits and their control days) and filters
+# down to the analytic population, in the order the builds below apply the
+# filters. Faulty GEOIDs are dropped before the NYC flag is used: the flag is
+# read off the first 5 digits of the id, so a malformed id is always "non-NYC"
+# whether or not the visit was in NYC. The last exclusion (missing exposure) is
+# applied to the analytic datasets at the end of the script. Arrow queries on
+# the CCO only (counts come back, no individual records), so this is cheap to
+# rerun.
+cco <- open_dataset(CCO_PATH)
+
+# One row of counts for a (lazy) set of rows: cases (case == 1) and all rows
+# (cases plus control days)
+count_step <- function(ds, step) {
+  ds |>
+    summarize(n_cases = sum(as.integer(case == 1), na.rm = TRUE), n_rows = n()) |>
+    collect() |>
+    mutate(step = step, .before = 1)
+}
+
+ds_years <- cco |> filter(year %in% STUDY_YEARS)
+ds_resp <- ds_years |> filter(!is.na(resp_icd_cat))
+ds_geoid <- ds_resp |> filter(!is.na(bg_id) & grepl(GEOID_REGEX, bg_id))
+ds_non_nyc <- ds_geoid |> filter(nyc == 0)
+
+exclusions <- bind_rows(
+  count_step(ds_years, paste0("School-age visits, ", min(STUDY_YEARS), "-", max(STUDY_YEARS))),
+  count_step(ds_resp, "Respiratory visits (resp_icd_cat not missing)"),
+  count_step(ds_geoid, "Drop faulty GEOIDs (not a 12-digit 36... id)"),
+  count_step(ds_non_nyc, "Drop NYC (analytic population)")
+) |>
+  mutate(
+    cases_dropped = lag(n_cases) - n_cases,
+    rows_dropped = lag(n_rows) - n_rows
+  )
+
+# The faulty ids themselves (distinct ids only), by length, for the record
+# (written to exclusions.txt at the end of the script)
+faulty_ids <- ds_resp |>
+  filter(is.na(bg_id) | !grepl(GEOID_REGEX, bg_id)) |>
+  distinct(bg_id) |>
+  collect()
+faulty_by_length <- table(nchar(faulty_ids$bg_id), useNA = "ifany")
 
 ## ===============================================
 #' PART 1. Exposures: build one month ----
@@ -96,6 +176,7 @@ build_month <- function(yr, month) {
   # for geographic filtering later.
   rows <- open_dataset(CCO_PATH) |>
     filter(year == yr, nyc == 0, !is.na(resp_icd_cat),
+           !is.na(bg_id) & grepl(GEOID_REGEX, bg_id),   # drop faulty GEOIDs
            ccdate >= first_day, ccdate <= last_day) |>
     mutate(county_fips = substr(bg_id, 3, 5))
 
@@ -175,7 +256,9 @@ cat("\nRows expected:", format(sum(unlist(expected)), big.mark = ","),
 stopifnot(n_written == sum(unlist(expected)))
 
 ## Rows with no exposure match ----
-# Rows with no exposure match (e.g. a block group not in the exposure files)
+# Rows with no exposure match (e.g. a block group not in the exposure files).
+# These are kept by the build (left join) and removed, with their matched
+# sets, by the exclusion step at the end of the script.
 miss_exprs <- paste0("sum(as.integer(is.na(", EXPOSURES, "_lag0)))") |>
   setNames(paste0("n_missing_", EXPOSURES))
 missing <- analytic |>
@@ -217,6 +300,7 @@ build_bcs_month <- function(yr, month) {
 
   rows <- open_dataset(CCO_PATH) |>
     filter(year == yr, nyc == 0, !is.na(resp_icd_cat),
+           !is.na(bg_id) & grepl(GEOID_REGEX, bg_id),   # drop faulty GEOIDs
            ccdate >= first_day, ccdate <= last_day) |>
     mutate(age = as.integer(age), sch_yr_end = as.integer(sch_yr))
 
@@ -301,3 +385,134 @@ bcs_missing <- analytic_bcs |>
   summarize(!!!rlang::parse_exprs(bcs_miss_exprs)) |>
   collect()
 print(bcs_missing)
+
+## ===============================================
+#' Exclusions: matched sets with missing exposure ----
+## ===============================================
+
+# Which sets to drop ----
+# Runs on the datasets built above (or built earlier: parts 1 and 2 need not be
+# rerun). A matched set is dropped when any of its rows has a missing exposure
+# value (REQUIRE_LAGS of every exposure): the same sets are removed from
+# analytic_aim2 and from analytic_bcs, so the two stay in step. One year at a
+# time, as Arrow queries, so only counts and the ids of the dropped sets (a
+# few thousand strings) are held in memory.
+any_missing <- function(cols) {
+  tests <- lapply(cols, \(cl) rlang::expr(is.na(!!rlang::sym(cl))))
+  Reduce(\(a, b) rlang::expr(!!a | !!b), tests)
+}
+
+count_cases_rows <- function(ds) {
+  ds |>
+    summarize(n_cases = sum(as.integer(case == 1), na.rm = TRUE), n_rows = n()) |>
+    collect()
+}
+
+aim2_in <- open_dataset(OUT_PATH)
+
+drop_log <- map(STUDY_YEARS, \(yr) {
+  d_yr <- aim2_in |> filter(year == yr)
+  any_ids <- d_yr |> filter(!!any_missing(REQUIRED_COLS)) |>
+    distinct(stratum_id) |> collect() |> pull(stratum_id)
+  lag0_ids <- d_yr |> filter(!!any_missing(LAG0_COLS)) |>
+    distinct(stratum_id) |> collect() |> pull(stratum_id)
+  before <- count_cases_rows(d_yr)
+  dropped <- if (length(any_ids)) {
+    count_cases_rows(filter(d_yr, stratum_id %in% any_ids))
+  } else {
+    tibble(n_cases = 0L, n_rows = 0L)
+  }
+  list(
+    ids = any_ids,
+    counts = tibble(year = yr, sets_dropped = length(any_ids),
+                    of_which_lag0 = length(lag0_ids),
+                    cases_before = before$n_cases, rows_before = before$n_rows,
+                    cases_dropped = dropped$n_cases, rows_dropped = dropped$n_rows)
+  )
+})
+drop_counts <- list_rbind(map(drop_log, "counts"))
+drop_ids <- unlist(map(drop_log, "ids"))
+print(drop_counts, n = Inf)
+
+## Drop them ----
+# The cleaned data are written to new folders, checked, and only then swapped
+# in under the old names (so every script keeps reading analytic_aim2 and
+# analytic_bcs); the unfiltered folders are kept next to them as
+# *_pre_exclusions and can be deleted once the result looks right. Skipped
+# when there is nothing to drop (so a rerun does not rewrite the data).
+swap_in <- function(new_path, old_path) {
+  backup <- paste0(old_path, "_pre_exclusions")
+  if (dir.exists(backup)) {
+    stop(backup, " already exists; move or delete it first")
+  }
+  stopifnot(file.rename(old_path, backup), file.rename(new_path, old_path))
+}
+
+if (length(drop_ids) > 0) {
+  AIM2_NEW <- paste0(OUT_PATH, "_new")
+  BCS_NEW <- paste0(BCS_OUT_PATH, "_new")
+  unlink(c(AIM2_NEW, BCS_NEW), recursive = TRUE)
+
+  # Exposure dataset
+  aim2_in |>
+    filter(!stratum_id %in% drop_ids) |>
+    write_dataset(AIM2_NEW, format = "parquet",
+                  partitioning = c("year", "resp_icd_cat"), compression = "snappy")
+  aim2_rows_after <- count_cases_rows(open_dataset(AIM2_NEW))
+  stopifnot(aim2_rows_after$n_rows == sum(drop_counts$rows_before) - sum(drop_counts$rows_dropped))
+
+  # Building quality dataset (every method loses the same rows)
+  bcs_in <- open_dataset(BCS_OUT_PATH)
+  bcs_in |>
+    filter(!stratum_id %in% drop_ids) |>
+    write_dataset(BCS_NEW, format = "parquet",
+                  partitioning = c("bcs_method", "year"), compression = "snappy")
+  bcs_rows_after <- open_dataset(BCS_NEW) |> count(bcs_method) |> collect()
+  stopifnot(all(bcs_rows_after$n == aim2_rows_after$n_rows))
+
+  swap_in(AIM2_NEW, OUT_PATH)
+  swap_in(BCS_NEW, BCS_OUT_PATH)
+  cat("Dropped", format(length(drop_ids), big.mark = ","), "matched sets. Unfiltered data kept in",
+      paste0(OUT_PATH, "_pre_exclusions"), "and", paste0(BCS_OUT_PATH, "_pre_exclusions"), "\n")
+} else {
+  cat("No matched sets with missing exposure: nothing to drop.\n")
+}
+
+## Write exclusions.txt ----
+# The analytic population, counted from the final analytic_aim2
+final_counts <- open_dataset(OUT_PATH) |>
+  filter(year %in% STUDY_YEARS) |>
+  count_cases_rows() |>
+  mutate(step = paste0("Drop matched sets with missing exposure (lags ",
+                       min(REQUIRE_LAGS), "-", max(REQUIRE_LAGS), ", all exposures)"),
+         .before = 1)
+
+exclusions_all <- bind_rows(select(exclusions, step, n_cases, n_rows), final_counts) |>
+  mutate(
+    cases_dropped = lag(n_cases) - n_cases,
+    rows_dropped = lag(n_rows) - n_rows
+  )
+
+dir.create(dirname(EXCLUSIONS_PATH), recursive = TRUE, showWarnings = FALSE)
+fmt <- \(x) format(x, big.mark = ",", trim = TRUE)
+writeLines(c(
+  "Exclusions for the analytic datasets (01_build_analytic_dataset.R)",
+  paste("Written:", format(Sys.time(), "%Y-%m-%d %H:%M")),
+  "Cases = case days; rows = case days plus their control days.",
+  "",
+  paste0(formatC(c("Step", exclusions_all$step), width = -64),
+         formatC(c("Cases", fmt(exclusions_all$n_cases)), width = 12),
+         formatC(c("Rows", fmt(exclusions_all$n_rows)), width = 14),
+         formatC(c("Cases dropped", fmt(exclusions_all$cases_dropped)), width = 16),
+         formatC(c("Rows dropped", fmt(exclusions_all$rows_dropped)), width = 15)),
+  "",
+  paste0("Faulty GEOIDs: ", nrow(faulty_ids), " distinct ids among respiratory visits."),
+  paste0("  Length of id (characters): ",
+         paste0(names(faulty_by_length), " = ", faulty_by_length, collapse = "; ")),
+  "",
+  "Matched sets dropped for missing exposure, by year (this run; zero if already applied):",
+  paste0("  ", format(drop_counts$year), ": ", fmt(drop_counts$sets_dropped), " sets (",
+         fmt(drop_counts$of_which_lag0), " missing at lag 0), ",
+         fmt(drop_counts$cases_dropped), " cases, ", fmt(drop_counts$rows_dropped), " rows")
+), EXCLUSIONS_PATH)
+cat(readLines(EXCLUSIONS_PATH), sep = "\n")

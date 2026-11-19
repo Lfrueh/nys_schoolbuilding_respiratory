@@ -46,9 +46,6 @@ expo <- open_dataset(AIM2_PATH) |>
 expo_main <- expo |>
   filter(!is.na(pm25_lag0), summer_months == 0)
 
-expo_temp <- expo |>
-  filter(summer_months == 0)
-
 ## ===============================================
 #' PM2.5 (lags 0-6), adjusted for temperature ----
 ## ===============================================
