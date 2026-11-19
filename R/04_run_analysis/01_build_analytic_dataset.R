@@ -48,7 +48,7 @@ LAGS <- 0:14
 # Years of the exposure dataset to (re)build. Any subset works, e.g. 2017
 # alone: other years' files are left as they are. Use integer(0) to skip this
 # part (the existing dataset is then only checked).
-YEARS <- 2005:2019
+YEARS <- integer(0)
 
 # Years of the building quality dataset to (re)build; integer(0) skips it
 BCS_YEARS <- 2005:2019

@@ -44,7 +44,7 @@ ck_vars <- setdiff(EXPO_VARS, "pm25")
 raw_cols <- c(paste0(ck_vars, "_cK"), "pm25_10ng_m3")
 
 # One folder per exposure: <out_root>/<exposure>/year=YYYY/
-out_root <- file.path(LF_PATH, "env-expousres",
+out_root <- file.path(LF_PATH, "env-exposures",
                       sprintf("maxlag_%d", MAXLAG))
 
 ## ===============================================

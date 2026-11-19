@@ -12,7 +12,7 @@ output:
     code_folding: hide
     self_contained: true
     df_print: paged
-# Knit button: writes the HTML to results/analytic/ and, only if pandoc is not
+# Knit button: writes the HTML to results/exploratory/ and, only if pandoc is not
 # found, points to RStudio's bundled copy.
 knit: >
   (function(input, ...) {
@@ -21,15 +21,15 @@ knit: >
     }
     rmarkdown::render(input,
                       output_dir = file.path(dirname(dirname(dirname(input))),
-                                             "results", "analytic"),
+                                             "results", "exploratory"),
                       envir = globalenv())
   })
 ---
 
 <!--
 HOW TO RENDER (from any working directory, in R, drive mounted):
-  rmarkdown::render(here::here("R", "04_run_analysis", "03_eda_report.Rmd"),
-                    output_dir = here::here("results", "analytic"))
+  rmarkdown::render(here::here("R", "exploratory", "03_eda_report.Rmd"),
+                    output_dir = here::here("results", "exploratory"))
 Run after R/03_prep_school_data/00b_pull_ccd_covariates.R,
 00c_clean_open_enrollment.R and 09_*.R and, for sections 5-10,
 R/04_run_analysis/01_build_analytic_dataset.R (both parts).
@@ -89,9 +89,9 @@ METHOD_LABELS <- c(
 method_factor <- \(x) factor(x, levels = METHODS, labels = METHOD_LABELS[METHODS])
 
 # 0/1 flags (shares for the weighted-average methods) and the covariate
-BQ_FLAGS <- c("heating_poor", "cooling_none_or_poor", "hvac_poor",
+BQ_FLAGS <- c("heating_poor", "cooling_none_or_poor", "hvac_shared_poor",
               "moisture_poor", "ventilation_poor_adj", "leaks_any",
-              "intake_hazard_flag")
+              "intake_hazard_any")
 BQ_VARS <- c(BQ_FLAGS, "bldg_age")
 
 # One school year per survey wave (school year = wave year; waves carry
@@ -211,7 +211,8 @@ built. Each figure or table is preceded by the question it answers.
 8. how confident the assignments are, including open enrollment districts, and
    whether that varies by outcome, school level and urban vs rural,
 9. how building quality relates to the exposures (PM2.5, temperature) of the
-   cases it is assigned to.
+   cases it is assigned to, and
+10. how the building quality of the cases differs by assignment type.
 
 ```{r drive-status, results="asis"}
 cat("- Encrypted drive:", if (HAVE_DRIVE) "**mounted**." else
@@ -241,18 +242,18 @@ exposure is it meant to modify?**
 tribble(
   ~Variable, ~`Meant to modify`, ~Definition,
   "heating_poor", "Temperature",
-  "Worst of the heat generation, heating fuel and piped distribution ratings is Unsatisfactory or Non-functional. Ratings are the *derived* ones (see below).",
+  "Worst of the heat generation and heating fuel ratings is Unsatisfactory or Non-functional. Ratings are the *derived* ones (see below).",
   "cooling_none_or_poor", "Temperature",
-  "No cooling in the building, or the worst of the cooling, ducted distribution and air handling ratings is Unsatisfactory or Non-functional.",
-  "hvac_poor", "Temperature",
-  "Either heating_poor or cooling_none_or_poor. Because 'no cooling' counts, it is positive for most buildings (about 60-70%), so it separates schools less than the others.",
+  "No cooling unit in the building, or the cooling unit rating is Unsatisfactory or Non-functional.",
+  "hvac_shared_poor", "Temperature",
+  "Worst rating among the systems that serve both heating and cooling (piped and ducted distribution, air handling, controls) is Unsatisfactory or Non-functional. Kept separate because assigning them to heating or cooling would be arbitrary.",
   "moisture_poor", "PM2.5 (IAQ)",
   "IAQ moisture rating is Poor after the downgrade rule below.",
   "ventilation_poor_adj", "PM2.5 (IAQ)",
   "IAQ ventilation rating is Poor after the downgrade rule below.",
   "leaks_any", "PM2.5 (IAQ)",
   "Any reported water leak or condensation problem (roof, windows, pipes, etc.).",
-  "intake_hazard_flag", "PM2.5 (IAQ)",
+  "intake_hazard_any", "PM2.5 (IAQ)",
   "Fresh-air intake near a bus lane, garbage or truck area (2005 and 2010); intake location rated a hazard (2015).",
   "bldg_age", "Covariate",
   "Survey year minus year built, floored at 0 and capped at 150 years; implausible years built are set to missing."
@@ -990,7 +991,7 @@ three variables (same axis).
 cell_cov |>
   pivot_longer(starts_with("filled__"), names_to = "variable", values_to = "pct") |>
   mutate(variable = sub("filled__", "", variable)) |>
-  filter(variable %in% c("hvac_poor", "moisture_poor", "ventilation_poor_adj")) |>
+  filter(variable %in% c("hvac_shared_poor", "moisture_poor", "ventilation_poor_adj")) |>
   ggplot(aes(x = sch_yr_end, y = pct, color = method)) +
   geom_line() +
   facet_wrap(~variable) +
@@ -1058,7 +1059,7 @@ groups?**
 open_dataset(BCS_PATH) |>
   filter(case == 1) |>
   group_by(bcs_method, resp_icd_cat, age_cat) |>
-  summarize(n_cases = n(), pct_missing = mean(as.integer(is.na(hvac_poor))) * 100) |>
+  summarize(n_cases = n(), pct_missing = mean(as.integer(is.na(hvac_shared_poor))) * 100) |>
   collect() |>
   ungroup() |>
   mutate(method = method_factor(bcs_method),
@@ -1067,7 +1068,7 @@ open_dataset(BCS_PATH) |>
   geom_col(position = "dodge") +
   facet_wrap(~method) +
   scale_fill_brewer(palette = "Dark2") +
-  labs(x = "Age group", y = "% of cases with hvac_poor missing", fill = NULL)
+  labs(x = "Age group", y = "% of cases with hvac_shared_poor missing", fill = NULL)
 ```
 
 # Assignment quality, open enrollment and case counts
@@ -1504,7 +1505,7 @@ expo <- open_dataset(AIM2_PATH) |>
 bq_cases <- map(METHODS, \(m) {
   open_dataset(BCS_PATH) |>
     filter(bcs_method == m, case == 1) |>
-    select(stratum_id, ccdate, bcs_method, all_of(BQ_VARS)) |>
+    select(stratum_id, ccdate, bcs_method, age_cat, all_of(BQ_VARS)) |>
     collect()
 }) |>
   list_rbind() |>
@@ -1575,7 +1576,7 @@ plot_gap <- function(gap, ylab) {
 }
 
 poor_gap("pm25", c("moisture_poor", "ventilation_poor_adj", "leaks_any",
-                   "intake_hazard_flag")) |>
+                   "intake_hazard_any")) |>
   plot_gap("Mean PM2.5 with condition minus without (ug/m3)")
 ```
 
@@ -1588,7 +1589,7 @@ temperature (degrees C) between cases with and without the condition, with a
 95% interval; one panel per season.
 
 ```{r expo-temp, eval=HAVE_BCS, fig.height=5.5}
-poor_gap("temp_max", c("heating_poor", "cooling_none_or_poor", "hvac_poor")) |>
+poor_gap("temp_max", c("heating_poor", "cooling_none_or_poor", "hvac_shared_poor")) |>
   plot_gap("Mean daily max temperature with condition minus without (degrees C)")
 ```
 
@@ -1611,6 +1612,228 @@ bq_cases |>
   facet_wrap(~exposure, scales = "free_y") +
   scale_color_manual(values = METHOD_COLORS) +
   labs(x = "Building age quartile", y = "Mean same-day exposure", color = NULL)
+```
+
+# Building quality of the cases, by assignment type
+
+```{r dist-note, results="asis"}
+drive_note("bcs")
+```
+
+This section compares the final candidate variables across the five assignment
+methods for the **same cases** (respiratory cases only, from `analytic_bcs`).
+Methods A, B1 and B2 give each case a *share* (0 to 1) of the weight that sits
+on schools with the condition; C and D link a case to one school, so their
+values are mostly 0 or 1 (a school's own value can be a fraction when it has
+several buildings). That difference is the point of the comparison: if the
+assigned school is usually typical of its district, the methods agree on
+average but C and D put more cases at the two extremes.
+
+Two choices to keep in mind:
+
+* Each variable is compared on the cases that have a value under **all five
+  methods**, so that a difference between methods is not just a difference in
+  which cases have a value (see the missingness in section 7).
+* "Poor" for a share means **half or more** of the weight is on schools with the
+  condition (the same rule as in section 9).
+
+```{r dist-summaries, eval=HAVE_BCS}
+# Uses bq_cases from section 9 (all five methods, case rows). One variable at a
+# time, so the long table never has to exist in memory.
+METHOD_SHORT <- c(A = "A", B_a1_b1 = "B1", B_a1_b2 = "B2", C = "C", D = "D")
+SHARE_LEVELS <- c("None (0)", "Some, under half", "Half or more, not all",
+                  "All (1)")
+
+# Cases with a value under every method
+common_values <- function(v) {
+  bq_cases |>
+    transmute(stratum_id, ccdate, bcs_method, method, age_cat,
+              value = .data[[v]], year = year(ccdate)) |>
+    filter(!is.na(value)) |>
+    filter(n() == length(METHODS), .by = c(stratum_id, ccdate))
+}
+
+dist_summaries <- map(BQ_VARS, \(v) {
+  d <- common_values(v)
+  n_common <- n_distinct(d$stratum_id, d$ccdate)
+
+  overall <- d |>
+    summarize(mean = mean(value),
+              p25 = quantile(value, .25), median = median(value),
+              p75 = quantile(value, .75), .by = c(method, bcs_method)) |>
+    mutate(variable = v, n_cases = n_common)
+
+  by_year <- d |>
+    summarize(mean = mean(value), .by = c(bcs_method, year)) |>
+    mutate(variable = v)
+  by_age <- d |>
+    summarize(mean = mean(value), .by = c(bcs_method, age_cat)) |>
+    mutate(variable = v)
+
+  # Only the 0/1-type flags have categories and a poor call
+  if (v == "bldg_age") {
+    return(list(overall = overall, by_year = by_year, by_age = by_age,
+                levels = NULL, agree = NULL))
+  }
+
+  levels <- d |>
+    mutate(level = case_when(
+      value == 0 ~ SHARE_LEVELS[1],
+      value < 0.5 ~ SHARE_LEVELS[2],
+      value < 0.999 ~ SHARE_LEVELS[3],
+      .default = SHARE_LEVELS[4]
+    )) |>
+    count(bcs_method, method, level) |>
+    mutate(pct = n / sum(n) * 100, .by = bcs_method, variable = v)
+
+  # Share of cases whose poor call (half or more) differs between two methods
+  wide <- d |>
+    transmute(stratum_id, ccdate, bcs_method, poor = value >= 0.5) |>
+    pivot_wider(names_from = bcs_method, values_from = poor)
+  agree <- combn(METHODS, 2, simplify = FALSE) |>
+    map(\(p) tibble(m1 = p[1], m2 = p[2], variable = v,
+                    pct_differ = mean(wide[[p[1]]] != wide[[p[2]]]) * 100)) |>
+    list_rbind()
+
+  list(overall = overall, by_year = by_year, by_age = by_age,
+       levels = levels, agree = agree)
+})
+
+dist_overall <- map(dist_summaries, "overall") |> list_rbind()
+dist_year <- map(dist_summaries, "by_year") |> list_rbind()
+dist_age <- map(dist_summaries, "by_age") |> list_rbind()
+dist_levels <- map(dist_summaries, "levels") |> list_rbind()
+dist_agree <- map(dist_summaries, "agree") |> list_rbind()
+```
+
+## Average building quality
+
+**Question: do the methods give cases a different average building quality?**
+Average share of the assigned weight on schools with each condition (for C and
+D, the share of cases linked to such a school), 0 to 100% on the same axis for
+every variable. Building age is in years, so it is in the table only.
+
+```{r dist-mean-plot, eval=HAVE_BCS, fig.height=5}
+dist_overall |>
+  filter(variable != "bldg_age") |>
+  mutate(variable = factor(variable, levels = rev(BQ_FLAGS))) |>
+  ggplot(aes(x = mean * 100, y = variable, color = method)) +
+  geom_point(size = 2.5, alpha = .85) +
+  scale_x_continuous(limits = c(0, 100)) +
+  scale_color_manual(values = METHOD_COLORS) +
+  labs(x = "Average % of weight on schools with the condition", y = NULL,
+       color = NULL)
+```
+
+```{r dist-mean-table, eval=HAVE_BCS}
+dist_overall |>
+  mutate(value = if_else(variable == "bldg_age", mean, mean * 100)) |>
+  select(variable, n_cases, bcs_method, value) |>
+  pivot_wider(names_from = bcs_method, values_from = value) |>
+  mutate(variable = factor(variable, levels = BQ_VARS)) |>
+  arrange(variable) |>
+  rename(`cases compared` = n_cases) |>
+  kable(digits = 1, format.args = list(big.mark = ","),
+        caption = paste("Average % of weight on schools with the condition by",
+                        "method (building age: mean years), same cases for all methods"))
+```
+
+**Question: how spread out is building age across cases, by method?** Quartiles
+of building age (years) of the assigned buildings.
+
+```{r dist-age-table, eval=HAVE_BCS}
+dist_overall |>
+  filter(variable == "bldg_age") |>
+  select(method, `25%` = p25, median, `75%` = p75, mean) |>
+  kable(digits = 1, caption = "Building age (years) of the cases' schools")
+```
+
+## How many cases are assigned to a poor building?
+
+**Question: do C and D put many more cases at a poor building than A and B?**
+The bars split the cases of each method by how much of their assigned weight is
+on schools with the condition. For C and D "None" and "All" are the usual
+values; for A and B the middle two groups show cases whose district has a mix of
+schools. Same 0-100% axis in every panel.
+
+```{r dist-levels, eval=HAVE_BCS, fig.height=7, fig.width=10}
+dist_levels |>
+  mutate(level = factor(level, levels = SHARE_LEVELS),
+         variable = factor(variable, levels = BQ_FLAGS),
+         short = factor(METHOD_SHORT[as.character(bcs_method)],
+                        levels = METHOD_SHORT)) |>
+  ggplot(aes(x = short, y = pct, fill = level)) +
+  geom_col() +
+  facet_wrap(~variable, nrow = 2) +
+  coord_cartesian(ylim = c(0, 100)) +
+  scale_fill_brewer(palette = "YlOrRd") +
+  labs(x = "Assignment type (A, B1, B2 = district averages; C, D = one school)",
+       y = "% of cases", fill = "Weight on schools with the condition")
+```
+
+## Do the methods call the same cases poor?
+
+**Question: for how many cases does the assignment type change whether the case
+counts as having a poor building?** Each cell is the % of cases for which two
+methods disagree on the poor call (half or more of the weight on schools with
+the condition). Same color scale in every panel.
+
+```{r dist-agree, eval=HAVE_BCS, fig.height=7, fig.width=10}
+dist_agree |>
+  mutate(variable = factor(variable, levels = BQ_FLAGS),
+         m1 = factor(METHOD_SHORT[m1], levels = METHOD_SHORT),
+         m2 = factor(METHOD_SHORT[m2], levels = METHOD_SHORT)) |>
+  ggplot(aes(x = m1, y = m2, fill = pct_differ)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = round(pct_differ, 1)), size = 3) +
+  facet_wrap(~variable, nrow = 2) +
+  scale_fill_gradient(low = "white", high = "#B2182B", limits = c(0, NA)) +
+  labs(x = NULL, y = NULL, fill = "% of cases\nthat differ")
+```
+
+## Does the gap between methods change over time or by age group?
+
+**Question: is the average of B1, B2, C and D above or below method A, and does
+that change over the study years?** Each line is the average % of weight on
+schools with the condition minus method A's, in percentage points (zero = same
+as A). Same axis in every panel.
+
+```{r dist-year, eval=HAVE_BCS, fig.height=7, fig.width=10}
+gap_vs_a <- function(d, by) {
+  d |>
+    filter(variable != "bldg_age") |>
+    pivot_wider(names_from = bcs_method, values_from = mean) |>
+    pivot_longer(c(B_a1_b1, B_a1_b2, C, D), names_to = "bcs_method",
+                 values_to = "mean") |>
+    mutate(diff = (mean - A) * 100,
+           method = method_factor(bcs_method),
+           variable = factor(variable, levels = BQ_FLAGS))
+}
+
+gap_vs_a(dist_year) |>
+  ggplot(aes(x = year, y = diff, color = method)) +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  geom_line() +
+  facet_wrap(~variable, nrow = 2) +
+  scale_color_manual(values = METHOD_COLORS) +
+  labs(x = "Visit year", y = "Difference from method A (percentage points)",
+       color = NULL)
+```
+
+**Question: is the gap larger for some age groups?** The age group decides the
+grade, and so which schools are candidates (for example, elementary vs high
+school buildings). Same layout and axis as above.
+
+```{r dist-age, eval=HAVE_BCS, fig.height=7, fig.width=10}
+gap_vs_a(dist_age) |>
+  mutate(age_cat = factor(age_cat, 1:3, c("5-9", "10-13", "14-17"))) |>
+  ggplot(aes(x = age_cat, y = diff, color = method)) +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  geom_point(position = position_dodge(width = 0.5), size = 2) +
+  facet_wrap(~variable, nrow = 2) +
+  scale_color_manual(values = METHOD_COLORS) +
+  labs(x = "Age group", y = "Difference from method A (percentage points)",
+       color = NULL)
 ```
 
 # Session info

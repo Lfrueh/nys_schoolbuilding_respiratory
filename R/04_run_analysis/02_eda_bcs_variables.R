@@ -35,9 +35,9 @@ dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
 METHODS <- c("A", "B_a1_b1", "B_a1_b2", "C", "D")
 
 # 0/1 flags (shares for the weighted-average methods) and the covariate
-BQ_VARS <- c("heating_poor", "cooling_none_or_poor", "hvac_poor",
+BQ_VARS <- c("heating_poor", "cooling_none_or_poor", "hvac_shared_poor",
              "moisture_poor", "ventilation_poor_adj", "leaks_any",
-             "intake_hazard_flag")
+             "intake_hazard_any")
 ALL_VARS <- c(BQ_VARS, "bldg_age")
 
 # Years for the descriptive sections (one per survey wave), and the year and
@@ -189,7 +189,7 @@ save_plot(p_ac, "04_method_A_vs_C.png", w = 10, h = 8)
 ## Block group maps for the focus year and age ----
 # Method A (smooth, district-like) against C (one school per block group).
 # Block groups with no value stay grey.
-MAP_VARS <- c("hvac_poor", "moisture_poor", "ventilation_poor_adj", "bldg_age")
+MAP_VARS <- c("hvac_shared_poor", "moisture_poor", "ventilation_poor_adj", "bldg_age")
 
 map_data <- cells |>
   filter(sch_yr_end == FOCUS_YEAR, age == FOCUS_AGE, method %in% c("A", "C"))

@@ -2,7 +2,9 @@
 #' school year, for each school assignment method (A, B, C, D). The BCS
 #' building-years are turned into 0/1 flags, collapsed to schools, filled from
 #' the school's other survey waves where missing, assigned to school years, and
-#' averaged over the schools each method assigns to a block group.
+#' averaged over the schools each method assigns to a block group. School
+#' enrollment and classroom crowding (students per 1,000 classroom square feet)
+#' are built the same way, but summed over a school's buildings.
 #' Run after 04_method_ab_weights.R, 05_method_c_nearest.R and
 #' 07_method_d_tuned.R. Needs bcs_building_year.rds from the
 #' nysed_bcs_2005_2015 project (path below).
@@ -37,12 +39,17 @@ LINKS_PATH <- file.path(
 )
 USE_CAMPUS_LINKS <- TRUE
 
-# Variables carried forward (cooling_none, cooling_poor are built but not used)
-VARS <- c(
-  "heating_poor", "cooling_none_or_poor", "hvac_poor",
-  "moisture_poor", "ventilation_poor_adj", "leaks_any", "intake_hazard_flag",
+# Variables carried forward (flags made in nysed_bcs_2005_2015)
+FLAG_VARS <- c(
+  "heating_poor", "cooling_none_or_poor", "hvac_shared_poor",
+  "moisture_poor", "ventilation_poor_adj", "leaks_any", "intake_hazard_any",
   "bldg_age"
 )
+# School size and crowding, summed over the school's buildings (not averaged
+# like the flags; see collapse_to_school()): registered students, and students
+# per 1,000 classroom square feet
+SIZE_VARS <- c("enrollment", "students_per_1000_sqft")
+VARS <- c(FLAG_VARS, SIZE_VARS)
 
 METHODS <- c("A", "B_a1_b1", "B_a1_b2", "C", "D")
 SCH_YR_ENDS <- 2005:2020
@@ -65,7 +72,8 @@ links <- readRDS(LINKS_PATH)
 
 ## Flags, school level, filled ----
 # Building flags are collapsed to the school (gsf-weighted share of its
-# buildings; campus-linked buildings only for schools with none of their own).
+# buildings; campus-linked buildings only for schools with none of their own);
+# enrollment and classroom crowding are summed over the buildings.
 # A missing school value, or a school with no building in a wave, is then
 # filled from the same school's nearest other wave. Many value gaps are in 2005
 # (e.g. ventilation, where the 2005 form allowed "unable to determine"). Every
@@ -74,7 +82,7 @@ links <- readRDS(LINKS_PATH)
 school_wave <- bcs |>
   build_bq_flags() |>
   school_building_rows(links, use_campus = USE_CAMPUS_LINKS) |>
-  collapse_to_school(VARS) |>
+  collapse_to_school(FLAG_VARS, size = TRUE) |>
   fill_from_other_wave(VARS)
 
 # How many school-waves were observed, filled, or are still missing
@@ -129,7 +137,8 @@ coverage <- map(METHODS, \(m) {
     }
 
     cells <- link_cells(
-      crosswalk_year, filter(school_year, sch_yr_end == y), VARS
+      crosswalk_year, filter(school_year, sch_yr_end == y), VARS,
+      any_vars = FLAG_VARS
     )
 
     # One row per block group x grade, as in the crosswalk

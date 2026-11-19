@@ -1,0 +1,996 @@
+---
+title: "Does HVAC quality change the temperature - respiratory visit curve?"
+subtitle: "Effect modification, non-NYC New York school-age respiratory visits 2005-2019 (exploratory)"
+author: "Lisa Frueh"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+    toc_float: true
+    number_sections: true
+    code_folding: hide
+    self_contained: true
+    df_print: paged
+# Knit button: writes the HTML to results/exploratory/ (kept on one line so editors that re-wrap the header cannot scramble it)
+knit: (function(input, ...) { if (!rmarkdown::pandoc_available()) Sys.setenv(RSTUDIO_PANDOC = "/Applications/RStudio.app/Contents/Resources/app/quarto/bin/tools/aarch64"); rmarkdown::render(input, output_dir = file.path(dirname(dirname(dirname(input))), "results", "exploratory"), envir = globalenv()) })
+editor_options:
+  markdown:
+    wrap: 72
+---
+
+```{=html}
+<!--
+HOW TO RENDER (from any working directory, in R, encrypted drive mounted):
+  rmarkdown::render(here::here("R", "exploratory", "effect_modification_temperature.Rmd"),
+                    output_dir = here::here("results", "exploratory"))
+Run after 01_build_analytic_dataset.R (parts 1 and 2). The temperature model
+is defined in the settings chunk (no saved temperature spec yet: the choices
+are still open, see "Open decisions"). Every model is fit once and only its
+results (curves and estimates, no individual records) are saved to
+results/exploratory/effect_modification_temperature_cache/, so re-rendering is
+fast. Set REFIT <- TRUE in the setup chunk to refit everything (about 15
+models on millions of rows: slow); do so whenever a setting changes.
+-->
+```
+
+```{r setup, include=FALSE}
+# Libraries up top; paths through here::here() so the report knits from
+# anywhere inside the project
+library(dlnm)
+library(tidyverse)
+library(here)
+library(survival)
+library(arrow)
+library(knitr)
+
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      fig.width = 8, fig.height = 5, dpi = 110)
+
+source(here("R", "00_helper_functions", "sparcs_paths.R"))
+source(here("R", "00_helper_functions", "model_building.R"))
+source(here("R", "00_helper_functions", "effect_modification.R"))
+source(here("R", "00_helper_functions", "visualization.R"))
+
+## Paths ----
+LF_PATH <- tryCatch(sparcs_path("lf-dissertation-data"), error = \(e) NA_character_)
+AIM2_PATH <- if (is.na(LF_PATH)) NA_character_ else file.path(LF_PATH, "analytic_aim2")  # exposures
+BCS_PATH  <- if (is.na(LF_PATH)) NA_character_ else file.path(LF_PATH, "analytic_bcs")   # building quality by method
+# (listing the folder, not just dir.exists(), so an unmounted or locked drive
+# counts as not there)
+HAVE_DRIVE <- !is.na(LF_PATH) &&
+  tryCatch(length(list.files(AIM2_PATH)) > 0 && length(list.files(BCS_PATH)) > 0,
+           error = \(e) FALSE)
+
+CACHE_DIR <- here("results", "exploratory", "effect_modification_temperature_cache")
+dir.create(CACHE_DIR, recursive = TRUE, showWarnings = FALSE)
+REFIT <- FALSE   # TRUE = refit every model instead of reading the saved results
+
+## Caching ----
+# Saved results are named with the model specification (SPEC_TAG, set in the
+# settings chunk), so changing the lag window or the adjustment never silently
+# reads results fitted under another one
+cache_file <- \(name) file.path(CACHE_DIR, paste0(SPEC_TAG, "_", name, ".rds"))
+
+# Saves the result of an expression the first time and reads it back after.
+# `expr` is only evaluated when the model is (re)fit, so a render from saved
+# results never touches the data.
+with_cache <- function(name, expr) {
+  f <- cache_file(name)
+  if (!REFIT && file.exists(f)) return(readRDS(f))
+  res <- expr
+  saveRDS(res, f)
+  res
+}
+
+# A section runs when its saved results exist, or when the drive is there to
+# fit it
+can_run <- function(name) (!REFIT && file.exists(cache_file(name))) || HAVE_DRIVE
+```
+
+```{r settings, include=FALSE}
+## Settings ----
+# HVAC-related building quality flags (0/1 at the building; see Summary)
+HVAC_VARS <- c("heating_poor", "cooling_none_or_poor", "hvac_shared_poor")
+HVAC_LABELS <- c(heating_poor = "Heating poor",
+                 cooling_none_or_poor = "Cooling none or poor",
+                 hvac_shared_poor = "Shared HVAC systems poor")
+
+# Assignment methods. D: one tuned school (0/1). A: share over the district's
+# schools (0-1). C (nearest school, 0/1) and B (A with distance) are also
+# available: add them here.
+MODIFIER_METHODS <- c("A", "D")
+BINARY_METHODS <- c("C", "D")   # methods that are 0/1 (except ~1% of cells)
+# C and D are 0/1 except for the ~1% of cells whose school has several
+# buildings (then a floor-area share): "poor" when at least this share is poor
+BINARY_CUT <- 0.5
+# For the district-share method (A) the "problem" level is not a share of 1
+# (almost no child has all assigned schools with the problem, so 1 is far
+# outside the data): it is this quantile of the share among the cases
+CONT_HIGH_Q <- 0.9
+
+# Outcomes: all respiratory visits, and asthma only
+OUTCOMES <- list("all respiratory" = NULL, asthma = "asthma")
+
+# School-year months: July and August dropped (school out). Whether September
+# should also be excluded or adjusted for is still open (see Open decisions).
+EXCLUDE_MONTHS <- c(7, 8)
+
+# Temperature model: daily minimum temperature, lags 0-6, natural spline (4 df)
+# for the exposure and (3 df) for the lag dimension, adjusted for day of year
+# (natural spline, 6 df; the sandbox work showed that without it the curve
+# partly reflects seasonal drift inside the month) and for PM2.5, clustered by
+# county.
+TEMP_LAGS <- 0:6
+ARGVAR <- list(fun = "ns", df = 4)
+ARGLAG <- list(fun = "ns", df = 3)
+YD_DF <- 6
+YD_COLS <- paste0("yd", seq_len(YD_DF))
+# PM2.5 adjustment: linear exposure-response, natural spline (3 df) over its
+# lags (0-6, as in the PM2.5 model; the temperature window is longer)
+ADJUST_PM25 <- TRUE
+PM_LAGS <- 0:6
+REF <- 10              # reference temperature (°C) the rate ratios are relative to
+PTS <- c(0, 20)        # cold and warm points read in the tables (°C)
+
+TEMP_LAG_COLS <- paste0("temp_min_lag", TEMP_LAGS)
+PM_LAG_COLS <- paste0("pm25_lag", PM_LAGS)
+
+# Tag of the saved results (see cache_file())
+SPEC_TAG <- paste0("lag", max(TEMP_LAGS), if (ADJUST_PM25) "_pm25" else "")
+
+# Coarser outcome categories for the second set of fits (edit to regroup)
+COARSE_GROUPS <- list(
+  "Asthma & rhinitis"             = c("asthma", "rhinitis"),
+  "Upper respiratory infection"   = "acute_uri",
+  "Influenza"                     = "influenza",
+  "Lower respiratory infection"   = c("acute_lri", "pneumonia", "bronchitis_nos"),
+  "Symptoms & respiratory failure" = c("resp_symptoms", "resp_failure")
+)
+
+temp_spec <- make_spec(
+  name = "temp_min_em",
+  lag_cols = TEMP_LAG_COLS,
+  argvar = ARGVAR, arglag = ARGLAG,
+  adjust = if (ADJUST_PM25) {
+    list(pm25 = list(lag_cols = PM_LAG_COLS, argvar = list(fun = "lin"),
+                     arglag = list(fun = "ns", df = 3)))
+  },
+  adjust_cols = YD_COLS,
+  cluster = "county_fips",
+  cen = REF, at = PTS
+)
+
+# Curves are drawn only between the 1st and 99th percentile of lag 0
+# temperature (estimates beyond that rest on very few days and are unstable).
+# The rate ratio axis of the average curve (section 3) is cut at RR_YLIM (lines
+# are clipped, not dropped); the effect modification plots have free y axes by row.
+TEMP_PCT <- c(0.01, 0.99)
+RR_YLIM <- c(1/6, 6)
+
+TEMP_XLAB <- "Daily minimum temperature (°C)"
+level_labels <- c(`0` = "No problem (0)", `1` = "Problem (1)")
+method_labels <- c(A = "A: district share", B_a1_b1 = "B1: share, enrollment + distance",
+                   B_a1_b2 = "B2: share, enrollment + distance", C = "C: nearest school",
+                   D = "D: one tuned school")
+```
+
+```{r data-fun, include=FALSE}
+## Data ----
+# Built only when a model is (re)fit (see with_cache()).
+build_dat <- function() {
+  expo <- open_dataset(AIM2_PATH) |>
+    select(stratum_id, case, ccdate, county_fips, resp_group,
+           any_of("asthma_exacerbation"),   # only the season section uses it
+           all_of(TEMP_LAG_COLS), if (ADJUST_PM25) all_of(PM_LAG_COLS)) |>
+    collect() |>
+    as_tibble() |>   # arrow can return a data.table
+    filter(!lubridate::month(ccdate) %in% EXCLUDE_MONTHS)
+
+  # Day-of-year smooth: matched sets are within one month, so this absorbs a
+  # seasonal trend inside the month that the matching leaves in
+  yd <- splines::ns(lubridate::yday(expo$ccdate), df = YD_DF)
+  colnames(yd) <- YD_COLS
+  expo <- bind_cols(expo, as_tibble(unclass(yd)))
+
+  # Building quality of each method side by side. Same case and control rows in
+  # every method, so they join on stratum and date. The modifier of a matched
+  # set is the same on all its days, so only the interaction is estimated.
+  get_modifiers <- function(method) {
+    open_dataset(BCS_PATH) |>
+      filter(bcs_method == method) |>
+      select(stratum_id, ccdate, all_of(HVAC_VARS)) |>
+      collect() |>
+      as_tibble() |>
+      rename_with(\(x) paste0(x, "__", method), all_of(HVAC_VARS))
+  }
+  dat <- reduce(map(MODIFIER_METHODS, get_modifiers),
+                \(x, y) left_join(x, y, by = c("stratum_id", "ccdate")),
+                .init = expo)
+  stopifnot(nrow(dat) == nrow(expo))   # the joins must not add or drop rows
+
+  # 0/1 methods to 0/1 (see BINARY_CUT); missing stays missing
+  dat |>
+    mutate(across(
+      matches(paste0("__(", paste(BINARY_METHODS, collapse = "|"), ")$")),
+      \(x) as.integer(x >= BINARY_CUT)
+    ))
+}
+# Evaluated the first time `dat` is used, i.e. only when a model is fit
+delayedAssign("dat", build_dat())
+```
+
+```{r note, echo=FALSE, results="asis", eval=TRUE}
+if (!HAVE_DRIVE && length(list.files(CACHE_DIR)) == 0) {
+  cat("> **Placeholder:** this report needs the encrypted drive (analytic_aim2 and analytic_bcs) and found no saved results, so the sections below are empty.\n")
+}
+```
+
+# Summary
+
+**Question.** The temperature-response curve of respiratory visits (a
+cumulative rate ratio across temperature, relative to a reference
+temperature) is the average over all children. Is the curve different for
+children whose school has a poor heating, cooling or shared HVAC system?
+For example, poor heating might raise the risk of visits on cold days, and
+poor or no cooling might raise it on hot days.
+
+This is the same effect modification idea as in the PM2.5 report
+(`05_effect_modification_report.Rmd`), but the exposure is temperature, so
+the quantity of interest is the whole *curve* at each level of the building
+variable, not a single rate ratio.
+
+**The HVAC-related variables.** Building-level flags from the building
+condition survey, collapsed to the school and assigned to children by
+school assignment method:
+
+| Variable | Flagged when |
+|-------------------------|-----------------------------------------------|
+| `heating_poor` | the heat generation or heating fuel system is rated Unsatisfactory or Non-functional |
+| `cooling_none_or_poor` | no cooling, or the cooling unit is rated Unsatisfactory or Non-functional |
+| `hvac_shared_poor` | shared systems (piped and ducted distribution, air handling, controls) rated Unsatisfactory or Non-functional |
+
+Building age (`bldg_age`) is also carried forward but is not an HVAC
+variable and is not used here. The other building variables (moisture,
+ventilation, leaks, air intake hazard) are the indoor air quality ones
+used for PM2.5.
+
+**How it is estimated.** A time-stratified case-crossover design (each
+visit is compared with other days in the same month, block group and age)
+with conditional logistic regression. Temperature enters as a distributed
+lag non-linear model: minimum temperature on the day and the
+`r max(TEMP_LAGS)` days before, a natural spline (4 df) across temperature
+and (3 df) across lags, adjusted for day of year and for PM2.5
+(`r if (ADJUST_PM25) "on" else "off"`; a linear PM2.5 effect over lags
+`r min(PM_LAGS)`-`r max(PM_LAGS)`), with county-clustered standard errors.
+To test effect modification, every term of the temperature cross-basis is
+multiplied by the school's building variable, so the model estimates one
+curve where the building is fine and another where it has the problem.
+(The building variable's own main effect is absorbed by the matching,
+because it is the same on every day of a matched set.)
+
+**How to read the results.**
+
+-   **Curves by level.** Two curves per panel: the cumulative rate ratio of
+    visits at each temperature compared with `r REF` °C, in schools without
+    and with the problem. Differences between the curves are the effect
+    modification.
+-   **Ratio of curves.** The curve with the problem divided by the curve
+    without, at each temperature, with a 95% CI. A value above 1 means a
+    larger temperature effect (relative to `r REF` °C) in schools with the
+    problem; the dashed line at 1 is no difference. Bands that exclude 1
+    mark where the curves differ.
+-   **Interaction p.** A joint Wald test of all the interaction terms
+    (robust to the county clustering): do the curves differ *anywhere*?
+    Nothing here is adjusted for multiple testing.
+-   **Methods.** D is one assigned school, so "problem" vs "no problem" is a
+    clean contrast. A is a district share between 0 and 1: its "no
+    problem" curve is a share of 0, and its "problem" curve is the 90th
+    percentile of the share among cases (a share of 1, all assigned schools,
+    is reached by almost no child and would be an extrapolation). Its
+    ratio of curves is therefore for that difference in share, not for a
+    school with vs without the problem.
+
+**Contents.** Section 3 is the average temperature curve; section 4 the
+effect modification by each HVAC variable for all respiratory visits and
+asthma; section 5 repeats it for the coarser outcome categories; section 6
+looks at method D only, by season (cold season, shoulder months) for all
+respiratory, asthma, asthma exacerbations, acute URI and other infections.
+
+**Status.** Exploratory: the temperature model (lag window, September,
+day-of-year smooth, PM2.5 adjustment) is still being settled, see Open
+decisions at the end.
+
+# Data
+
+```{r data-note, echo=FALSE, results="asis", eval=TRUE}
+cat("The analysis uses the non-NYC cases and control days of 2005-2019, excluding months", paste(EXCLUDE_MONTHS, collapse = " and "), "(July and August: school is out). Each row is joined to the HVAC variables of its block group, age and school year under each assignment method (`analytic_bcs`). The 0/1 methods (C, D) are 0/1 except for about 1% of cells whose school has several buildings; those are called \"poor\" when at least", BINARY_CUT * 100, "% of the school's area is poor. Outcomes are all respiratory visits and asthma only.\n")
+```
+
+# Temperature-response curve (no modifier)
+
+```{r main-note, echo=FALSE, results="asis", eval=TRUE}
+if (!can_run("main_curve")) cat("> **Placeholder:** needs the encrypted drive or saved results.\n")
+```
+
+**Question.** What is the average temperature-response curve in this
+specification, before looking at any modifier? Every effect modification
+below is a departure from this curve. The prediction grid is the 1st to
+99th percentile of lag 0 temperature (`TEMP_PCT`), to stay inside the data,
+and the rate ratio axis is cut at `r round(RR_YLIM[1], 2)` and `r RR_YLIM[2]`.
+
+```{r main-curve, eval=can_run("main_curve")}
+# Temperature range of the curves: the TEMP_PCT percentiles of lag 0 temperature,
+# rounded inward so the grid stays inside them (saved, so a render from saved
+# results does not need the data)
+TEMP_RANGE <- with_cache("temp_range", {
+  q <- quantile(dat$temp_min_lag0, TEMP_PCT, na.rm = TRUE)
+  c(ceiling(q[[1]]), floor(q[[2]]))
+})
+# Prediction grid: inside that range only (the 0 and 20 °C points of the tables
+# are read separately, not through this grid)
+AT <- sort(unique(c(seq(TEMP_RANGE[[1]], TEMP_RANGE[[2]], by = 0.5), REF)))
+
+main_fit <- with_cache("main_curve", {
+  at <- AT
+  res <- imap(OUTCOMES, \(grp, outcome) {
+    d <- if (is.null(grp)) dat else filter(dat, resp_group %in% grp)
+    m <- fit_cb(d, TEMP_LAG_COLS, ARGVAR, ARGLAG, adjust = temp_spec$adjust,
+                adjust_cols = YD_COLS, cluster = "county_fips")
+    list(curve = cb_overall_df(predict_cb(m, cen = REF, at = at)),
+         points = rr_at(m, cen = REF, at = PTS),
+         n_cases = m$fit$nevent)
+  })
+  list(at = at, res = res)
+})
+
+map(main_fit$res, "curve") |>
+  list_rbind(names_to = "outcome") |>
+  filter(between(x, TEMP_RANGE[[1]], TEMP_RANGE[[2]])) |>
+  ggplot(aes(x, rr)) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey40", linewidth = 0.3) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15) +
+  geom_line() +
+  facet_wrap(~ outcome) +
+  coord_cartesian(ylim = RR_YLIM) +
+  labs(x = TEMP_XLAB, y = "Cumulative rate ratio",
+       subtitle = paste0("Reference ", REF, " °C; lags ", min(TEMP_LAGS), "-", max(TEMP_LAGS),
+                         "; day-of-year", if (ADJUST_PM25) " and PM2.5", " adjusted")) +
+  theme_pub()
+
+imap(main_fit$res, \(r, nm) mutate(r$points, outcome = nm, n_cases = r$n_cases,
+                                  .before = 1)) |>
+  list_rbind() |>
+  select(outcome, from, to, rr, lo, hi, n_cases) |>
+  kable(digits = 3, format.args = list(big.mark = ","),
+        caption = "Rate ratio at the cold and warm points vs the reference")
+```
+
+# HVAC variables as effect modifiers
+
+```{r em-note, echo=FALSE, results="asis", eval=TRUE}
+if (!can_run("em_fits")) cat("> **Placeholder:** needs the encrypted drive or saved results.\n")
+```
+
+**Question.** For each HVAC variable, does the temperature curve differ
+between schools without and with the problem?
+
+**Setup.** Three variables × the assignment methods in
+`MODIFIER_METHODS` × the outcomes in `OUTCOMES`, one interaction model
+each. Each model has 12 temperature terms plus their 12 interactions
+(4 × 3 cross-basis), so these are slow to fit the first time.
+
+```{r em-fit, eval=can_run("em_fits")}
+# One interaction model: curves at modifier 0 and 1, their ratio at every
+# temperature, the rate ratios at the cold and warm points, and the joint test
+# `at`, `ref` and `pts_at` default to the whole-year grid, reference and points;
+# the season section passes its own (and its own spec: temperature spline df).
+fit_curves <- function(d, var, method, at = AT, ref = REF, pts_at = PTS,
+                       spec = temp_spec) {
+  col <- paste0(var, "__", method)
+  # High modifier value: 1 for the 0/1 methods, the CONT_HIGH_Q quantile of the
+  # share among cases for the district-share methods
+  high <- if (method %in% BINARY_METHODS) 1 else {
+    unname(quantile(d[[col]][d$case == 1], CONT_HIGH_Q, na.rm = TRUE))
+  }
+  m <- fit_cb_em(d, spec, col)
+  cv <- em_curves(m, cen = ref, at = at, mod_values = c(0, high))
+  pts <- map(pts_at, \(p) {
+    em_results(m, ref, per = p - ref, mod_values = c(0, high)) |>
+      mutate(point = p, .before = 1)
+  }) |>
+    list_rbind()
+  list(
+    curves = cv$curves, ratio = cv$ratio, points = pts, modifier_high = high,
+    # Share of cases with the problem (binary) or the mean share (continuous)
+    mod_summary = mean(d[[col]][d$case == 1], na.rm = TRUE),
+    n_cases = m$n_cases, n_rows = m$n_rows
+  )
+}
+
+# All models of a set of outcomes (named list: NULL = all respiratory, else the
+# resp_group values included), saved under `name`
+fit_em_set <- function(name, outcomes) {
+  with_cache(name, {
+    expand_grid(outcome = names(outcomes), var = HVAC_VARS, method = MODIFIER_METHODS) |>
+      pmap(\(outcome, var, method) {
+        message("  ", outcome, " / ", var, " / ", method)
+        grp <- outcomes[[outcome]]
+        d <- if (is.null(grp)) dat else filter(dat, resp_group %in% grp)
+        res <- tryCatch(fit_curves(d, var, method), error = \(e) {
+          message("    FAILED: ", conditionMessage(e))
+          NULL
+        })
+        if (!is.null(res)) res$id <- tibble(outcome = outcome, variable = var, method = method)
+        res
+      }) |>
+      compact()
+  })
+}
+
+# Stack the pieces of every model with its identifiers, with labelled factors
+# for the plots. The level comes from the row order within a model (first half =
+# no problem, second half = problem; em_curves() stacks the modifier values in
+# that order), not from the `modifier` column: results saved before em_curves()
+# was fixed have the exposure in that column.
+tidy_em <- function(fits, outcome_levels, rng = TEMP_RANGE) {
+  stack <- \(part) map(fits, \(f) bind_cols(f$id, f[[part]])) |> list_rbind()
+  fct <- \(df) mutate(
+    df,
+    variable = factor(HVAC_LABELS[variable], levels = HVAC_LABELS),
+    method = factor(method_labels[method], levels = method_labels[MODIFIER_METHODS]),
+    outcome = factor(outcome, levels = outcome_levels)
+  )
+  list(
+    curves = stack("curves") |>
+      mutate(is_high = row_number() > n() / 2, .by = c(outcome, variable, method)) |>
+      mutate(level = factor(if_else(is_high, level_labels[["1"]], level_labels[["0"]]),
+                            levels = level_labels)) |>
+      # Trim to the plotted range here (after the levels are set), so results
+      # saved with a wider grid are trimmed too
+      filter(between(x, rng[[1]], rng[[2]])) |>
+      fct(),
+    ratio = stack("ratio") |>
+      filter(between(x, rng[[1]], rng[[2]])) |>
+      fct(),
+    points = stack("points"),
+    info = map(fits, \(f) bind_cols(f$id, mod_summary = f$mod_summary,
+                                    modifier_high = f$modifier_high,
+                                    n_cases = f$n_cases, n_rows = f$n_rows)) |>
+      list_rbind()
+  )
+}
+
+# Section 4: all respiratory and asthma
+em <- tidy_em(fit_em_set("em_fits", OUTCOMES), names(OUTCOMES))
+curves_df <- em$curves
+ratio_df <- em$ratio
+points_df <- em$points
+info_df <- em$info
+```
+
+## How common are the problems?
+
+**What to look for:** enough exposed cases. A variable that almost no case
+has gives a very wide curve for the "problem" group. For method D this is
+the share of cases with the problem; for method A it is the mean share, and
+the "problem" level used in the curves below is the 90th percentile of the
+share among cases (column `"problem" level`), not a share of 1.
+
+```{r em-info, eval=can_run("em_fits")}
+info_df |>
+  mutate(variable = HVAC_LABELS[variable]) |>
+  select(outcome, variable, method, `share with problem` = mod_summary,
+         `"problem" level` = modifier_high, n_cases) |>
+  kable(digits = 3, format.args = list(big.mark = ","))
+```
+
+## Curves by level of each variable
+
+**What to look for:** whether the curve for "problem" departs from "no
+problem", and where. A plausible pattern for heating is a steeper rise at
+the cold end where heating is poor; for cooling, at the warm end. The
+bands are 95% CIs; a wide band means few cases at that temperature.
+
+```{r em-curves, fig.height=8, eval=can_run("em_fits")}
+for (o in names(OUTCOMES)) {
+  print(
+    curves_df |>
+      filter(outcome == o) |>
+      ggplot(aes(x, rr, colour = level, fill = level)) +
+      geom_hline(yintercept = 1, linetype = "dashed", colour = "grey40", linewidth = 0.3) +
+      geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+      geom_line() +
+      # y axis free by row (shared by the two methods)
+      facet_grid(variable ~ method, scales = "free_y") +
+      scale_colour_manual(values = pub_colors(2)) +
+      scale_fill_manual(values = pub_colors(2)) +
+      labs(x = TEMP_XLAB, y = "Cumulative rate ratio", title = str_to_sentence(o),
+           subtitle = paste0("Reference ", REF, " °C; method A: problem = ", CONT_HIGH_Q * 100,
+                             "th percentile of the share (see table above)")) +
+      theme_pub() +
+      theme(strip.text.y = element_text(angle = 0))
+  )
+}
+```
+
+## Ratio of the curves
+
+**What to look for:** the curve with the problem divided by the curve
+without, at each temperature. Above 1: a larger temperature effect where
+the problem is present. A band that stays around 1 means no evidence of a
+difference there. Because the curves are both relative to `r REF` °C, the
+ratio is 1 at `r REF` °C by construction.
+
+```{r em-ratio, fig.height=8, eval=can_run("em_fits")}
+for (o in names(OUTCOMES)) {
+  print(
+    ratio_df |>
+      filter(outcome == o) |>
+      ggplot(aes(x, ratio)) +
+      geom_hline(yintercept = 1, linetype = "dashed", colour = "grey40") +
+      geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+      geom_line() +
+      # y axis free by row (shared by the two methods)
+      facet_grid(variable ~ method, scales = "free_y") +
+      labs(x = TEMP_XLAB, y = "Ratio of rate ratios (problem / no problem)",
+           title = str_to_sentence(o)) +
+      theme_pub() +
+      theme(strip.text.y = element_text(angle = 0))
+  )
+}
+```
+
+## Rate ratios at the cold and warm points
+
+**What to look for:** at `r PTS[1]` °C and `r PTS[2]` °C vs `r REF` °C, the
+rate ratio without and with the problem, their ratio, and the joint test
+(`p_interaction`: do the two curves differ anywhere, tested once per
+model, so the same on each row of a model).
+
+```{r em-points, eval=can_run("em_fits")}
+points_df |>
+  mutate(variable = HVAC_LABELS[variable]) |>
+  select(outcome, variable, method, point, term, estimate, lo, hi, p_interaction) |>
+  kable(digits = 3, caption = "Rate ratio at the cold and warm points (vs reference), by level, and their ratio")
+```
+
+# Coarser outcome categories
+
+```{r coarse-note, echo=FALSE, results="asis", eval=TRUE}
+if (!can_run("em_fits_coarse")) cat("> **Placeholder:** needs the encrypted drive or saved results.\n")
+```
+
+**Question.** Is the temperature curve different by HVAC quality within
+broader groups of respiratory diagnoses (asthma and rhinitis, upper and
+lower respiratory infections, influenza, symptoms and respiratory failure)?
+Heating or cooling problems could matter for some diagnoses and not for
+others.
+
+**Setup.** The same models and plots as section 4, for methods A and D, one
+model per HVAC variable, method and category (`r length(HVAC_VARS) * length(MODIFIER_METHODS) * length(COARSE_GROUPS)`
+models). The categories are:
+
+```{r coarse-map, echo=FALSE}
+tibble(Category = names(COARSE_GROUPS),
+       `Diagnosis groups` = map_chr(COARSE_GROUPS, \(x) paste(x, collapse = ", "))) |>
+  kable()
+```
+
+```{r coarse-fit, eval=can_run("em_fits_coarse")}
+coarse <- tidy_em(fit_em_set("em_fits_coarse", COARSE_GROUPS), names(COARSE_GROUPS))
+```
+
+## How common are the problems?
+
+```{r coarse-info, eval=can_run("em_fits_coarse")}
+coarse$info |>
+  mutate(variable = HVAC_LABELS[variable]) |>
+  select(outcome, variable, method, `share with problem` = mod_summary,
+         `"problem" level` = modifier_high, n_cases) |>
+  kable(digits = 3, format.args = list(big.mark = ","))
+```
+
+## Curves by level, by category
+
+**What to look for:** one figure per HVAC variable; rows are the outcome
+categories, columns the assignment method. Each row has its own y axis
+(shared by the two methods), so the small, unstable categories do not
+flatten the others; read the axis of each row before comparing rows. Blue = no problem, orange =
+problem (method A: the 90th percentile of the share). Wide bands in the
+small categories mean few cases.
+
+```{r coarse-curves, fig.height=10, eval=can_run("em_fits_coarse")}
+for (v in HVAC_LABELS) {
+  print(
+    coarse$curves |>
+      filter(variable == v) |>
+      ggplot(aes(x, rr, colour = level, fill = level)) +
+      geom_hline(yintercept = 1, linetype = "dashed", colour = "grey40", linewidth = 0.3) +
+      geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+      geom_line() +
+      # y axis free by row (shared across the two methods): the small categories
+      # have much wider ranges than the large ones, and one limit would flatten
+      # the stable rows or hide the unstable ones
+      facet_grid(outcome ~ method, scales = "free_y",
+                 labeller = labeller(outcome = label_wrap_gen(18))) +
+      scale_colour_manual(values = pub_colors(2)) +
+      scale_fill_manual(values = pub_colors(2)) +
+      labs(x = TEMP_XLAB, y = "Cumulative rate ratio", title = v,
+           subtitle = paste0("Reference ", REF, " °C; method A: problem = ", CONT_HIGH_Q * 100,
+                             "th percentile of the share")) +
+      theme_pub() +
+      theme(strip.text.y = element_text(angle = 0))
+  )
+}
+```
+
+## Ratio of the curves, by category
+
+**What to look for:** the curve with the problem divided by the curve
+without, at each temperature (above 1: a larger temperature effect where
+the problem is present). One figure per HVAC variable.
+
+```{r coarse-ratio, fig.height=10, eval=can_run("em_fits_coarse")}
+for (v in HVAC_LABELS) {
+  print(
+    coarse$ratio |>
+      filter(variable == v) |>
+      ggplot(aes(x, ratio)) +
+      geom_hline(yintercept = 1, linetype = "dashed", colour = "grey40") +
+      geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+      geom_line() +
+      # y axis free by row (shared across the two methods): the small categories
+      # have much wider ranges than the large ones, and one limit would flatten
+      # the stable rows or hide the unstable ones
+      facet_grid(outcome ~ method, scales = "free_y",
+                 labeller = labeller(outcome = label_wrap_gen(18))) +
+      labs(x = TEMP_XLAB, y = "Ratio of rate ratios (problem / no problem)", title = v) +
+      theme_pub() +
+      theme(strip.text.y = element_text(angle = 0))
+  )
+}
+```
+
+## Rate ratios at the cold and warm points, by category
+
+```{r coarse-points, eval=can_run("em_fits_coarse")}
+coarse$points |>
+  mutate(variable = HVAC_LABELS[variable]) |>
+  select(outcome, variable, method, point, term, estimate, lo, hi, p_interaction) |>
+  kable(digits = 3, caption = "Rate ratio at the cold and warm points (vs reference), by level, and their ratio")
+```
+
+# Method D by season
+
+```{r season-note, echo=FALSE, results="asis", eval=TRUE}
+if (!can_run("season_setup")) cat("> **Placeholder:** needs the encrypted drive or saved results.\n")
+```
+
+**Question.** Within the single-school method (D), does the temperature
+curve differ by HVAC quality, and does that depend on the season? Heating
+should matter in the cold months and cooling in the warm ones, and one
+curve for the whole school year mixes seasons with very different
+temperatures.
+
+**Setup.** Method D only, one model per HVAC variable, outcome and season.
+The seasons are fitted separately (each matched set lies inside one month,
+so a season keeps whole sets):
+
+-   **Cold season:** November to March.
+-   **Shoulder months:** April, May, June, September and October (summer
+    is excluded: July and August are already dropped).
+
+Outcomes: all respiratory, asthma, asthma exacerbations (a subset of
+asthma), acute upper respiratory infection, and all other infections
+together (influenza, acute lower respiratory infection, pneumonia and
+bronchitis). The groups are defined in the chunk below.
+
+**Choices made for the seasons** (change them in the chunk):
+
+-   The curve is drawn between the 1st and 99th percentile of lag 0
+    temperature *within the season* (the whole-year range would include
+    temperatures the season never sees).
+-   The reference temperature is the season's median lag 0 temperature,
+    not `r REF` °C. In the cold season `r REF` °C is a rare, warm day, and
+    a curve anchored on few days is unstable. The "cold" and "warm" points
+    of the tables are the season's 10th and 90th percentiles. The ratio of
+    curves is 1 at each season's own reference, so the two seasons are not
+    directly comparable on a shared axis.
+-   Temperature spline: `ns` with 2 df in the cold season and 3 df in the
+    shoulder months (`SEASON_DF`; the whole-year models use 4).
+-   Same model otherwise (lags `r min(TEMP_LAGS)`-`r max(TEMP_LAGS)`, day of
+    year and PM2.5 adjusted, county-clustered).
+
+```{r season-settings}
+## Season settings ----
+SEASONS <- list(
+  "Cold season (Nov-Mar)"              = c(11, 12, 1, 2, 3),
+  "Shoulder months (Apr-Jun, Sep-Oct)" = c(4, 5, 6, 9, 10)
+)
+SEASON_METHOD <- "D"
+# Temperature spline df by season (see the spline comparison below): fewer df in
+# the cold season, where the curve is closer to a single bend
+SEASON_DF <- c("Cold season (Nov-Mar)" = 2, "Shoulder months (Apr-Jun, Sep-Oct)" = 3)
+
+# Infections other than the upper respiratory ones, together
+OTHER_INFECTIONS <- c("influenza", "acute_lri", "pneumonia", "bronchitis_nos")
+
+# Each outcome is a function that keeps its rows (asthma exacerbation is a
+# subset of asthma, flagged on the visit)
+SEASON_OUTCOMES <- list(
+  "all respiratory"      = \(d) d,
+  "asthma"               = \(d) filter(d, resp_group %in% "asthma"),
+  "asthma exacerbations" = \(d) filter(d, resp_group %in% "asthma",
+                                       asthma_exacerbation %in% TRUE),
+  "acute URI"            = \(d) filter(d, resp_group %in% "acute_uri"),
+  "other infections"     = \(d) filter(d, resp_group %in% OTHER_INFECTIONS)
+)
+
+season_tag <- \(s) paste0("season_", match(s, names(SEASONS)))
+```
+
+```{r season-fit, eval=can_run("season_setup")}
+# Temperature range, reference and points of each season (saved, so a render
+# from saved results does not need the data)
+season_info <- with_cache("season_setup", {
+  imap(SEASONS, \(months, s) {
+    d <- filter(dat, lubridate::month(ccdate) %in% months)
+    # Range from TEMP_PCT; reference = median; points = 10th and 90th percentile
+    r <- quantile(d$temp_min_lag0, TEMP_PCT, na.rm = TRUE)
+    q <- quantile(d$temp_min_lag0, c(0.1, 0.5, 0.9), na.rm = TRUE)
+    list(range = c(ceiling(r[[1]]), floor(r[[2]])),
+         ref = round(q[[2]]), pts = round(c(q[[1]], q[[3]])))
+  })
+})
+
+# Method D models of one season: every HVAC variable x outcome
+fit_season <- function(s) {
+  info <- season_info[[s]]
+  at <- sort(unique(c(seq(info$range[[1]], info$range[[2]], by = 0.5), info$ref)))
+  # Spec with this season's temperature spline; the df is in the saved name
+  spec <- temp_spec
+  spec$argvar <- list(fun = "ns", df = SEASON_DF[[s]])
+  with_cache(paste0("em_", season_tag(s), "_ns", SEASON_DF[[s]], "_", SEASON_METHOD), {
+    d_season <- filter(dat, lubridate::month(ccdate) %in% SEASONS[[s]])
+    expand_grid(outcome = names(SEASON_OUTCOMES), var = HVAC_VARS) |>
+      pmap(\(outcome, var) {
+        message("  ", s, " / ", outcome, " / ", var)
+        d <- SEASON_OUTCOMES[[outcome]](d_season)
+        res <- tryCatch(
+          fit_curves(d, var, SEASON_METHOD, at = at, ref = info$ref, pts_at = info$pts,
+                     spec = spec),
+          error = \(e) { message("    FAILED: ", conditionMessage(e)); NULL }
+        )
+        if (!is.null(res)) res$id <- tibble(outcome = outcome, variable = var,
+                                            method = SEASON_METHOD)
+        res
+      }) |>
+      compact()
+  })
+}
+
+# Tidy each season with its own x range, then stack with a season column
+season <- imap(SEASONS, \(months, s) {
+  tidy_em(fit_season(s), names(SEASON_OUTCOMES), rng = season_info[[s]]$range)
+})
+stack_season <- \(part) imap(season, \(x, s) mutate(x[[part]], season = s, .before = 1)) |>
+  list_rbind() |>
+  mutate(season = factor(season, levels = names(SEASONS)))
+season_curves <- stack_season("curves")
+season_ratio <- stack_season("ratio")
+season_points <- stack_season("points")
+season_n <- stack_season("info")
+```
+
+## How common are the problems?
+
+**What to look for:** the share of cases with the problem within each
+season and outcome. Small outcomes (asthma exacerbations, other
+infections in the shoulder months) may have few exposed cases, so their
+"problem" curves will be wide.
+
+```{r season-info, eval=can_run("season_setup")}
+season_n |>
+  mutate(variable = HVAC_LABELS[variable]) |>
+  select(season, outcome, variable, `share with problem` = mod_summary, n_cases) |>
+  kable(digits = 3, format.args = list(big.mark = ","))
+```
+
+## Curves by level, by season
+
+**What to look for:** one figure per season. Rows are outcomes, columns
+HVAC variables; each row has its own y axis, so read the axis before
+comparing rows. Heating problems should show at the cold end in the cold
+season, cooling problems at the warm end in the shoulder months. Bands are
+95% CIs; the reference is the season's median temperature.
+
+```{r season-curves, fig.height=11, fig.width=9, eval=can_run("season_setup")}
+for (s in names(SEASONS)) {
+  print(
+    season_curves |>
+      filter(season == s) |>
+      ggplot(aes(x, rr, colour = level, fill = level)) +
+      geom_hline(yintercept = 1, linetype = "dashed", colour = "grey40", linewidth = 0.3) +
+      geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+      geom_line() +
+      facet_grid(outcome ~ variable, scales = "free_y",
+                 labeller = labeller(outcome = label_wrap_gen(14),
+                                     variable = label_wrap_gen(16))) +
+      scale_colour_manual(values = pub_colors(2)) +
+      scale_fill_manual(values = pub_colors(2)) +
+      labs(x = TEMP_XLAB, y = "Cumulative rate ratio", title = s,
+           subtitle = paste0("Method ", SEASON_METHOD, "; reference ",
+                             season_info[[s]]$ref, " °C (season median)")) +
+      theme_pub() +
+      theme(strip.text.y = element_text(angle = 0))
+  )
+}
+```
+
+## Ratio of the curves, by season
+
+**What to look for:** the curve with the problem divided by the curve
+without (above 1: a larger temperature effect where the problem is
+present; 1 at the season's reference by construction).
+
+```{r season-ratio, fig.height=11, fig.width=9, eval=can_run("season_setup")}
+for (s in names(SEASONS)) {
+  print(
+    season_ratio |>
+      filter(season == s) |>
+      ggplot(aes(x, ratio)) +
+      geom_hline(yintercept = 1, linetype = "dashed", colour = "grey40") +
+      geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+      geom_line() +
+      facet_grid(outcome ~ variable, scales = "free_y",
+                 labeller = labeller(outcome = label_wrap_gen(14),
+                                     variable = label_wrap_gen(16))) +
+      labs(x = TEMP_XLAB, y = "Ratio of rate ratios (problem / no problem)", title = s,
+           subtitle = paste0("Method ", SEASON_METHOD, "; reference ",
+                             season_info[[s]]$ref, " °C")) +
+      theme_pub() +
+      theme(strip.text.y = element_text(angle = 0))
+  )
+}
+```
+
+## Rate ratios at the season's cold and warm points
+
+**What to look for:** at the season's 10th and 90th percentile temperature
+vs its median, the rate ratio without and with the problem, their ratio,
+and the joint test (`p_interaction`, once per model).
+
+```{r season-points, eval=can_run("season_setup")}
+season_points |>
+  mutate(variable = HVAC_LABELS[variable]) |>
+  select(season, outcome, variable, point, term, estimate, lo, hi, p_interaction) |>
+  kable(digits = 3, caption = "Rate ratio at the season's 10th and 90th percentile temperature (vs the season median), by level, and their ratio")
+```
+
+## Spline specification (no modifier)
+
+**Question.** How sensitive is the season-specific temperature curve to the
+number of degrees of freedom of the natural spline across temperature?
+The models above use `r ARGVAR$df` df (`r ARGVAR$df - 1` interior knots plus
+the two boundary knots, so `ns(df = 4)` places knots at the 25th, 50th and
+75th percentiles of the temperatures); the lag dimension uses `r ARGLAG$df` df.
+
+**Setup.** The average curve (no HVAC modifier) in each season and outcome,
+with `ns` df of 2 to 5 for temperature only (the lag spline, day-of-year
+adjustment, PM2.5 adjustment and clustering are as above, and so is each
+season's reference). The table gives each fit's AIC and BIC; lower is
+better, and ΔAIC / ΔBIC are relative to the best of the four within each
+season and outcome. AIC and BIC come from the conditional likelihood and
+ignore the county clustering, so treat them as a guide rather than a test.
+
+```{r season-spline-fit, eval=can_run("season_spline")}
+SPLINE_DFS <- 2:5
+
+season_spline <- with_cache("season_spline", {
+  expand_grid(season = names(SEASONS), outcome = names(SEASON_OUTCOMES),
+              df = SPLINE_DFS) |>
+    pmap(\(season, outcome, df) {
+      message("  ", season, " / ", outcome, " / ns", df)
+      info <- season_info[[season]]
+      at <- sort(unique(c(seq(info$range[[1]], info$range[[2]], by = 0.5), info$ref)))
+      d <- SEASON_OUTCOMES[[outcome]](
+        filter(dat, lubridate::month(ccdate) %in% SEASONS[[season]])
+      )
+      tryCatch({
+        m <- fit_cb(d, TEMP_LAG_COLS, list(fun = "ns", df = df), ARGLAG,
+                    adjust = temp_spec$adjust, adjust_cols = YD_COLS,
+                    cluster = "county_fips")
+        list(
+          id = tibble(season = season, outcome = outcome, df = df),
+          curve = cb_overall_df(predict_cb(m, cen = info$ref, at = at)),
+          aic = stats::AIC(m$fit), bic = stats::BIC(m$fit),
+          n_cases = m$fit$nevent
+        )
+      }, error = \(e) {
+        message("    FAILED: ", conditionMessage(e))
+        NULL
+      })
+    }) |>
+    compact()
+})
+
+spline_curves <- map(season_spline, \(f) bind_cols(f$id, f$curve)) |>
+  list_rbind() |>
+  mutate(season = factor(season, levels = names(SEASONS)),
+         outcome = factor(outcome, levels = names(SEASON_OUTCOMES)),
+         spline = factor(paste0("ns", df), levels = paste0("ns", SPLINE_DFS)))
+# (the prediction grid is already the season's plotted range)
+
+spline_fit <- map(season_spline, \(f) bind_cols(f$id, aic = f$aic, bic = f$bic,
+                                                n_cases = f$n_cases)) |>
+  list_rbind() |>
+  mutate(`ΔAIC` = aic - min(aic), `ΔBIC` = bic - min(bic),
+         .by = c(season, outcome))
+```
+
+### Curves by spline specification
+
+**What to look for:** whether the shape (and where it turns) holds up
+across 2 to 5 df. Curves that agree are robust to the choice; a curve that
+changes at the cold or warm end with more df is driven by few days there.
+Rows are outcomes with their own y axis; each season has its own x axis.
+
+```{r season-spline-plot, fig.height=11, fig.width=9, eval=can_run("season_spline")}
+spline_curves |>
+  ggplot(aes(x, rr, colour = spline, fill = spline)) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey40", linewidth = 0.3) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.08, colour = NA) +
+  geom_line() +
+  facet_grid(outcome ~ season, scales = "free",
+             labeller = labeller(outcome = label_wrap_gen(14),
+                                 season = label_wrap_gen(22))) +
+  scale_colour_manual(values = pub_colors(length(SPLINE_DFS))) +
+  scale_fill_manual(values = pub_colors(length(SPLINE_DFS))) +
+  labs(x = TEMP_XLAB, y = "Cumulative rate ratio", colour = "Temperature\nspline",
+       fill = "Temperature\nspline",
+       subtitle = "Reference = each season's median temperature") +
+  theme_pub() +
+  theme(strip.text.y = element_text(angle = 0))
+```
+
+### Fit by spline specification
+
+```{r season-spline-table, eval=can_run("season_spline")}
+spline_fit |>
+  transmute(season, outcome, spline = paste0("ns", df), n_cases,
+            AIC = aic, BIC = bic, `ΔAIC`, `ΔBIC`) |>
+  kable(digits = 1, format.args = list(big.mark = ","),
+        caption = "AIC and BIC by temperature spline df (lower is better; Δ vs the best within season and outcome)")
+```
+
+# Open decisions
+
+These are choices that will change the curves and are not yet settled;
+change them in the settings chunk and refit (`REFIT <- TRUE`).
+
+-   **September.** The September school-opening surge in asthma visits
+    bends the temperature curve (see `sandbox_temp_issues.Rmd`). Here only
+    July and August are dropped and day of year is adjusted. Excluding
+    September (`EXCLUDE_MONTHS <- c(7, 8, 9)`) is the alternative.
+-   **Lag window.** Lags 0-6 (`TEMP_LAGS`), shorter than the 0-14 used in
+    the troubleshooting: the long lags are highly correlated and made the
+    small categories (influenza especially) very unstable. Results saved for
+    lags 0-14 are kept under their own names (`lag14_pm25_...`) and are not
+    read.
+-   **Adjustment.** Day of year and PM2.5 are included (`ADJUST_PM25`).
+    PM2.5 enters over lags 0-6 (`PM_LAGS`), the same window as temperature.
+-   **Season.** Heating should matter in the cold months and cooling in the
+    warm months. Section 6 fits method D by season (November-March, and
+    April-June plus September-October). The summer months, where cooling
+    should matter most, are not available (July and August are dropped).
+-   **Methods.** Only A and D here (one district-share and one
+    single-school method). C and B are available in `MODIFIER_METHODS`.
+-   **Reference temperature.** `r REF` °C; the ratio of curves is 1 there
+    by construction.
+
+# Session info
+
+```{r session-info, eval=TRUE}
+sessionInfo()
+```

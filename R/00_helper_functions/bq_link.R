@@ -12,41 +12,23 @@
 
 #' Build the building-level flags from the BCS building-year table
 #'
-#' Condition levels as numbers: none 0 (cooling only), N 1, U 2, S 3, E 4. The
-#' derived ratings are used (short remaining life, and for moisture and
-#' ventilation, Fair with two or more signs, already downgraded upstream). A
-#' summary is the lowest rating of its components.
+#' The 0/1 flags are made in the nysed_bcs_2005_2015 project
+#' (03_clean_data/02_harmonize_variables.R), so their definitions live in one
+#' place: heating (heat generation, heating fuel), cooling (cooling unit; no
+#' cooling counts as the lowest level) and the shared systems (piped and ducted
+#' distribution, air handling, controls) are separate summaries, each flagged
+#' when its worst derived rating is Unsatisfactory or Non-functional. Only
+#' building age is computed here.
 #'
 #' @param bcs The BCS building-year table (bcs_building_year.rds).
-#' @return Tibble with one row per building-year: keys, `gsf` and 0/1 flags
-#'   (`NA` where the rating is missing): heating_poor, cooling_none,
-#'   cooling_none_or_poor, hvac_poor, moisture_poor, ventilation_poor_adj,
-#'   leaks_any, intake_hazard_flag, plus `bldg_age` (years, 0 to 150).
+#' @return Tibble with one row per building-year: keys, `gsf`, the building's
+#'   `students_registered` and `classroom_gsf` and 0/1 flags
+#'   (`NA` where the rating is missing): heating_poor, cooling_none_or_poor,
+#'   hvac_shared_poor, moisture_poor, ventilation_poor_adj, leaks_any,
+#'   intake_hazard_any, plus `bldg_age` (years, 0 to 150).
 build_bq_flags <- function(bcs) {
-  lev_num <- \(x) match(as.character(x), c("N", "U", "S", "E"))
-
   bcs |>
     dplyr::mutate(
-      heating_summary = pmin(
-        lev_num(hvac_heat_generation_condition_derived),
-        lev_num(hvac_heating_fuel_condition_derived),
-        lev_num(hvac_piped_distribution_condition_derived), na.rm = TRUE
-      ),
-      cooling_summary = pmin(
-        dplyr::if_else(hvac_cooling_present %in% FALSE, 0L,
-                       lev_num(hvac_cooling_condition_derived)),
-        lev_num(hvac_ducted_distribution_condition_derived),
-        lev_num(hvac_air_handling_condition_derived), na.rm = TRUE
-      ),
-      hvac_summary = pmin(heating_summary, cooling_summary, na.rm = TRUE),
-      heating_poor = as.integer(heating_summary <= 2),
-      cooling_none = as.integer(cooling_summary == 0),
-      cooling_none_or_poor = as.integer(cooling_summary <= 2),
-      hvac_poor = as.integer(hvac_summary <= 2),
-      moisture_poor = as.integer(iaq_moisture_rating_derived == "P"),
-      ventilation_poor_adj = as.integer(iaq_ventilation_rating_derived == "P"),
-      leaks_any = as.integer(water_leak_any),
-      intake_hazard_flag = as.integer(intake_hazard),
       bldg_age = pmin(pmax(
         as.numeric(as.character(year)) -
           dplyr::if_else(year_built_implausible %in% TRUE, NA_real_,
@@ -56,8 +38,9 @@ build_bq_flags <- function(bcs) {
     ) |>
     dplyr::select(
       bcs_id, year, beds_district_12, building_id, match_status, ncessch, gsf,
-      heating_poor, cooling_none, cooling_none_or_poor, hvac_poor,
-      moisture_poor, ventilation_poor_adj, leaks_any, intake_hazard_flag,
+      students_registered, classroom_gsf,
+      heating_poor, cooling_none_or_poor, hvac_shared_poor,
+      moisture_poor, ventilation_poor_adj, leaks_any, intake_hazard_any,
       bldg_age
     )
 }
@@ -102,16 +85,33 @@ school_building_rows <- function(flags, links, use_campus = TRUE) {
 #' (primary) buildings are used when it has any in that wave; campus-linked
 #' buildings only when it has none (`campus_link` = 1).
 #'
+#' With `size = TRUE` two school-size variables are added, summed (not
+#' averaged) over the school's buildings:
+#'   - `enrollment`: registered students over the buildings with a count
+#'     (NA if none has one or the total is 0)
+#'   - `students_per_1000_sqft`: crowding, students per 1,000 classroom square
+#'     feet, as total students over total classroom area (a ratio of sums, not
+#'     an average of building ratios), using only buildings that have both
+#'     numbers so that students are not counted without their classrooms
+#'     (NA if no such building or no classroom area)
+#' A campus-linked building (a school with none of its own) brings the whole
+#' building's students and classrooms, which it may share with other schools.
+#'
 #' @param rows Output of `school_building_rows()`.
 #' @param vars Names of the flag columns to collapse.
-#' @return Tibble with `ncessch`, `year`, `campus_link` and the `vars`.
-collapse_to_school <- function(rows, vars) {
+#' @param size Also build `enrollment` and `students_per_1000_sqft`.
+#' @return Tibble with `ncessch`, `year`, `campus_link`, the `vars` and, if
+#'   `size`, the two size variables.
+collapse_to_school <- function(rows, vars, size = FALSE) {
   weighted_share <- \(x, w) {
     ok <- !is.na(x)
     if (!any(ok)) NA_real_ else sum(w[ok] * x[ok]) / sum(w[ok])
   }
 
-  rows |>
+  # Sums over a school's buildings; NA when nothing was reported
+  sum_or_na <- \(x) if (all(is.na(x))) NA_real_ else sum(x, na.rm = TRUE)
+
+  out <- rows |>
     dplyr::mutate(w = dplyr::if_else(gsf > 0, gsf, NA_real_)) |>
     dplyr::mutate(
       w = dplyr::coalesce(w, if (all(is.na(w))) 1 else mean(w, na.rm = TRUE)),
@@ -119,13 +119,27 @@ collapse_to_school <- function(rows, vars) {
     ) |>
     dplyr::summarise(
       dplyr::across(dplyr::all_of(vars), \(x) weighted_share(x, w)),
+      enrollment = sum_or_na(students_registered),
+      # buildings with both numbers only (see above)
+      both_students = sum_or_na(students_registered[!is.na(classroom_gsf)]),
+      both_classroom = sum_or_na(classroom_gsf[!is.na(students_registered)]),
       .by = c(ncessch, year, source)
+    ) |>
+    dplyr::mutate(
+      enrollment = dplyr::if_else(enrollment > 0, enrollment, NA_real_),
+      students_per_1000_sqft = dplyr::if_else(
+        both_students > 0 & both_classroom > 0,
+        1000 * both_students / both_classroom, NA_real_
+      )
     ) |>
     # primary before campus within a school-wave
     dplyr::arrange(ncessch, year, dplyr::desc(source == "primary")) |>
     dplyr::slice(1, .by = c(ncessch, year)) |>
-    dplyr::mutate(campus_link = as.integer(source == "campus")) |>
-    dplyr::select(ncessch, year, campus_link, dplyr::all_of(vars))
+    dplyr::mutate(campus_link = as.integer(source == "campus"))
+
+  size_cols <- if (size) c("enrollment", "students_per_1000_sqft")
+  dplyr::select(out, ncessch, year, campus_link, dplyr::all_of(vars),
+                dplyr::all_of(size_cols))
 }
 
 #' Fill missing school values from the same school's other survey waves
@@ -213,8 +227,12 @@ wave_for_school_year <- function(sch_yr_end, waves = c(2005L, 2010L, 2015L)) {
 #' @param school_year School x school-year table with the `vars` and their
 #'   `<var>_filled` columns.
 #' @param vars Names of the variables.
+#' @param any_vars Variables that count towards `bq_any_obs` and
+#'   `campus_link_share` (a school "has a value" if it has any of these).
+#'   Defaults to all `vars`; pass the building quality flags to leave out the
+#'   school size variables.
 #' @return Tibble with one row per cell.
-link_cells <- function(crosswalk_year, school_year, vars) {
+link_cells <- function(crosswalk_year, school_year, vars, any_vars = vars) {
   fvars <- paste0(vars, "_filled")
 
   sums <- crosswalk_year |>
@@ -229,7 +247,7 @@ link_cells <- function(crosswalk_year, school_year, vars) {
                     .names = "fnum_{.col}"),
       # Weight on schools with any value, and on those whose values come from
       # a campus-linked building
-      has_any = rowSums(!is.na(dplyr::pick(dplyr::all_of(vars)))) > 0,
+      has_any = rowSums(!is.na(dplyr::pick(dplyr::all_of(any_vars)))) > 0,
       den_any = weight * has_any,
       num_campus = weight * has_any * dplyr::coalesce(campus_link, 0)
     ) |>
