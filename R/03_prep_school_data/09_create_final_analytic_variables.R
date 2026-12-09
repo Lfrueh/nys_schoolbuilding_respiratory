@@ -40,10 +40,18 @@ LINKS_PATH <- file.path(
 USE_CAMPUS_LINKS <- TRUE
 
 # Variables carried forward (flags made in nysed_bcs_2005_2015)
+# (the variable list in the supplement table; HVAC variables and building age
+# are left out for now). Flags are 0/1 in a building and become shares when
+# averaged over buildings and schools; the two counts (0 to 4) become means.
 FLAG_VARS <- c(
-  "heating_poor", "cooling_none_or_poor", "hvac_shared_poor",
-  "moisture_poor", "ventilation_poor_adj", "leaks_any", "intake_hazard_any",
-  "bldg_age"
+  # Moisture
+  "leaks_classroom", "leaks_other", "leaks_roof_active", "leaks_foundation",
+  "water_intrusion_any", "count_water_intrusion", "mold_water_damage",
+  "moisture_poor",
+  # Ventilation / indoor air
+  "intake_hazard_any", "intakes_blocked", "dampers_not_working",
+  "duct_debris", "intake_debris", "count_ventilation_faults",
+  "ventilation_poor_adj"
 )
 # School size and crowding, summed over the school's buildings (not averaged
 # like the flags; see collapse_to_school()): registered students, and students

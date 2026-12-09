@@ -51,8 +51,7 @@ out_root <- file.path(LF_PATH, "env-exposures",
 #' Functions ----
 ## ===============================================
 
-# Header 1 ----
-## Read a date window ----
+# Read a date window ----
 # Only the needed columns and dates are read, so the full 85-million-row file
 # is never held in memory. The date column can be text or a real date, so the
 # filter values are matched to its type.
@@ -72,7 +71,7 @@ read_window <- function(from, to) {
     setDT()
 }
 
-## Units and date variables ----
+# Units and date variables ----
 prep_window <- function(dt) {
   ck_cols <- paste0(ck_vars, "_cK")
   dt[, (ck_vars) := lapply(.SD, \(x) x / 100 - K_TO_C), .SDcols = ck_cols]
@@ -92,7 +91,7 @@ prep_window <- function(dt) {
   dt
 }
 
-## Lag one exposure ----
+# Lag one exposure ----
 # Returns the key columns plus <var>_lag0 ... <var>_lag<MAXLAG>. The unlagged
 # column is dropped because lag 0 is the same values.
 add_lags <- function(window, v, yr) {

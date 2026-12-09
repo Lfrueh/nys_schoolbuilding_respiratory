@@ -62,11 +62,11 @@ PM_REF <- 6   # reference value (about the median), RRs are relative to this
 PM_PER <- 5   # headline RR is per 5 ug/m3 increase
 
 # Temperature adjustment ----
-# Daily minimum temperature over the same lags (0-6), natural splines with 3 df
+# Daily mean temperature over the same lags (0-6), natural splines with 3 df
 # in both the exposure and the lag dimension, so temperature is flexible enough
 # to remove most of its confounding without being the focus.
 temp_adj <- list(
-  temp = list(lag_cols = paste0("temp_min_lag", 0:6),
+  temp = list(lag_cols = paste0("temp_mean_lag", 0:6),
               argvar = list(fun = "ns", df = 3),
               arglag = list(fun = "ns", df = 3))
 )
@@ -92,6 +92,7 @@ write_csv(pm_knots1, file.path(OUT_DIR, "PM_knot_search_1knot.csv"))
 write_csv(pm_knots2, file.path(OUT_DIR, "PM_knot_search_2knots.csv"))
 write_csv(pm_knots3, file.path(OUT_DIR, "PM_knot_search_3knots.csv"))
 
+
 ## Step 2: compare exposure-response and lag-response shapes ----
 # Exposure-response: linear, natural splines (3 / 4 df), and the best piecewise
 # linear fit with 1, 2 and 3 knots (top row of each search above). Lag-response:
@@ -113,9 +114,11 @@ pm_lag_specs <- list(
   strat2 = list(fun = "strata", df = 2),
   strat3 = list(fun = "strata", df = 3),
   lin = list(fun = "lin"),
-  ns3 = list(fun = "ns", df = 3),
+  poly2 = list(fun = "poly", degree = 2),   # 2 df
+  poly3 = list(fun = "poly", degree = 3),   # 3 df
+  ns3 = list(fun = "ns", df = 3),           # 3 columns: 1 interior knot (lag 3)
   ns4 = list(fun = "ns", df = 4),
-  integer = list(fun = "integer")
+  integer = list(fun = "integer")           # one free coefficient per lag
 )
 
 pm_grid <- fit_cb_grid(expo_main, pm_lag_cols, pm_var_specs, pm_lag_specs,
@@ -132,7 +135,7 @@ PM_ER <- "lin"
 PM_LAG <- "ns3"
 
 # Lag-responses compared in the lag figure (names from pm_lag_specs)
-PM_LAG_COMPARE <- c("const", "lin", "ns3", "integer")
+PM_LAG_COMPARE <- c("const", "lin", "poly2", "poly3", "ns3", "ns4", "integer")
 
 # The extremes of PM2.5 are rare and unstable (the maximum is 67), so the
 # justification fits and the final model use the 1st to 99th percentile of
@@ -218,6 +221,103 @@ pm_rr
 
 write_csv(pm_rr, file.path(OUT_DIR, "PM_rr_per5_comparison.csv"))
 
+### 3e: lag-response shape by diagnosis group and visit type ----
+# The final analysis stratifies by diagnosis, and groups can differ in timing
+# (asthma is acute; infections can lag). The unconstrained ("integer") fit gives
+# the messy picture first; the smooth shapes show whether a simpler one costs
+# anything. AIC is only comparable between lag shapes within a group (same rows).
+# The cumulative RR per PM_PER is what the final analysis reports, so if it
+# barely moves between shapes, the shape choice matters little for the result.
+# Linear exposure-response, same temperature adjustment and clustering as the
+# final model, on every row (no trim).
+dx_groups <- list(
+  "All respiratory"             = NULL,
+  "Asthma & rhinitis"           = c("asthma", "rhinitis"),
+  "Upper respiratory infection" = "acute_uri",
+  "Lower respiratory infection" = c("acute_lri", "pneumonia", "bronchitis_nos"),
+  "Influenza"                   = "influenza",
+  "Other (symptoms, failure)"   = c("resp_symptoms", "resp_failure")
+)
+
+# Strata fitted: the diagnosis groups, then ED visits and inpatient stays (all
+# respiratory only, not within diagnosis groups). Each is a function that
+# returns that stratum's rows. `inpt` is 1 for an inpatient stay, 0 for an ED
+# visit.
+lag_strata <- c(
+  imap(dx_groups, \(grp, nm) {
+    \(d) if (is.null(grp)) d else filter(d, resp_group %in% grp)
+  }),
+  list(
+    "All respiratory: ED visits"  = \(d) filter(d, inpt == 0),
+    "All respiratory: Inpatient"  = \(d) filter(d, inpt == 1)
+  )
+)
+
+# The same candidates as the main grid (pm_lag_specs), minus the stepwise ones
+dx_lag_specs <- pm_lag_specs[c("lin", "poly2", "poly3", "ns3", "ns4", "integer")]
+
+# One fit per stratum x lag shape (8 x 6), each on that stratum's rows. Slow.
+dx_lag_fits <- expand_grid(group = names(lag_strata), lag_shape = names(dx_lag_specs)) |>
+  mutate(fit = pmap(list(group, lag_shape), \(group, lag_shape) {
+    message("  ", group, " / ", lag_shape)
+    d <- lag_strata[[group]](expo_main)
+    fit_cb(d, pm_lag_cols,
+           argvar = list(fun = "lin"),   # linear exposure-response
+           arglag = dx_lag_specs[[lag_shape]],
+           adjust = temp_adj, cluster = "county_fips")
+  }))
+
+## Fit and cumulative RR per PM_PER ----
+dx_lag_rr <- dx_lag_fits |>
+  mutate(rr = map(fit, \(m) rr_per(m, PM_REF, PM_PER)),
+         AIC = map_dbl(fit, \(m) AIC(m$fit)),
+         n_cases = map_dbl(fit, \(m) m$fit$nevent)) |>
+  select(-fit) |>
+  unnest(rr) |>
+  group_by(group) |>
+  mutate(delta_AIC = AIC - min(AIC)) |>   # 0 = best shape within the group
+  ungroup() |>
+  select(group, lag_shape, n_cases, rr, lo, hi, AIC, delta_AIC)
+print(dx_lag_rr, n = Inf)
+write_csv(dx_lag_rr, file.path(OUT_DIR, "PM_lag_shape_by_dx.csv"))
+
+## Figures ----
+# Unconstrained lag curves, one panel per stratum (the messy picture)
+dx_lag_curves <- dx_lag_fits |>
+  filter(lag_shape == "integer") |>
+  mutate(curve = map(fit, \(m) {
+    cb_lag_df(predict_cb(m, cen = PM_REF, at = PM_REF + PM_PER), PM_REF + PM_PER)
+  }),
+  n_cases = map_dbl(fit, \(m) m$fit$nevent)) |>
+  select(group, n_cases, curve) |>
+  unnest(curve)
+
+p_dx_lag <- dx_lag_curves |>
+  mutate(label = fct_inorder(paste0(group, " (n = ", format(n_cases, big.mark = ","), ")"))) |>
+  ggplot(aes(lag, rr)) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey40") +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line() + geom_point() +
+  facet_wrap(~ label, scales = "free_y") +
+  scale_x_continuous(breaks = 0:6) +
+  labs(x = "Lag (days)",
+       y = bquote("Rate ratio per"~.(PM_PER)~mu*g/m^3~"increase in"~PM[2.5])) +
+  theme_pub()
+save_plot(p_dx_lag, "PM_lag_unconstrained_by_dx", OUT_DIR, width = 9, height = 6)
+
+# Cumulative RR by lag shape within each stratum: do the shapes agree?
+p_dx_cum <- dx_lag_rr |>
+  mutate(group = factor(group, levels = names(lag_strata)),
+         lag_shape = factor(lag_shape, levels = names(dx_lag_specs))) |>
+  ggplot(aes(rr, group, colour = lag_shape)) +
+  geom_vline(xintercept = 1, linetype = "dashed", colour = "grey40") +
+  geom_pointrange(aes(xmin = lo, xmax = hi), position = position_dodge(width = 0.7)) +
+  scale_colour_manual(values = pub_colors(length(dx_lag_specs))) +
+  scale_y_discrete(limits = rev) +
+  labs(x = bquote("Cumulative rate ratio per"~.(PM_PER)~mu*g/m^3~PM[2.5]), y = NULL) +
+  theme_pub()
+save_plot(p_dx_cum, "PM_cumulative_rr_by_dx_lag_shape", OUT_DIR, width = 7, height = 5)
+
 ## Step 4: PM final model ----
 # Everything the final analysis needs to refit this model: shapes, adjustment,
 # row trim, clustering and reference value. Refit it there with
@@ -225,21 +325,22 @@ write_csv(pm_rr, file.path(OUT_DIR, "PM_rr_per5_comparison.csv"))
 
 # Final model:
 # Summer months excluded
-# Linear exposure basis, linear lag basis, SEs clustered at the county level,
+# Linear exposure basis, natural spline lag basis (3 df), SEs clustered at the
+# county level,
 # Don't trim dataset, keep all data (makes comparison with temp easier later)
 # Center is arbitrary since it's linear, get RRs per 5-unit increase. 
 pm_final_spec <- make_spec(
   name = "pm25",
   lag_cols = pm_lag_cols,
   argvar = list(fun = "lin"),
-  arglag = list(fun = "lin"),
+  arglag = list(fun = "ns", df = 3),
   adjust = temp_adj,
   cluster = "county_fips",
   trim = NULL,
   cen = 6,
   per = 5,
-  notes = paste0("Exposure-response ", "linear", ", lag-response ", "linear",
-                 "; adjusted for minimum temperature (ns 3 df x ns 3 df, lags 0-6); ",
+  notes = paste0("Exposure-response ", "linear", ", lag-response ", "natural spline 3 df",
+                 "; adjusted for mean temperature (ns 3 df x ns 3 df, lags 0-6); ",
                  "SEs clustered by county; summer months excluded")
 )
 save_model_spec(pm_final_spec, OUT_DIR)

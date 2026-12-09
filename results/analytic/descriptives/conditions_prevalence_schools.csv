@@ -1,0 +1,12 @@
+variable,level,n,pct,n_school_years
+count_ventilation_faults,0,34931,80.05637934590791,43633
+count_ventilation_faults,1,5742,13.159764398505718,43633
+count_ventilation_faults,2+,2960,6.783856255586368,43633
+count_water_intrusion,0,23654,54.2112621181216,43633
+count_water_intrusion,1,9548,21.882520110925217,43633
+count_water_intrusion,2+,10431,23.906217770953177,43633
+intake_hazard_any,Present,4512,10.340797103110031,43633
+moisture_poor,Present,5084,11.651731487635505,43633
+mold_water_damage,Present,11964,27.41961359521463,43633
+ventilation_poor_adj,Present,4574,10.48289138954461,43633
+water_intrusion_any,Present,19936,45.690188618706024,43633

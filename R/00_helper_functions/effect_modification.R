@@ -2,7 +2,9 @@
 #' fit a saved exposure model (spec from model_building.R) with a
 #' modifier-by-exposure interaction in the case-crossover design, and pull out
 #' the exposure rate ratio at each modifier value, the ratio of those rate
-#' ratios and a joint test of the interaction.
+#' ratios and tests of the interaction: a test of the cumulative ratio of rate
+#' ratios (the headline, p_interaction) and a joint test of all interaction
+#' coefficients, which also reacts to differences in the lag shape (p_joint).
 #' Everything is namespaced (no library() calls).
 #' ================================================
 
@@ -84,6 +86,22 @@ em_predict <- function(m, mod, cen, at) {
                   model.link = "log", cen = cen, at = at)
 }
 
+# cum_contrast() ----
+# The row vector L with (log cumulative RR from -> at) = L %*% coefficients of a
+# cross-basis. Built by asking crosspred() for each unit coefficient vector, so
+# it holds for any exposure-response / lag-response shape. It turns the k
+# interaction coefficients of a modifier into the single cumulative contrast
+# that the ratio of rate ratios reports.
+cum_contrast <- function(cb, from, at) {
+  k <- ncol(cb)
+  vapply(seq_len(k), \(i) {
+    cf <- numeric(k)
+    cf[i] <- 1
+    dlnm::crosspred(cb, coef = cf, vcov = diag(k), model.link = "log",
+                    cen = from, at = at)$allfit
+  }, numeric(1))
+}
+
 # em_results() ----
 # Tidy results for one fitted interaction model, exposure contrast from -> from
 # + per:
@@ -91,8 +109,10 @@ em_predict <- function(m, mod, cen, at) {
 #   - the ratio of those rate ratios, hi vs lo (> 1: effect larger at hi)
 #   - optionally (`step`) the ratio of rate ratios per `step` increase in the
 #     modifier, for continuous modifiers where 0 vs 1 is an extreme contrast
-# p_interaction is a joint Wald test of all interaction coefficients (robust
-# variance when the model was clustered), the same on every row.
+# p_interaction is the Wald test of the cumulative ratio of rate ratios (1 df,
+# the same quantity as the ratio above; robust variance when clustered). p_joint
+# is the joint Wald test of all k interaction coefficients, which also detects
+# a different lag shape when the cumulative ratio is about 1. Same on every row.
 em_results <- function(m, from, per, mod_values = c(0, 1), step = NULL) {
   at_rr <- \(mod) {
     p <- em_predict(m, mod, cen = from, at = from + per)
@@ -130,7 +150,12 @@ em_results <- function(m, from, per, mod_values = c(0, 1), step = NULL) {
   }
 
   wald <- as.numeric(t(b[j]) %*% solve(V[j, j, drop = FALSE]) %*% b[j])
-  dplyr::mutate(out, p_interaction = stats::pchisq(wald, df = m$k, lower.tail = FALSE),
+  L <- cum_contrast(m$cb, from, from + per)
+  est <- sum(L * b[j])
+  se <- sqrt(as.numeric(t(L) %*% V[j, j, drop = FALSE] %*% L))
+  dplyr::mutate(out,
+                p_interaction = 2 * stats::pnorm(-abs(est / se)),
+                p_joint = stats::pchisq(wald, df = m$k, lower.tail = FALSE),
                 n_rows = m$n_rows, n_cases = m$n_cases)
 }
 
@@ -140,8 +165,10 @@ em_results <- function(m, from, per, mod_values = c(0, 1), step = NULL) {
 #   - the rate ratio at each level
 #   - the ratio of rate ratios for every pair of levels (later vs earlier),
 #     e.g. mid vs low, high vs low, high vs mid
-# p_interaction is the joint Wald test of all interaction coefficients (all
-# non-reference levels together; robust variance when clustered).
+# p_interaction is the Wald test of the cumulative ratios of rate ratios of all
+# non-reference levels together (J df; robust variance when clustered); p_joint
+# is the joint test of all interaction coefficients (k x J df), which also
+# reacts to differences in lag shape.
 em_results_cat <- function(m, from, per, labels) {
   J <- m$n_mod
   stopifnot(length(labels) == J + 1)
@@ -180,8 +207,13 @@ em_results_cat <- function(m, from, per, labels) {
     purrr::list_rbind()
 
   wald <- as.numeric(t(b) %*% solve(V) %*% b)
+  # cumulative contrast of each level's interaction block (J x k J)
+  Lfull <- kronecker(diag(J), t(cum_contrast(m$cb, from, from + per)))
+  est <- as.numeric(Lfull %*% b)
+  wald_cum <- as.numeric(t(est) %*% solve(Lfull %*% V %*% t(Lfull)) %*% est)
   dplyr::bind_rows(by_level, ratios) |>
-    dplyr::mutate(p_interaction = stats::pchisq(wald, df = m$k * J, lower.tail = FALSE),
+    dplyr::mutate(p_interaction = stats::pchisq(wald_cum, df = J, lower.tail = FALSE),
+                  p_joint = stats::pchisq(wald, df = m$k * J, lower.tail = FALSE),
                   n_rows = m$n_rows, n_cases = m$n_cases)
 }
 

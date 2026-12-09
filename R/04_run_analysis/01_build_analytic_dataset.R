@@ -12,7 +12,8 @@
 #' 02_create_cco_dataset.R (and, for the building quality part,
 #' R/03_prep_school_data/09_create_final_analytic_variables.R). Needs the
 #' encrypted drive mounted.
-#' (3) Exclusions, at the end: matched sets with any missing exposure are
+#' (3) Exclusions, at the end: matched sets with any missing exposure, or with a
+#'     missing building condition (primary method), are
 #'     dropped from both analytic datasets (existing files are filtered; no
 #'     need to rebuild parts 1 and 2), and the cases and rows left after each
 #'     exclusion are written to results/analytic/exclusions.txt.
@@ -88,6 +89,16 @@ STUDY_YEARS <- 2005:2019
 REQUIRE_LAGS <- LAGS
 REQUIRED_COLS <- paste0(rep(EXPOSURES, each = length(REQUIRE_LAGS)), "_lag", REQUIRE_LAGS)
 LAG0_COLS <- paste0(EXPOSURES, "_lag0")
+
+# Exclusion for missing building conditions: a matched set is also dropped when
+# its school has no value (after the fill from other survey waves) for any of the
+# conditions analysed in 05-07, in the primary assignment method. Every analysis
+# then uses the same cases, with and without the building conditions. The sets are
+# removed from all methods, so A-C are compared on the primary method's sample.
+BCS_REQUIRED_METHOD <- "D"
+BCS_REQUIRED_VARS <- c("water_intrusion_any", "mold_water_damage", "moisture_poor",
+                       "intake_hazard_any", "ventilation_poor_adj",
+                       "count_water_intrusion", "count_ventilation_faults")
 
 # A visit belongs to the school year that ends the following June when it is
 # in September or later; July and August count with the year just ended.
@@ -393,7 +404,8 @@ print(bcs_missing)
 # Which sets to drop ----
 # Runs on the datasets built above (or built earlier: parts 1 and 2 need not be
 # rerun). A matched set is dropped when any of its rows has a missing exposure
-# value (REQUIRE_LAGS of every exposure): the same sets are removed from
+# value (REQUIRE_LAGS of every exposure) or when its school has no value for a
+# building condition (BCS_REQUIRED_VARS, primary method): the same sets are removed from
 # analytic_aim2 and from analytic_bcs, so the two stay in step. One year at a
 # time, as Arrow queries, so only counts and the ids of the dropped sets (a
 # few thousand strings) are held in memory.
@@ -416,18 +428,29 @@ drop_log <- map(STUDY_YEARS, \(yr) {
     distinct(stratum_id) |> collect() |> pull(stratum_id)
   lag0_ids <- d_yr |> filter(!!any_missing(LAG0_COLS)) |>
     distinct(stratum_id) |> collect() |> pull(stratum_id)
+  # sets whose school has no value for a required building condition
+  bcs_ids <- open_dataset(BCS_OUT_PATH) |>
+    filter(bcs_method == BCS_REQUIRED_METHOD, year == yr) |>
+    filter(!!any_missing(BCS_REQUIRED_VARS)) |>
+    distinct(stratum_id) |> collect() |> pull(stratum_id)
+  all_ids <- union(any_ids, bcs_ids)
   before <- count_cases_rows(d_yr)
-  dropped <- if (length(any_ids)) {
-    count_cases_rows(filter(d_yr, stratum_id %in% any_ids))
+  count_ids <- \(ids) if (length(ids)) {
+    count_cases_rows(filter(d_yr, stratum_id %in% ids))
   } else {
     tibble(n_cases = 0L, n_rows = 0L)
   }
+  dropped <- count_ids(all_ids)
+  dropped_expo <- count_ids(any_ids)
   list(
-    ids = any_ids,
-    counts = tibble(year = yr, sets_dropped = length(any_ids),
+    ids = all_ids,
+    counts = tibble(year = yr, sets_dropped = length(all_ids),
+                    sets_exposure = length(any_ids),
                     of_which_lag0 = length(lag0_ids),
+                    sets_building_only = length(setdiff(bcs_ids, any_ids)),
                     cases_before = before$n_cases, rows_before = before$n_rows,
-                    cases_dropped = dropped$n_cases, rows_dropped = dropped$n_rows)
+                    cases_dropped = dropped$n_cases, rows_dropped = dropped$n_rows,
+                    cases_dropped_exposure = dropped_expo$n_cases)
   )
 })
 drop_counts <- list_rbind(map(drop_log, "counts"))
@@ -475,7 +498,7 @@ if (length(drop_ids) > 0) {
   cat("Dropped", format(length(drop_ids), big.mark = ","), "matched sets. Unfiltered data kept in",
       paste0(OUT_PATH, "_pre_exclusions"), "and", paste0(BCS_OUT_PATH, "_pre_exclusions"), "\n")
 } else {
-  cat("No matched sets with missing exposure: nothing to drop.\n")
+  cat("No matched sets with missing exposure or building conditions: nothing to drop.\n")
 }
 
 ## Write exclusions.txt ----
@@ -484,7 +507,7 @@ final_counts <- open_dataset(OUT_PATH) |>
   filter(year %in% STUDY_YEARS) |>
   count_cases_rows() |>
   mutate(step = paste0("Drop matched sets with missing exposure (lags ",
-                       min(REQUIRE_LAGS), "-", max(REQUIRE_LAGS), ", all exposures)"),
+                       min(REQUIRE_LAGS), "-", max(REQUIRE_LAGS), ") or building condition"),
          .before = 1)
 
 exclusions_all <- bind_rows(select(exclusions, step, n_cases, n_rows), final_counts) |>
@@ -510,9 +533,11 @@ writeLines(c(
   paste0("  Length of id (characters): ",
          paste0(names(faulty_by_length), " = ", faulty_by_length, collapse = "; ")),
   "",
-  "Matched sets dropped for missing exposure, by year (this run; zero if already applied):",
+  "Matched sets dropped for missing exposure or building condition, by year (this run; zero if already applied):",
   paste0("  ", format(drop_counts$year), ": ", fmt(drop_counts$sets_dropped), " sets (",
-         fmt(drop_counts$of_which_lag0), " missing at lag 0), ",
+         fmt(drop_counts$sets_exposure), " missing exposure, ",
+         fmt(drop_counts$of_which_lag0), " of them at lag 0; ",
+         fmt(drop_counts$sets_building_only), " missing a building condition only), ",
          fmt(drop_counts$cases_dropped), " cases, ", fmt(drop_counts$rows_dropped), " rows")
 ), EXCLUSIONS_PATH)
 cat(readLines(EXCLUSIONS_PATH), sep = "\n")

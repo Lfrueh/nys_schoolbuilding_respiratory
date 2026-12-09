@@ -49,25 +49,27 @@ candidates <- open_dataset(here("data", "candidates")) |>
 #' Zones -> truth ----
 ## ===============================================
 
-# Header 1 ----
-## Usable zones ----
-# Zones carry no information about school choice when the district has one
-# school (defacto), or lets students choose freely (open enrollment). Those
-# are dropped; every grade of a zone is kept, since zones are by grade span.
+# Usable zones ----
+# Zones carry no information about school choice when the district lets
+# students choose freely (open enrollment); those are dropped. Defacto zones
+# (one-school districts) are kept: block groups are not pre-filtered on the
+# number of candidates, and cells with a single candidate are removed below
+# (informative), which is the same exclusion made at the cell level. Every
+# grade of a zone is kept, since zones are by grade span.
 zone_info <- zones |>
   st_drop_geometry() |>
   count(defacto, openEnroll, MultiBdy)
 print(zone_info)
 
 usable <- zones |>
-  filter(defacto != "Yes", openEnroll != 1) |>
+  filter(openEnroll != 1) |>
   mutate(
     lograde = pmax(parse_grade_code(gslo), 0L),
     higrade = pmin(parse_grade_code(gshi), 12L)
   ) |>
   filter(!is.na(lograde), !is.na(higrade), lograde <= higrade)
 
-## Centroid in zone ----
+# Centroid in zone ----
 # The centroid decides, as in the assignment methods themselves
 in_zone <- st_join(bg_centroids["bg_id"], usable["ncessch"], join = st_within,
                    left = FALSE) |>
@@ -80,7 +82,7 @@ in_zone <- st_join(bg_centroids["bg_id"], usable["ncessch"], join = st_within,
   unnest(grade) |>
   distinct(bg_id, grade, ncessch)
 
-## One truth school per cell ----
+# One "truth" school per cell ----
 # Overlapping zones for the same grade (MultiBdy) give no single answer, so
 # those cells are dropped rather than guessed
 truth <- in_zone |>
@@ -89,14 +91,19 @@ truth <- in_zone |>
   filter(n_zones == 1) |>
   select(-n_zones)
 
-## Only cells a method could get right ----
+# Only cells a method could get right ----
 # The truth school must be one of our candidates (e.g. not a charter or a
-# school without grade enrollment), and the cell needs a real choice
+# school without grade enrollment)
 truth <- truth |>
   left_join(candidates |> distinct(bg_id, grade, n_candidates),
             by = c("bg_id", "grade")) |>
   mutate(
+    # Only use SABS schools that are possible candidates 
+    # There are 25 record mismatches, accounting for 0.40% of block-group grades
+    # This accounts for 4 unique schools, or 0.23% of all SABS schools.
     in_candidates = !is.na(n_candidates),
+    # Only use SABS districts to inform multiple-candidate searches, 
+    # since single-school districts are free matches.
     informative = in_candidates & n_candidates > 1
   )
 
@@ -112,6 +119,43 @@ truth <- truth |>
          usable_for_tuning = informative & truth_is_candidate) |>
   mutate(level = case_when(grade <= 5 ~ "elementary",
                            grade <= 8 ~ "middle", TRUE ~ "high"))
+
+## ===============================================
+#' SABS coverage ----
+## ===============================================
+
+
+## Schools and block groups covered ----
+# Denominators are the non-NYC schools and block groups that appear in our 2013-14
+# candidate set (i.e. the ones the tuned method can use to assign). "Any zone" counts every NY
+# SABS zone; "usable zone" excludes open-enrollment zones;
+# "used in tuning" is the final set of cells (see usable_for_tuning above).
+bgs_any_zone <- st_join(bg_centroids["bg_id"], zones["ncessch"],
+                        join = st_within, left = FALSE) |>
+  st_drop_geometry() |>
+  distinct(bg_id)
+
+bgs_usable_zone <- distinct(in_zone, bg_id)
+tuning_cells <- filter(truth, usable_for_tuning)
+
+cand_schools <- distinct(candidates, ncessch)$ncessch
+cand_bgs <- distinct(candidates, bg_id)$bg_id
+
+coverage <- tribble(
+  ~unit,          ~measure,                   ~n,
+  "schools",      "in candidate set",         length(cand_schools),
+  "schools",      "with any SABS zone",       sum(cand_schools %in% zones$ncessch),
+  "schools",      "with a usable SABS zone",  sum(cand_schools %in% usable$ncessch),
+  "schools",      "used in tuning",           sum(cand_schools %in% tuning_cells$truth_ncessch),
+  "block groups", "in candidate set",         length(cand_bgs),
+  "block groups", "in any SABS zone",         sum(cand_bgs %in% bgs_any_zone$bg_id),
+  "block groups", "in a usable SABS zone",    sum(cand_bgs %in% bgs_usable_zone$bg_id),
+  "block groups", "used in tuning",           sum(cand_bgs %in% tuning_cells$bg_id)
+) |>
+  group_by(unit) |>
+  mutate(pct_of_candidate_set = round(100 * n / first(n), 1)) |>
+  ungroup()
+print(coverage)
 
 ## ===============================================
 #' Checks ----
@@ -137,3 +181,4 @@ dir.create(here("results", "data_prep", "school_crosswalks"), recursive = TRUE,
 
 saveRDS(truth, here("data", "validation", "sabs_truth_2014.rds"))
 write_csv(truth_summary, here("results", "data_prep", "school_crosswalks", "sabs_truth_summary.csv"))
+write_csv(coverage, here("results", "data_prep", "school_crosswalks", "sabs_coverage.csv"))

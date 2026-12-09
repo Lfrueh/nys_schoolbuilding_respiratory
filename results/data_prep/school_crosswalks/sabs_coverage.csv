@@ -1,0 +1,9 @@
+unit,measure,n,pct_of_candidate_set
+schools,in candidate set,2840,100
+schools,with any SABS zone,1873,66
+schools,with a usable SABS zone,1786,62.9
+schools,used in tuning,561,19.8
+block groups,in candidate set,8936,100
+block groups,in any SABS zone,5591,62.6
+block groups,in a usable SABS zone,5190,58.1
+block groups,used in tuning,2485,27.8

@@ -12,36 +12,40 @@
 
 #' Build the building-level flags from the BCS building-year table
 #'
-#' The 0/1 flags are made in the nysed_bcs_2005_2015 project
+#' The 0/1 flags and counts are made in the nysed_bcs_2005_2015 project
 #' (03_clean_data/02_harmonize_variables.R), so their definitions live in one
-#' place: heating (heat generation, heating fuel), cooling (cooling unit; no
-#' cooling counts as the lowest level) and the shared systems (piped and ducted
-#' distribution, air handling, controls) are separate summaries, each flagged
-#' when its worst derived rating is Unsatisfactory or Non-functional. Only
-#' building age is computed here.
+#' place (see the variable table, 03_clean_data/07_variable_table.R). The four
+#' ventilation items are stored as "ok" answers (intakes unblocked, dampers
+#' working) or as faults (debris), so they are turned here into 0/1 fault flags
+#' that all read the same way (1 = fault). HVAC variables and building age are
+#' not used for now.
 #'
 #' @param bcs The BCS building-year table (bcs_building_year.rds).
 #' @return Tibble with one row per building-year: keys, `gsf`, the building's
-#'   `students_registered` and `classroom_gsf` and 0/1 flags
-#'   (`NA` where the rating is missing): heating_poor, cooling_none_or_poor,
-#'   hvac_shared_poor, moisture_poor, ventilation_poor_adj, leaks_any,
-#'   intake_hazard_any, plus `bldg_age` (years, 0 to 150).
+#'   `students_registered` and `classroom_gsf` and the variables (`NA` where
+#'   missing): 0/1 flags leaks_classroom, leaks_other, leaks_roof_active,
+#'   leaks_foundation, water_intrusion_any, mold_water_damage, moisture_poor,
+#'   intake_hazard_any, intakes_blocked, dampers_not_working, duct_debris,
+#'   intake_debris, ventilation_poor_adj, and the counts (0 to 4)
+#'   count_water_intrusion and count_ventilation_faults.
 build_bq_flags <- function(bcs) {
   bcs |>
     dplyr::mutate(
-      bldg_age = pmin(pmax(
-        as.numeric(as.character(year)) -
-          dplyr::if_else(year_built_implausible %in% TRUE, NA_real_,
-                         as.numeric(year_built)),
-        0), 150),
-      year = as.integer(as.character(year))
+      year = as.integer(as.character(year)),
+      # TRUE = unblocked / working in the survey, so the fault is the opposite
+      intakes_blocked = as.integer(!iaq_intakes_unblocked),
+      dampers_not_working = as.integer(!iaq_dampers_working),
+      duct_debris = as.integer(iaq_duct_debris),
+      intake_debris = as.integer(iaq_intake_debris)
     ) |>
     dplyr::select(
       bcs_id, year, beds_district_12, building_id, match_status, ncessch, gsf,
       students_registered, classroom_gsf,
-      heating_poor, cooling_none_or_poor, hvac_shared_poor,
-      moisture_poor, ventilation_poor_adj, leaks_any, intake_hazard_any,
-      bldg_age
+      leaks_classroom, leaks_other, leaks_roof_active, leaks_foundation,
+      water_intrusion_any, count_water_intrusion, mold_water_damage,
+      moisture_poor, intake_hazard_any, intakes_blocked, dampers_not_working,
+      duct_debris, intake_debris, count_ventilation_faults,
+      ventilation_poor_adj
     )
 }
 

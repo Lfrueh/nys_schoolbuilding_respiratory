@@ -122,13 +122,52 @@ plot_er <- function(preds, xlab = "Exposure", ylab = "Cumulative rate ratio",
   g
 }
 
+# rr_log_axis() ----
+# Log x axis for rate-ratio forest plots (0.5 -> 1 is the same distance as
+# 1 -> 2), with labelled ticks inside the plotted range and faint vertical
+# gridlines to read effect sizes. Add it to a plot with +.
+# `ticks`: labelled values. NULL (default) picks round values that suit the
+# range: the coarsest step (0.5, 0.1, 0.05, 0.02, 0.01) that gives at least 4
+# labels, so plots where every estimate is close to 1 still get number labels.
+# `minor`: spacing of the faint gridlines.
+rr_log_axis <- function(ticks = NULL, minor = 0.05) {
+  coarse <- c(0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4,
+              1.5, 1.75, 2, 2.5, 3, 4)
+  pick <- \(lim, cand) cand[cand >= min(lim) * 0.99 & cand <= max(lim) * 1.01]
+  breaks <- \(lim) {
+    if (!is.null(ticks)) return(pick(lim, ticks))
+    for (step in c(NA, 0.1, 0.05, 0.02, 0.01)) {
+      cand <- if (is.na(step)) coarse else round(seq(0.5, 4, by = step), 2)
+      b <- pick(lim, cand)
+      if (length(b) >= 4) return(b)
+    }
+    b
+  }
+  list(
+    ggplot2::scale_x_log10(
+      breaks = breaks,
+      minor_breaks = \(lim) {
+        step <- if (diff(range(lim)) < 0.2) min(minor, 0.01) else minor
+        seq(0.5, 4, by = step)
+      }
+    ),
+    ggplot2::theme(
+      panel.grid.major.x = ggplot2::element_line(colour = "grey88", linewidth = 0.3),
+      panel.grid.minor.x = ggplot2::element_line(colour = "grey94", linewidth = 0.25)
+    )
+  )
+}
+
 # plot_lag() ----
 # Lag-response curve(s) at one or more exposure values (`at`, compared with
 # the reference the predictions were centered on), one panel per value.
-# `preds` as in plot_er().
+# `preds` as in plot_er(). `shapes`: NULL (circles), one shape number for every
+# line, or a vector named by the prediction names (one shape per line, shown in
+# the legend). The legend gets two columns when there are more than 4 lines.
 plot_lag <- function(preds, at, at_labels = paste("Exposure =", at),
                      xlab = "Lag (days)", ylab = "Rate ratio", ci = TRUE,
-                     title = NULL, subtitle = NULL, caption = NULL) {
+                     title = NULL, subtitle = NULL, caption = NULL,
+                     shapes = NULL) {
   preds <- as_pred_list(preds)
   d <- purrr::imap(preds, \(p, nm) {
     purrr::map(at, \(a) cb_lag_df(p, a)) |>
@@ -149,9 +188,17 @@ plot_lag <- function(preds, at, at_labels = paste("Exposure =", at),
     g <- g + ggplot2::geom_ribbon(ggplot2::aes(ymin = lo, ymax = hi),
                                   alpha = 0.15, colour = NA)
   }
+  g <- g + ggplot2::geom_line(linewidth = 0.7)
+  if (length(shapes) > 1) {
+    # one shape per line, matched on the prediction names
+    g <- g +
+      ggplot2::geom_point(ggplot2::aes(shape = model), size = 2) +
+      ggplot2::scale_shape_manual(values = shapes)
+  } else {
+    g <- g + ggplot2::geom_point(size = if (is.null(shapes)) 1.4 else 2,
+                                 shape = if (is.null(shapes)) 16 else shapes)
+  }
   g <- g +
-    ggplot2::geom_line(linewidth = 0.7) +
-    ggplot2::geom_point(size = 1.4) +
     ggplot2::scale_x_continuous(breaks = scales::breaks_width(1)) +
     ggplot2::scale_colour_manual(values = pub_colors(length(preds))) +
     ggplot2::scale_fill_manual(values = pub_colors(length(preds))) +
@@ -160,6 +207,11 @@ plot_lag <- function(preds, at, at_labels = paste("Exposure =", at),
     theme_pub()
   if (length(at) > 1) g <- g + ggplot2::facet_wrap(~ panel)
   if (length(preds) == 1) g <- g + ggplot2::theme(legend.position = "none")
+  if (length(preds) > 4) {
+    g <- g + ggplot2::guides(colour = ggplot2::guide_legend(ncol = 2),
+                             fill = ggplot2::guide_legend(ncol = 2),
+                             shape = ggplot2::guide_legend(ncol = 2))
+  }
   g
 }
 

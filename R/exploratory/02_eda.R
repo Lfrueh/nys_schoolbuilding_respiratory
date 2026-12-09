@@ -34,11 +34,16 @@ dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
 
 METHODS <- c("A", "B_a1_b1", "B_a1_b2", "C", "D")
 
-# 0/1 flags (shares for the weighted-average methods) and the covariate
-BQ_VARS <- c("heating_poor", "cooling_none_or_poor", "hvac_shared_poor",
-             "moisture_poor", "ventilation_poor_adj", "leaks_any",
-             "intake_hazard_any")
-ALL_VARS <- c(BQ_VARS, "bldg_age")
+# 0/1 flags (shares for the weighted-average methods) and the two counts (0-4,
+# means for the weighted-average methods). HVAC variables and building age are
+# not used for now.
+BQ_VARS <- c("leaks_classroom", "leaks_other", "leaks_roof_active",
+             "leaks_foundation", "water_intrusion_any", "mold_water_damage",
+             "moisture_poor", "intake_hazard_any", "intakes_blocked",
+             "dampers_not_working", "duct_debris", "intake_debris",
+             "ventilation_poor_adj")
+COUNT_VARS <- c("count_water_intrusion", "count_ventilation_faults")
+ALL_VARS <- c(BQ_VARS, COUNT_VARS)
 
 # Years for the descriptive sections (one per survey wave), and the year and
 # age shown on maps and in the method comparison (age 5 = K)
@@ -76,8 +81,7 @@ bg_pop <- readRDS(here("data", "geography", "bg_centroids_2010.rds")) |>
 #' 1. Coverage and fill ----
 ## ===============================================
 
-# Header 1 ----
-## Share of cells with a value, by method ----
+# Share of cells with a value, by method ----
 # After filling and campus links, how many block group-age-years still have no
 # value, and how much of what they have was filled from another wave
 coverage <- cells |>
@@ -107,7 +111,7 @@ p_cov <- ggplot(coverage, aes(var, pct_missing, fill = method)) +
   labs(x = NULL, y = "% of cells with no value", fill = "Method")
 save_plot(p_cov, "01_coverage_missing.png")
 
-## Distributions ----
+# Distributions ----
 # Methods A and B give shares between 0 and 1 (weighted over schools); C and D
 # give one school's value, so mostly 0 or 1
 p_dist <- cells |>
@@ -124,8 +128,7 @@ save_plot(p_dist, "02_distributions.png", w = 11, h = 12)
 #' 2. Comparing the assignment methods ----
 ## ===============================================
 
-# Header 1 ----
-## Agreement between methods ----
+# Agreement between methods ----
 # For the focus year, every pair of methods: rank correlation, mean absolute
 # difference, and (for flags) how often the two put the cell on the same side of
 # 0.5
@@ -146,7 +149,7 @@ compare_methods <- map(ALL_VARS, \(v) {
       var = v, method_1 = p[1], method_2 = p[2], n = sum(ok),
       spearman = suppressWarnings(cor(a[ok], b[ok], method = "spearman")),
       mean_abs_diff = mean(abs(a[ok] - b[ok])),
-      pct_same_class = if (v == "bldg_age") NA_real_ else
+      pct_same_class = if (v %in% COUNT_VARS) NA_real_ else
         100 * mean((a[ok] >= 0.5) == (b[ok] >= 0.5))
     )
   }) |>
@@ -166,7 +169,7 @@ p_agree <- compare_methods |>
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 save_plot(p_agree, "03_method_agreement.png", w = 10, h = 5)
 
-## Weighted average against nearest school ----
+# Weighted average against nearest school ----
 # The two extremes: a district-style weighted average (A) against one school (C)
 p_ac <- focus |>
   select(bg_id, grade, ends_with("__A"), ends_with("__C")) |>
@@ -185,11 +188,11 @@ save_plot(p_ac, "04_method_A_vs_C.png", w = 10, h = 8)
 #' 3. Maps ----
 ## ===============================================
 
-# Header 1 ----
-## Block group maps for the focus year and age ----
+# Block group maps for the focus year and age ----
 # Method A (smooth, district-like) against C (one school per block group).
 # Block groups with no value stay grey.
-MAP_VARS <- c("hvac_shared_poor", "moisture_poor", "ventilation_poor_adj", "bldg_age")
+MAP_VARS <- c("water_intrusion_any", "moisture_poor", "ventilation_poor_adj",
+              "count_ventilation_faults")
 
 map_data <- cells |>
   filter(sch_yr_end == FOCUS_YEAR, age == FOCUS_AGE, method %in% c("A", "C"))
@@ -206,7 +209,7 @@ walk(MAP_VARS, \(v) {
   save_plot(p, paste0("05_map_", v, ".png"), w = 11, h = 6)
 })
 
-## Where do the methods differ most? ----
+# Where do the methods differ most? ----
 # Absolute difference between A and C, by block group, for each flag
 diff_data <- focus |>
   filter(.data[["grade"]] == FOCUS_AGE - 5) |>
@@ -230,8 +233,7 @@ save_plot(p_diff, "06_map_method_difference.png", w = 12, h = 8)
 #' 4. Building quality and the environmental exposures ----
 ## ===============================================
 
-# Header 1 ----
-## Block group-year exposure means ----
+# Block group-year exposure means ----
 # One value per block group and year from the per-exposure files (read as an
 # Arrow query; only the small summary is collected): annual mean PM2.5, summer
 # (June-August) mean of the daily maximum heat index, winter (December-February)
@@ -253,7 +255,7 @@ bg_expo <- bind_rows(
          exposure = "Minimum temperature, winter mean")
 )
 
-## Relating them ----
+# Relating them ----
 # Building quality averaged over the ages in each block group and year, for the
 # two extreme methods. Descriptive only: both exposures and school buildings
 # differ by urban and rural, so a correlation here is not an effect.
@@ -295,8 +297,7 @@ save_plot(p_expo, "07_exposure_by_bq_quartile.png", w = 14, h = 8)
 #' 5. Building quality and respiratory case counts ----
 ## ===============================================
 
-# Header 1 ----
-## Cases by year, type and age ----
+# Cases by year, type and age ----
 # The case rows are the same under every method, so method C is used for counts
 cases <- open_dataset(ANALYTIC_BCS_PATH) |>
   filter(bcs_method == "C", case == 1, year %in% EDA_YEARS)
@@ -315,7 +316,7 @@ p_season <- case_counts |>
   labs(x = "Month", y = "Cases", colour = "Year")
 save_plot(p_season, "08_case_seasonality.png", w = 10, h = 4)
 
-## Crude case rates by building quality ----
+# Crude case rates by building quality ----
 # Cases per 1,000 residents (2010 block group population; not age-specific) for
 # block groups grouped by the case-weighted mean of each building quality
 # variable. Descriptive: rural-urban differences are not adjusted for.

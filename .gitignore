@@ -10,3 +10,12 @@ data/shape/
 /.claude
 .DS_Store
 .DS_Store
+/results/exploratory
+Rplots.pdf
+scratch_compare_exposures.R
+sparcs_temp_for_jane.html
+sparcs_temp_for_jane.Rmd
+temp_demo.html
+temp_demo.R
+temp_demo.Rmd
+results/exploratory/effect_modification/pm25_em_continuous_A_vs_B.png

@@ -33,13 +33,25 @@ OUT_DIR <- here("results", "exploratory", "effect_modification")
 dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
 
 # Settings ----
-# Non-HVAC variables, the ones meant to modify PM2.5 (indoor air quality)
-EM_VARS <- c("moisture_poor", "ventilation_poor_adj", "leaks_any",
-             "intake_hazard_any")
+# Non-HVAC variables, the ones meant to modify PM2.5 (indoor air quality):
+# 0/1 flags (C, D) or shares (A, B). water_intrusion_any is any leak (classroom,
+# other areas, roof or foundation); mold_water_damage is exploratory.
+EM_VARS <- c("water_intrusion_any", "mold_water_damage", "moisture_poor",
+             "intake_hazard_any", "ventilation_poor_adj")
+# The same flags, split into their parts. In the data, but not modelled unless
+# added to EM_VARS: leaks_classroom, leaks_other, leaks_roof_active,
+# leaks_foundation, intakes_blocked, dampers_not_working, duct_debris,
+# intake_debris
+
+# Counts (0-4) of water intrusion issues and of ventilation faults, analysed as
+# ordinal: 0, 1 and 2+ (see the hazard counts section). They are not binarized
+# like the flags above: C and D keep the count (rounded), A and B the mean count.
+COUNT_VARS <- c("count_water_intrusion", "count_ventilation_faults")
+ORDINAL_TOP <- 2L   # highest ordinal level: "2+"
 
 # Methods compared within each type of modifier
-BINARY_METHODS <- c("C", "D")                  # one assigned school per cell
-CONT_METHODS <- c("A", "B_a1_b1", "B_a1_b2")   # share over the district's schools
+BINARY_METHODS <- c("D")                  # one assigned school per cell
+CONT_METHODS <- c("A")   # share over the district's schools
 
 # C and D are 0/1 except for the ~1% of cells whose school has several
 # buildings (then a floor-area share). Those are called "poor" when at least
@@ -85,7 +97,7 @@ expo <- open_dataset(AIM2_PATH) |>
 # Same case and control rows in every method, so they join on stratum and date.
 # The modifier of a matched set is the same on all its days, so only the
 # interaction (not the modifier alone) is estimated.
-get_modifiers <- function(method, vars = EM_VARS) {
+get_modifiers <- function(method, vars = c(EM_VARS, COUNT_VARS)) {
   open_dataset(BCS_PATH) |>
     filter(bcs_method == method) |>
     select(stratum_id, ccdate, all_of(vars)) |>
@@ -103,7 +115,8 @@ stopifnot(nrow(dat) == nrow(expo))   # the joins must not add or drop rows
 # C and D to 0/1 (see BINARY_CUT); missing stays missing
 dat <- dat |>
   mutate(across(
-    matches(paste0("__(", paste(BINARY_METHODS, collapse = "|"), ")$")),
+    matches(paste0("__(", paste(BINARY_METHODS, collapse = "|"), ")$")) &
+      !starts_with(COUNT_VARS),
     \(x) as.integer(x >= BINARY_CUT)
   ))
 
@@ -111,8 +124,7 @@ dat <- dat |>
 #' Fit one modifier x method ----
 ## ===============================================
 
-# Header 1 ----
-## run_one() ----
+# run_one() ----
 # One interaction model and its tidy results. `methods` are all the methods of
 # the comparison, used to keep common rows.
 run_one <- function(d, var, method, methods, step = NULL, mod_values = c(0, 1)) {
@@ -130,8 +142,7 @@ run_one <- function(d, var, method, methods, step = NULL, mod_values = c(0, 1)) 
            .before = 1)
 }
 
-# Header 2 ----
-## run_group() ----
+# run_group() ----
 # All variables x methods of one comparison, for one outcome subset
 run_group <- function(d, methods, step = NULL) {
   expand_grid(var = EM_VARS, method = methods) |>
@@ -185,8 +196,7 @@ write_csv(ratio_tab, file.path(OUT_DIR, "pm25_em_ratio_of_rrs.csv"))
 #' Figures ----
 ## ===============================================
 
-# Header 1 ----
-## Ratio of RRs by method ----
+# Ratio of RRs by method ----
 # One point per method with its 95% CI; the dashed line at 1 = no interaction.
 # Methods side by side show how much the assignment type changes the answer.
 plot_ratio <- function(tab, xlab, title = NULL, subtitle = NULL) {
@@ -217,7 +227,7 @@ p_cont
 save_plot(p_bin, "pm25_em_binary_C_vs_D", OUT_DIR, width = 7, height = 7)
 save_plot(p_cont, "pm25_em_continuous_A_vs_B", OUT_DIR, width = 7, height = 7)
 
-## Forest plot: PM2.5 rate ratio by building quality ----
+# Forest plot: PM2.5 rate ratio by building quality ----
 # The headline figure. Rate ratio for a PM_PER increase in PM2.5 where the
 # assigned building is fine (modifier = 0) and where it has the problem
 # (modifier = 1). A higher RR in the second group = more PM2.5 risk in schools
@@ -589,12 +599,17 @@ save_plot(p_crowd, "pm25_em_forest_crowding", OUT_DIR, width = 10, height = 6)
 # Settings ----
 COUNT_METHODS <- BINARY_METHODS   # C, D
 COUNT_EXPOSURES <- list(
-  total    = c("moisture_poor", "leaks_any", "ventilation_poor_adj", "intake_hazard_any"),
-  moisture = c("moisture_poor", "leaks_any"),
-  iaq      = c("ventilation_poor_adj", "intake_hazard_any")
+  total    = c("moisture_poor", "water_intrusion_any", "ventilation_poor_adj", "intake_hazard_any"),
+  moisture = c("moisture_poor", "water_intrusion_any"),
+  iaq      = c("ventilation_poor_adj", "intake_hazard_any"),
+  # Counts that already exist in the data (ordinal 0, 1, 2+)
+  water_count = "count_water_intrusion",
+  vent_count  = "count_ventilation_faults"
 )
 COUNT_LABELS <- c(total = "All hazards (0-4)", moisture = "Moisture hazards (0-2)",
-                  iaq = "Air quality hazards (0-2)")
+                  iaq = "Air quality hazards (0-2)",
+                  water_count = "Water intrusion issues (0, 1, 2+)",
+                  vent_count = "Ventilation faults (0, 1, 2+)")
 # The highest counts are rare. Counts with fewer than this many cases in total
 # (all respiratory) are pooled with the next lower one and shown as "k+" (e.g.
 # "3+"); one cut for both methods so the levels match. 0 keeps every count.
@@ -613,19 +628,28 @@ OUT_COUNT <- names(COUNT_OUTCOMES)
 run_counts <- function(name, comps) {
   col_of <- \(method) paste0(comps, "__", method)
   d <- dat[stats::complete.cases(dat[unlist(map(COUNT_METHODS, col_of))]), ]
+  # A variable that already is a count (water intrusion issues, ventilation
+  # faults) is used as it is, rounded (a school with several buildings has a
+  # mean count); flags are added up
+  precounted <- all(comps %in% COUNT_VARS)
   for (method in COUNT_METHODS) {
-    d[[paste0("count__", method)]] <- rowSums(d[col_of(method)])
+    d[[paste0("count__", method)]] <- if (precounted) {
+      round(d[[col_of(method)]])
+    } else {
+      rowSums(d[col_of(method)])
+    }
   }
 
   # Highest count kept as its own level: the highest one reached by at least
   # MIN_CASES_LEVEL cases (at that count or above), the smaller of the methods
-  max_count <- length(comps)
+  # (for an ordinal count the levels are fixed: 0, 1 and 2+)
+  max_count <- if (precounted) 4L else length(comps)
   tops <- map_int(COUNT_METHODS, \(mt) {
     x <- d[[paste0("count__", mt)]][d$case == 1]
     ok <- which(map_int(seq_len(max_count), \(l) sum(x >= l)) >= MIN_CASES_LEVEL)
     max(c(1L, ok))
   })
-  top <- min(tops)
+  top <- if (precounted) ORDINAL_TOP else min(tops)
   labels <- c(as.character(seq_len(top) - 1L),
               if (top < max_count) paste0(top, "+") else as.character(top))
   # Indicators of each level above 0, one set per method

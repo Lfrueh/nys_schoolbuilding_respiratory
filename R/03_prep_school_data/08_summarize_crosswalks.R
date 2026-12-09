@@ -27,8 +27,7 @@ crosswalks <- map(METHODS, \(m) open_dataset(here("data", "crosswalks", m))) |>
   set_names(METHODS)
 years <- sort(unique(collect(select(crosswalks$C, sch_yr_end))$sch_yr_end))
 
-# Header 1 ----
-## Helpers ----
+# Helpers ----
 # Highest-weight school of each cell; for C and D this is the only school
 top_school <- function(x) {
   x |>
@@ -48,8 +47,7 @@ results <- map(years, \(y) {
   }) |>
     set_names(METHODS)
 
-  # Header 1 ----
-  ## Coverage ----
+  # Coverage ----
   coverage <- imap(per_method, \(x, m) {
     cells <- x |>
       group_by(bg_id, grade) |>
@@ -67,7 +65,7 @@ results <- map(years, \(y) {
   stopifnot(all(map_lgl(keys, \(k) nrow(anti_join(k, keys$C,
                                                   by = c("bg_id", "grade"))) == 0)))
 
-  ## Agreement ----
+  # Agreement ----
   # Only cells with a real choice (more than one candidate school)
   choice_cells <- per_method$C |>
     filter(!defacto) |>
@@ -87,7 +85,7 @@ results <- map(years, \(y) {
       })
     )
 
-  ## Distance ----
+  # Distance ----
   # Weight-averaged distance from the BG centroid to the assigned school(s)
   distance <- imap(per_method, \(x, m) {
     x |>

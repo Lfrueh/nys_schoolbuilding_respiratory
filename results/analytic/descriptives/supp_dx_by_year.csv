@@ -1,0 +1,226 @@
+visit,year,dx_group,n
+All visits,2005,Asthma & rhinitis,8274
+All visits,2005,Influenza,409
+All visits,2005,Lower respiratory infection,4830
+All visits,2005,"Other (symptoms, failure)",1866
+All visits,2005,Upper respiratory infection,16024
+All visits,2006,Asthma & rhinitis,11220
+All visits,2006,Influenza,439
+All visits,2006,Lower respiratory infection,6332
+All visits,2006,"Other (symptoms, failure)",2695
+All visits,2006,Upper respiratory infection,20139
+All visits,2007,Asthma & rhinitis,10604
+All visits,2007,Influenza,472
+All visits,2007,Lower respiratory infection,6631
+All visits,2007,"Other (symptoms, failure)",2644
+All visits,2007,Upper respiratory infection,21410
+All visits,2008,Asthma & rhinitis,10246
+All visits,2008,Influenza,1016
+All visits,2008,Lower respiratory infection,6015
+All visits,2008,"Other (symptoms, failure)",2424
+All visits,2008,Upper respiratory infection,20749
+All visits,2009,Asthma & rhinitis,11986
+All visits,2009,Influenza,8935
+All visits,2009,Lower respiratory infection,9688
+All visits,2009,"Other (symptoms, failure)",3549
+All visits,2009,Upper respiratory infection,29480
+All visits,2010,Asthma & rhinitis,10519
+All visits,2010,Influenza,307
+All visits,2010,Lower respiratory infection,5836
+All visits,2010,"Other (symptoms, failure)",2465
+All visits,2010,Upper respiratory infection,18842
+All visits,2011,Asthma & rhinitis,11368
+All visits,2011,Influenza,1245
+All visits,2011,Lower respiratory infection,7906
+All visits,2011,"Other (symptoms, failure)",3102
+All visits,2011,Upper respiratory infection,22506
+All visits,2012,Asthma & rhinitis,11165
+All visits,2012,Influenza,1760
+All visits,2012,Lower respiratory infection,7316
+All visits,2012,"Other (symptoms, failure)",3311
+All visits,2012,Upper respiratory infection,22909
+All visits,2013,Asthma & rhinitis,10411
+All visits,2013,Influenza,2224
+All visits,2013,Lower respiratory infection,5359
+All visits,2013,"Other (symptoms, failure)",2822
+All visits,2013,Upper respiratory infection,19568
+All visits,2014,Asthma & rhinitis,11399
+All visits,2014,Influenza,2721
+All visits,2014,Lower respiratory infection,5901
+All visits,2014,"Other (symptoms, failure)",3364
+All visits,2014,Upper respiratory infection,22197
+All visits,2015,Asthma & rhinitis,10094
+All visits,2015,Influenza,2425
+All visits,2015,Lower respiratory infection,6004
+All visits,2015,"Other (symptoms, failure)",3365
+All visits,2015,Upper respiratory infection,22183
+All visits,2016,Asthma & rhinitis,9241
+All visits,2016,Influenza,3350
+All visits,2016,Lower respiratory infection,5696
+All visits,2016,"Other (symptoms, failure)",3521
+All visits,2016,Upper respiratory infection,28438
+All visits,2017,Asthma & rhinitis,8806
+All visits,2017,Influenza,5236
+All visits,2017,Lower respiratory infection,5105
+All visits,2017,"Other (symptoms, failure)",3494
+All visits,2017,Upper respiratory infection,29008
+All visits,2018,Asthma & rhinitis,8961
+All visits,2018,Influenza,8456
+All visits,2018,Lower respiratory infection,4854
+All visits,2018,"Other (symptoms, failure)",3557
+All visits,2018,Upper respiratory infection,27053
+All visits,2019,Asthma & rhinitis,7733
+All visits,2019,Influenza,9268
+All visits,2019,Lower respiratory infection,4653
+All visits,2019,"Other (symptoms, failure)",3547
+All visits,2019,Upper respiratory infection,24673
+ED visits,2005,Asthma & rhinitis,6670
+ED visits,2005,Influenza,359
+ED visits,2005,Lower respiratory infection,3922
+ED visits,2005,"Other (symptoms, failure)",1804
+ED visits,2005,Upper respiratory infection,15763
+ED visits,2006,Asthma & rhinitis,9629
+ED visits,2006,Influenza,387
+ED visits,2006,Lower respiratory infection,5337
+ED visits,2006,"Other (symptoms, failure)",2601
+ED visits,2006,Upper respiratory infection,19909
+ED visits,2007,Asthma & rhinitis,9190
+ED visits,2007,Influenza,426
+ED visits,2007,Lower respiratory infection,5629
+ED visits,2007,"Other (symptoms, failure)",2576
+ED visits,2007,Upper respiratory infection,21169
+ED visits,2008,Asthma & rhinitis,8857
+ED visits,2008,Influenza,961
+ED visits,2008,Lower respiratory infection,5172
+ED visits,2008,"Other (symptoms, failure)",2348
+ED visits,2008,Upper respiratory infection,20534
+ED visits,2009,Asthma & rhinitis,10186
+ED visits,2009,Influenza,8492
+ED visits,2009,Lower respiratory infection,8398
+ED visits,2009,"Other (symptoms, failure)",3439
+ED visits,2009,Upper respiratory infection,29229
+ED visits,2010,Asthma & rhinitis,9060
+ED visits,2010,Influenza,276
+ED visits,2010,Lower respiratory infection,4970
+ED visits,2010,"Other (symptoms, failure)",2399
+ED visits,2010,Upper respiratory infection,18601
+ED visits,2011,Asthma & rhinitis,9902
+ED visits,2011,Influenza,1172
+ED visits,2011,Lower respiratory infection,6811
+ED visits,2011,"Other (symptoms, failure)",3011
+ED visits,2011,Upper respiratory infection,22301
+ED visits,2012,Asthma & rhinitis,9679
+ED visits,2012,Influenza,1684
+ED visits,2012,Lower respiratory infection,6414
+ED visits,2012,"Other (symptoms, failure)",3231
+ED visits,2012,Upper respiratory infection,22714
+ED visits,2013,Asthma & rhinitis,9014
+ED visits,2013,Influenza,2083
+ED visits,2013,Lower respiratory infection,4698
+ED visits,2013,"Other (symptoms, failure)",2732
+ED visits,2013,Upper respiratory infection,19390
+ED visits,2014,Asthma & rhinitis,9785
+ED visits,2014,Influenza,2566
+ED visits,2014,Lower respiratory infection,5142
+ED visits,2014,"Other (symptoms, failure)",3264
+ED visits,2014,Upper respiratory infection,21986
+ED visits,2015,Asthma & rhinitis,8799
+ED visits,2015,Influenza,2340
+ED visits,2015,Lower respiratory infection,5147
+ED visits,2015,"Other (symptoms, failure)",3247
+ED visits,2015,Upper respiratory infection,22003
+ED visits,2016,Asthma & rhinitis,8046
+ED visits,2016,Influenza,3176
+ED visits,2016,Lower respiratory infection,4934
+ED visits,2016,"Other (symptoms, failure)",3388
+ED visits,2016,Upper respiratory infection,28193
+ED visits,2017,Asthma & rhinitis,7604
+ED visits,2017,Influenza,5047
+ED visits,2017,Lower respiratory infection,4478
+ED visits,2017,"Other (symptoms, failure)",3309
+ED visits,2017,Upper respiratory infection,28764
+ED visits,2018,Asthma & rhinitis,7628
+ED visits,2018,Influenza,8236
+ED visits,2018,Lower respiratory infection,4212
+ED visits,2018,"Other (symptoms, failure)",3306
+ED visits,2018,Upper respiratory infection,26872
+ED visits,2019,Asthma & rhinitis,6650
+ED visits,2019,Influenza,9058
+ED visits,2019,Lower respiratory infection,4030
+ED visits,2019,"Other (symptoms, failure)",3304
+ED visits,2019,Upper respiratory infection,24482
+Inpatient,2005,Asthma & rhinitis,1604
+Inpatient,2005,Influenza,50
+Inpatient,2005,Lower respiratory infection,908
+Inpatient,2005,"Other (symptoms, failure)",62
+Inpatient,2005,Upper respiratory infection,261
+Inpatient,2006,Asthma & rhinitis,1591
+Inpatient,2006,Influenza,52
+Inpatient,2006,Lower respiratory infection,995
+Inpatient,2006,"Other (symptoms, failure)",94
+Inpatient,2006,Upper respiratory infection,230
+Inpatient,2007,Asthma & rhinitis,1414
+Inpatient,2007,Influenza,46
+Inpatient,2007,Lower respiratory infection,1002
+Inpatient,2007,"Other (symptoms, failure)",68
+Inpatient,2007,Upper respiratory infection,241
+Inpatient,2008,Asthma & rhinitis,1389
+Inpatient,2008,Influenza,55
+Inpatient,2008,Lower respiratory infection,843
+Inpatient,2008,"Other (symptoms, failure)",76
+Inpatient,2008,Upper respiratory infection,215
+Inpatient,2009,Asthma & rhinitis,1800
+Inpatient,2009,Influenza,443
+Inpatient,2009,Lower respiratory infection,1290
+Inpatient,2009,"Other (symptoms, failure)",110
+Inpatient,2009,Upper respiratory infection,251
+Inpatient,2010,Asthma & rhinitis,1459
+Inpatient,2010,Influenza,31
+Inpatient,2010,Lower respiratory infection,866
+Inpatient,2010,"Other (symptoms, failure)",66
+Inpatient,2010,Upper respiratory infection,241
+Inpatient,2011,Asthma & rhinitis,1466
+Inpatient,2011,Influenza,73
+Inpatient,2011,Lower respiratory infection,1095
+Inpatient,2011,"Other (symptoms, failure)",91
+Inpatient,2011,Upper respiratory infection,205
+Inpatient,2012,Asthma & rhinitis,1486
+Inpatient,2012,Influenza,76
+Inpatient,2012,Lower respiratory infection,902
+Inpatient,2012,"Other (symptoms, failure)",80
+Inpatient,2012,Upper respiratory infection,195
+Inpatient,2013,Asthma & rhinitis,1397
+Inpatient,2013,Influenza,141
+Inpatient,2013,Lower respiratory infection,661
+Inpatient,2013,"Other (symptoms, failure)",90
+Inpatient,2013,Upper respiratory infection,178
+Inpatient,2014,Asthma & rhinitis,1614
+Inpatient,2014,Influenza,155
+Inpatient,2014,Lower respiratory infection,759
+Inpatient,2014,"Other (symptoms, failure)",100
+Inpatient,2014,Upper respiratory infection,211
+Inpatient,2015,Asthma & rhinitis,1295
+Inpatient,2015,Influenza,85
+Inpatient,2015,Lower respiratory infection,857
+Inpatient,2015,"Other (symptoms, failure)",118
+Inpatient,2015,Upper respiratory infection,180
+Inpatient,2016,Asthma & rhinitis,1195
+Inpatient,2016,Influenza,174
+Inpatient,2016,Lower respiratory infection,762
+Inpatient,2016,"Other (symptoms, failure)",133
+Inpatient,2016,Upper respiratory infection,245
+Inpatient,2017,Asthma & rhinitis,1202
+Inpatient,2017,Influenza,189
+Inpatient,2017,Lower respiratory infection,627
+Inpatient,2017,"Other (symptoms, failure)",185
+Inpatient,2017,Upper respiratory infection,244
+Inpatient,2018,Asthma & rhinitis,1333
+Inpatient,2018,Influenza,220
+Inpatient,2018,Lower respiratory infection,642
+Inpatient,2018,"Other (symptoms, failure)",251
+Inpatient,2018,Upper respiratory infection,181
+Inpatient,2019,Asthma & rhinitis,1083
+Inpatient,2019,Influenza,210
+Inpatient,2019,Lower respiratory infection,623
+Inpatient,2019,"Other (symptoms, failure)",243
+Inpatient,2019,Upper respiratory infection,191

@@ -33,8 +33,7 @@ YEARS_TO_RUN <- NULL
 #' Functions ----
 ## ===============================================
 
-# Header 1 ----
-## Deduplicate one patient type ----
+# Deduplicate one patient type ----
 clean_data <- function(patient_type = c("inpatients", "outpatients")) {
   patient_type <- match.arg(patient_type)
 

@@ -1,0 +1,22 @@
+visit,variable,pct_filled
+All visits,water_intrusion_any,8.34351644395533
+All visits,mold_water_damage,8.513275605462148
+All visits,moisture_poor,8.511373132100433
+All visits,intake_hazard_any,8.926697701373147
+All visits,ventilation_poor_adj,12.471151918351698
+All visits,count_water_intrusion,8.34351644395533
+All visits,count_ventilation_faults,9.327826892485376
+ED visits,water_intrusion_any,8.356161183570176
+ED visits,mold_water_damage,8.521549542534554
+ED visits,moisture_poor,8.519836480436052
+ED visits,intake_hazard_any,8.928946856141717
+ED visits,ventilation_poor_adj,12.402881058983843
+ED visits,count_water_intrusion,8.356161183570176
+ED visits,count_ventilation_faults,9.322483940042826
+Inpatient,water_intrusion_any,8.146421982716769
+Inpatient,mold_water_damage,8.38430915622876
+Inpatient,moisture_poor,8.379454315953005
+Inpatient,intake_hazard_any,8.891639965045151
+Inpatient,ventilation_poor_adj,13.535294688804738
+Inpatient,count_water_intrusion,8.146421982716769
+Inpatient,count_ventilation_faults,9.411107874550927

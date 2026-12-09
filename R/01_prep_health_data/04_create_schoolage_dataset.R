@@ -43,12 +43,11 @@ NYC_FIPS <- c("36005", "36047", "36061", "36081", "36085")
 #' Imports ----
 ## ===============================================
 
-# Header 1 ----
-## ICD categories ----
+# ICD categories ----
 icd_categories <- readRDS(here("data", "health", "icd_categories.rds"))
 setDT(icd_categories)
 
-## Visits ----
+# Visits ----
 # Filtering to age before collecting keeps the in-memory table small
 read_visits <- function(patient_type) {
   visits <- open_dataset(file.path(CLEAN_BASE, patient_type, "parquet")) |>
@@ -75,13 +74,12 @@ rm(inpts, outpts)
 #' Labels ----
 ## ===============================================
 
-# Header 1 ----
-## Chapter-level category (icd_cat) ----
+# Chapter-level category (icd_cat) ----
 # A visit whose code is not in the ICD lists keeps icd_cat = NA; the check
 # below counts them
 health <- icd_categories[health, on = .(icd_vers, dx_cd)]
 
-## Respiratory category ----
+# Respiratory category ----
 # Matching is on the code prefix (see resp_icd_prefixes()), so codes missing
 # from the ICD lists are still classified. Non-respiratory visits get NA.
 cls <- classify_resp_icd(health$dx_cd, resp_icd_prefixes())
@@ -97,8 +95,7 @@ health[, `:=`(
 #' Checks ----
 ## ===============================================
 
-# Header 1 ----
-## Counts ----
+# Counts ----
 cat("Visits:", format(nrow(health), big.mark = ","), "\n")
 cat("Share without an icd_cat (code not in ICD lists):",
     round(100 * mean(is.na(health$icd_cat)), 2), "%\n")

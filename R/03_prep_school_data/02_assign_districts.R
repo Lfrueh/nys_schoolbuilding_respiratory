@@ -39,8 +39,7 @@ grade_enrollment <- readRDS(here("data", "ccd", "ccd_grade_enrollment.rds"))
 #' BG x district overlap, per boundary file ----
 ## ===============================================
 
-# Header 1 ----
-## Intersect ----
+# Intersect ----
 overlap <- districts |>
   group_split(boundary_year) |>
   map(\(d) {
@@ -56,8 +55,7 @@ saveRDS(overlap, here("data", "geography", "bg_district_overlap.rds"))
 #' Expand to grade and school year ----
 ## ===============================================
 
-# Header 1 ----
-## Grades served ----
+# Grades served ----
 # Grade 0 = K = age 5, grade 12 = age 17. PreK-only districts have no grade
 # in 0-12 and drop out.
 bg_grade_district <- overlap |>
@@ -74,7 +72,7 @@ bg_grade_district <- overlap |>
              relationship = "many-to-many") |>
   mutate(age = grade + 5L)
 
-## Primary district ----
+# Primary district ----
 # Max overlap among the districts that serve this grade. Ties (rare) go to
 # the lower leaid so the result is reproducible; they are counted below.
 bg_grade_district <- bg_grade_district |>
@@ -89,7 +87,7 @@ bg_grade_district <- bg_grade_district |>
   ungroup() |>
   mutate(overlap_flag = overlap_flag(max_overlap))
 
-## Does the district have a school for this grade? ----
+# Does the district have a school for this grade? ----
 # A district can serve a grade on paper (e.g. non-operating districts that
 # send students elsewhere) without running a school for it. This only
 # flags it; what to do about it is decided in the school assignment step.
@@ -114,8 +112,7 @@ bg_grade_district <- bg_grade_district |>
 #' Checks ----
 ## ===============================================
 
-# Header 1 ----
-## Coverage and quality ----
+# Coverage and quality ----
 # BG x grade x year cells with no district at all
 n_bgs <- n_distinct(bgs$bg_id)
 expected <- n_bgs * 13 * length(unique(boundary_for$sch_yr_end))

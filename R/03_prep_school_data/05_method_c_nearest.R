@@ -27,8 +27,7 @@ years <- sort(unique(collect(select(candidates, sch_yr_end))$sch_yr_end))
 #' Nearest school ----
 ## ===============================================
 
-# Header 1 ----
-## One year at a time ----
+# One year at a time ----
 # Exact distance ties (same coordinates, e.g. schools on one campus) are
 # broken at random: nothing in the data says which one a child attends, and
 # any rule (enrollment, ID) would favor some schools systematically. The seed

@@ -27,8 +27,7 @@ FIPS <- 36
 #' Imports ----
 ## ===============================================
 
-# Header 1 ----
-## Directory fields ----
+# Directory fields ----
 directory <- map(PORTAL_YEARS, \(y) {
   cat("directory", y, "\n")
   pull_directory_year(y, FIPS) |>
@@ -43,7 +42,7 @@ directory <- map(PORTAL_YEARS, \(y) {
 }) |>
   list_rbind()
 
-## Enrollment by race ----
+# Enrollment by race ----
 race <- map(PORTAL_YEARS, \(y) {
   cat("race enrollment", y, "\n")
   pull_race_enrollment_year(y, FIPS) |>
@@ -55,8 +54,7 @@ race <- map(PORTAL_YEARS, \(y) {
 #' Clean ----
 ## ===============================================
 
-# Header 1 ----
-## Race shares ----
+# Race shares ----
 # Counts of -1, -2, -3 are the portal's missing / not-applicable / suppressed
 # codes. Shares use the race-specific counts over the race total.
 race_wide <- race |>
@@ -73,7 +71,7 @@ race_wide <- race |>
     pct_hispanic = 100 * n_hispanic / n_total
   )
 
-## Lunch and locale ----
+# Lunch and locale ----
 # Free or reduced-price lunch share: the combined count where the portal has
 # it, otherwise free + reduced. Reporting changed when schools could use
 # community eligibility, so the share is only comparable within years that

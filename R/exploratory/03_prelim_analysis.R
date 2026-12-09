@@ -40,10 +40,12 @@ METHOD_LABELS <- c(
 method_factor <- \(x) factor(x, levels = METHODS, labels = METHOD_LABELS[METHODS])
 
 # 0/1 flags (shares for the weighted-average methods) and the covariate
-BQ_FLAGS <- c("heating_poor", "cooling_none_or_poor", "hvac_shared_poor",
-              "moisture_poor", "ventilation_poor_adj", "leaks_any",
-              "intake_hazard_any")
-BQ_VARS <- c(BQ_FLAGS, "bldg_age")
+BQ_FLAGS <- c("leaks_classroom", "leaks_other", "leaks_roof_active",
+              "leaks_foundation", "water_intrusion_any", "mold_water_damage",
+              "moisture_poor", "intake_hazard_any", "intakes_blocked",
+              "dampers_not_working", "duct_debris", "intake_debris",
+              "ventilation_poor_adj")
+BQ_VARS <- c(BQ_FLAGS, "count_water_intrusion", "count_ventilation_faults")
 
 
 # PRIMARY MODEL SPECIFICATION -----

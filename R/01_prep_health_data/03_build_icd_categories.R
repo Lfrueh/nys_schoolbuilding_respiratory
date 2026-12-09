@@ -27,8 +27,7 @@ HEALTH_DIR <- here("data", "health")
 #' ICD code lists ----
 ## ===============================================
 
-# Header 1 ----
-## ICD-9 and ICD-10 ----
+# ICD-9 and ICD-10 ----
 # ICD-9-CM from the icd.data package; ICD-10-CM from the CMS 2025 hierarchy.
 # SPARCS stores codes without decimal points, so they are removed here too.
 icd9 <- icd.data::icd9cm_hierarchy |>
@@ -62,7 +61,7 @@ icds |>
   distinct(icd_vers, chapter) |>
   write_csv(file.path(HEALTH_DIR, "icd_chapters.csv"))
 
-## Observed codes ----
+# Observed codes ----
 # Counts of primary diagnoses among SPARCS inpatients (a frequency table
 # saved earlier). Used only to see which unclassified codes actually occur.
 observed <- read_csv(
@@ -105,8 +104,7 @@ lookup <- icds |>
 #' Checks ----
 ## ===============================================
 
-# Header 1 ----
-## Every prefix matches real codes ----
+# Every prefix matches real codes ----
 # A prefix with zero matches is a typo or a code that was never valid
 prefix_check <- prefixes |>
   mutate(n_codes = purrr::map2_int(icd_vers, prefix, \(v, p) {
@@ -116,7 +114,7 @@ prefix_check <- prefixes |>
 print(filter(prefix_check, n_codes == 0))
 stopifnot(all(prefix_check$n_codes > 0))
 
-## Respiratory-chapter codes left out ----
+# Respiratory-chapter codes left out ----
 # ICD-9 460-519 and ICD-10 J00-J99 are the respiratory chapters. Anything in
 # them that is not classified is listed with how often it occurs, so a
 # frequent omission can be added on purpose (or left out on purpose).
@@ -141,7 +139,7 @@ left_out <- chapter_codes |>
 
 print(left_out |> filter(n_inpatient_pr > 1000), n = 40)
 
-## Observed codes with no hierarchy entry ----
+# Observed codes with no hierarchy entry ----
 # Codes SPARCS uses that are in neither code list (retired or mistyped);
 # prefix matching still classifies them
 unlisted <- observed |>
@@ -150,7 +148,7 @@ unlisted <- observed |>
   filter(!is.na(cls) | str_detect(dx_cd, "^J|^4[6-9]|^5[01]"))
 print(count(unlisted, icd_vers, cls))
 
-## Asthma exacerbation codes ----
+# Asthma exacerbation codes ----
 # Should be the x1 / x2 fifth-digit codes in ICD-9 and the J45 exacerbation
 # and status asthmaticus codes in ICD-10
 lookup |>
@@ -158,7 +156,7 @@ lookup |>
   select(icd_vers, dx_cd, short_desc) |>
   print(n = Inf)
 
-## Group summary ----
+# Group summary ----
 group_summary <- lookup |>
   count(icd_vers, resp_icd_cat, resp_group, name = "n_codes")
 print(group_summary, n = Inf)

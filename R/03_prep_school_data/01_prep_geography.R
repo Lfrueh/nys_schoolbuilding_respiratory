@@ -42,8 +42,7 @@ BOUNDARY_FOR <- tibble(
 #' Block groups ----
 ## ===============================================
 
-# Header 1 ----
-## Boundaries ----
+# Boundaries ----
 # Cartographic (shoreline-clipped) boundaries so that water does not count
 # as BG area when overlap with districts is computed.
 bgs <- tigris::block_groups(
@@ -56,7 +55,7 @@ bgs <- tigris::block_groups(
 
 stopifnot(!anyDuplicated(bgs$bg_id), all(nchar(bgs$bg_id) == 12))
 
-## Population-weighted centroids ----
+# Population-weighted centroids ----
 # Census file, not the geometric centroid: kids live where the people are.
 bg_centroids <- read_csv(CENPOP_URL, show_col_types = FALSE) |>
   transmute(
@@ -74,8 +73,7 @@ bg_centroids <- read_csv(CENPOP_URL, show_col_types = FALSE) |>
 #' District polygons ----
 ## ===============================================
 
-# Header 1 ----
-## Older vintages (unzipped folders) ----
+# Older vintages (unzipped folders) ----
 older_layers <- tribble(
   ~folder, ~boundary_year, ~district_type,
   "SCHOOLDISTRICT_SY0506_2007", 2006, NA,
@@ -96,7 +94,7 @@ districts_old <- pmap(older_layers, \(folder, boundary_year, district_type) {
 }) |>
   bind_rows()
 
-## Newer vintages (tigris) ----
+# Newer vintages (tigris) ----
 districts_new <- map(2011:2020, \(y) {
   cat("tigris", y, "\n")
   read_tigris_districts(y) |>
@@ -114,8 +112,7 @@ districts <- bind_rows(districts_old, districts_new) |>
 #' Checks ----
 ## ===============================================
 
-# Header 1 ----
-## Grade ranges ----
+# Grade ranges ----
 # LOGRADE / HIGRADE must be filled in, or districts cannot be matched to an age
 districts |>
   st_drop_geometry() |>
@@ -127,7 +124,7 @@ districts |>
   ) |>
   print(n = Inf)
 
-## BG coverage ----
+# BG coverage ----
 cat("BGs:", nrow(bgs), " centroids:", nrow(bg_centroids),
     " BGs without centroid:", sum(!bgs$bg_id %in% bg_centroids$bg_id), "\n")
 

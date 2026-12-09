@@ -27,8 +27,7 @@ FIPS <- 36
 #' Imports ----
 ## ===============================================
 
-# Header 1 ----
-## Directory ----
+# Directory ----
 directory <- map(PORTAL_YEARS, \(y) {
   cat("directory", y, "... ")
   pulled <- pull_directory_year(y, FIPS)
@@ -37,7 +36,7 @@ directory <- map(PORTAL_YEARS, \(y) {
 }) |>
   list_rbind()
 
-## Grade-level enrollment ----
+# Grade-level enrollment ----
 grade_enrollment <- map(PORTAL_YEARS, \(y) {
   cat("grade enrollment", y, "... ")
   pulled <- pull_grade_enrollment_year(y, FIPS) |>
@@ -51,8 +50,7 @@ grade_enrollment <- map(PORTAL_YEARS, \(y) {
 #' Clean ----
 ## ===============================================
 
-# Header 1 ----
-## Schools ----
+# Schools ----
 # Coordinates are kept as given for each year (no filling across years); how
 # many are missing is reported below rather than patched.
 schools <- directory |>
@@ -80,7 +78,7 @@ schools <- schools |>
 
 stopifnot(!anyDuplicated(schools[c("ncessch", "sch_yr_end")]))
 
-## Grade enrollment ----
+# Grade enrollment ----
 # Grades come back as the portal's codes; 0 = K. A missing or suppressed
 # count is NA, not 0, so a school is only "serving" a grade if it reports > 0
 # students there.

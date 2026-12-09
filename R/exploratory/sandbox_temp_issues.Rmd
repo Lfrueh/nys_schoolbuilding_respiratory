@@ -85,8 +85,9 @@ KNOT_FIG <- here("results", "analytic", "model_building", "temp_er_by_shape.png"
 ARGVAR <- list(fun = "ns", df = 4)   # exposure-response
 ARGLAG <- list(fun = "ns", df = 3)   # lag-response
 # Saved models are named with the specification, so a change of specification
-# never reads old results
-SPEC_TAG <- "ns4ns3"
+# never reads old results (the tag also marks that every month is used; saved
+# school-year results are not read)
+SPEC_TAG <- "ns4ns3_allmonths"
 
 LAG14 <- paste0("temp_min_lag", 0:14)
 LAG6  <- paste0("temp_min_lag", 0:6)
@@ -227,7 +228,7 @@ a distributed lag cross-basis, natural spline with 4 df for temperature
 and 3 df for the lag dimension (efron method), reference 10 °C, rate
 ratios cumulative over the lag window. Model specification is based on 
 prior model-building code that minimized AIC to select number of knots.
-Analyses use school-year months (July and August dropped) everywhere except section 4, which says which months each piece uses.
+Analyses use all months (July and August included) throughout; section 4 says which months each piece uses.
 
 | Question | Section | What I found |
 |----|----|----|
@@ -249,8 +250,8 @@ Analyses use school-year months (July and August dropped) everywhere except sect
 like for all respiratory visits, and why is it not the U-shape I would
 expect?
 
-**Setup.** All respiratory visits in school-year months (July and August
-dropped), daily minimum temperature at lags 0-14, the overall (cumulative
+**Setup.** All respiratory visits in all months (July and August
+included), daily minimum temperature at lags 0-14, the overall (cumulative
 over lags) curve against a 10 °C reference. This is the *simplest* model:
 no adjustment for day of year or PM2.5, and standard errors **not**
 clustered by county. The natural spline for temperature (4 df) was chosen
@@ -308,8 +309,7 @@ fit_pred <- function(name, data, lag_cols, ref, at, pts, adjust_cols = NULL,
 ## The data
 
 ```{r load}
-# Only the columns used here. summer_months flags July and August, which the
-# primary analyses drop (school-year analysis); yday is day of year. The
+# Only the columns used here; yday is day of year. All months are used. The
 # diagnosis code (dx_cd, icd_vers) and the patient id (upide) are for the data
 # checks in section 2; the columns are only read when they exist.
 expo <- open_dataset(AIM2_PATH) |>
@@ -319,8 +319,7 @@ expo <- open_dataset(AIM2_PATH) |>
          pm25_lag0, starts_with("temp_min")) |>
   collect() |>
   as_tibble() |>   # arrow can hand back a data.table (restored from the file metadata)
-  mutate(summer_months = as.integer(month(ccdate) %in% c(7, 8)),
-         yday = yday(ccdate))
+  mutate(yday = yday(ccdate))
 HAS_UPIDE <- "upide" %in% names(expo)
 HAS_DX <- all(c("dx_cd", "icd_vers") %in% names(expo))
 HAS_AGE <- "age" %in% names(expo)
@@ -330,20 +329,19 @@ for (v in c("asthma_exacerbation", "age", "upide", "dx_cd", "icd_vers")) {
   if (!v %in% names(expo)) expo[[v]] <- NA
 }
 
-# Section 3 uses the school-year months
-resp_sy   <- expo |> filter(summer_months == 0)
-asthma_sy <- resp_sy |> filter(resp_group %in% "asthma")
+# All months (July and August included) are used throughout
+resp_data   <- expo
+asthma_data <- resp_data |> filter(resp_group %in% "asthma")
 
 # With the day-of-year columns: built only when first used (they are large for
 # all respiratory, and not needed when the saved models are read)
-delayedAssign("resp_sy_yd", add_yday(resp_sy, 6))
-delayedAssign("asthma_sy_yd", add_yday(asthma_sy, 6))
+delayedAssign("resp_data_yd", add_yday(resp_data, 6))
+delayedAssign("asthma_data_yd", add_yday(asthma_data, 6))
 
 tibble(
-  data = c("All respiratory, all months (as loaded)",
-           "All respiratory, school-year months", "Asthma, school-year months"),
-  rows = c(nrow(expo), nrow(resp_sy), nrow(asthma_sy)),
-  cases = c(sum(expo$case), sum(resp_sy$case), sum(asthma_sy$case))
+  data = c("All respiratory, all months", "Asthma, all months"),
+  rows = c(nrow(resp_data), nrow(asthma_data)),
+  cases = c(sum(resp_data$case), sum(asthma_data$case))
 ) |> kable(format.args = list(big.mark = ","), caption = "Rows used")
 ```
 
@@ -357,7 +355,7 @@ number of knots and their placement do not change the inverse-U shape;
 the number of knots used here was chosen on model fit.
 
 ```{r resp-curve}
-resp_fit <- fit_pred("resp_all_lag14", resp_sy, LAG14, REF, AT, PTS)
+resp_fit <- fit_pred("resp_all_lag14", resp_data, LAG14, REF, AT, PTS)
 res_resp <- list("All respiratory" = resp_fit)
 show_curves(res_resp)
 rr_table(res_resp)
@@ -380,14 +378,11 @@ the exposures as expected (2.2), were the matched sets constructed
 correctly (2.3), and is the exposure contrast within a matched set as
 expected (2.4).
 
-**Months:** school-year months only (July and August excluded, as in
-the models), unless stated. To run the checks on every month, set
-`CHECK_ALL_MONTHS <- TRUE` in the chunk below.
+**Months:** all months (July and August included), as in the models.
 
 ```{r check-data}
-CHECK_ALL_MONTHS <- FALSE
 # `chk` is the data every check in this section uses
-chk <- if (CHECK_ALL_MONTHS) expo else resp_sy
+chk <- expo
 ```
 
 ## Are the outcomes as expected?
@@ -473,8 +468,7 @@ chk |>
 ### Over time
 
 **Patterns as expected:** a winter peak and lower counts in the shoulder
-months (July and August are not in these data, so there is a gap in
-summer), 2009 shows the swine flu outbreak. 
+months and summer, 2009 shows the swine flu outbreak. 
 
 ```{r resp-counts}
 chk |>
@@ -502,7 +496,7 @@ chk |>
 chk |>
   filter(case == 1, !is.na(resp_group)) |>
   count(month = floor_date(ccdate, "month"), resp_group) |>
-  # months with no rows (July and August) as gaps rather than lines through them
+  # fill any month with no rows as a gap rather than a line through it
   complete(month = seq(min(month), max(month), by = "month"), resp_group) |>
   ggplot(aes(month, n)) +
   geom_line(linewidth = 0.3) +
@@ -545,8 +539,7 @@ the lagged exposures set up correctly?
 
 ### Temperature by month
 
-**Patterns as expected:** coldest in January, warmest in June (July and
-August are excluded here), values in °C within roughly -35 to 30, almost
+**Patterns as expected:** coldest in January, warmest in July, values in °C within roughly -35 to 30, almost
 no missing values.
 
 ```{r temp-by-month}
@@ -573,8 +566,7 @@ ggplot(temp_month, aes(month, group = 1)) +
 
 ### Temperature and PM2.5 over time
 
-**Note:** Non-school months are excluded, so there is a gap in the time series. 
-I ran this with summer months at first and everything still looks as expected.
+**Note:** all months are included.
 
 ```{r expo-time, fig.height=6}
 chk |>
@@ -582,7 +574,7 @@ chk |>
   summarise(`Minimum temperature (°C)` = mean(temp_min_lag0, na.rm = TRUE),
             `PM2.5 (µg/m³)` = mean(pm25_lag0, na.rm = TRUE),
             .by = month_start) |>
-  # months with no rows (July and August) as gaps rather than lines through them
+  # fill any month with no rows as a gap rather than a line through it
   complete(month_start = seq(min(month_start), max(month_start), by = "month")) |>
   pivot_longer(-month_start) |>
   ggplot(aes(month_start, value)) +
@@ -611,7 +603,7 @@ chk |>
 Setup: the mean of lag 0 minimum temperature over every day in the
 month, 2005-2019, taken from the full exposure files (every block group
 and every day, not only those with a case, so this map does not depend
-on the school-year restriction; January and June only), against 2010 census block group boundaries
+on which months have cases; January and June only), against 2010 census block group boundaries
 (downloaded with `tigris` the first time, then cached). Each map has its
 own color scale.
 
@@ -685,13 +677,12 @@ lag_check <- function(d, prefix, k) {
 temp_lag_check <- map(1:3, \(k) lag_check(chk, "temp_min", k)) |> list_rbind()
 
 # PM2.5 lags are not in `expo`; one year read from the dataset is enough
-# (same months as the rest of this section)
+# (all months, as in the rest of this section)
 pm_chk <- open_dataset(AIM2_PATH) |>
   filter(year == 2010) |>
   select(bg_id, ccdate, pm25_lag0, pm25_lag1, pm25_lag2, pm25_lag3) |>
   collect() |>
-  as_tibble() |>
-  filter(CHECK_ALL_MONTHS | !month(ccdate) %in% c(7, 8))
+  as_tibble()
 pm_lag_check <- map(1:3, \(k) lag_check(pm_chk, "pm25", k)) |> list_rbind()
 
 bind_rows(temp_lag_check, pm_lag_check) |>
@@ -921,12 +912,12 @@ contrast |>
 # What could explain the unexpected curve shape?
 
 Each subsection below checks one possible explanation for the inverse-U
-curve in section 1. **Months:** every fit in this section uses school-year
-months (July and August excluded), the same rows as section 1.
+curve in section 1. **Months:** every fit in this section uses all months
+(July and August included), the same rows as section 1.
 
 ## Is it because all respiratory causes are pooled? Asthma only
 
-*Months: school-year (July and August excluded).*
+*Months: all months (July and August included).*
 
 **Question:** does asthma alone, a single cause, show a different curve?
 
@@ -934,7 +925,7 @@ months (July and August excluded), the same rows as section 1.
 lag profile, so this is not an issue of pooling all respiratory causes.
 
 ```{r asthma-curve}
-asthma_fit <- fit_pred("grp_asthma_lag14", asthma_sy, LAG14, REF, AT, PTS)
+asthma_fit <- fit_pred("grp_asthma_lag14", asthma_data, LAG14, REF, AT, PTS)
 res_asthma <- list("Asthma" = asthma_fit)
 show_curves(res_asthma)
 rr_table(res_asthma)
@@ -942,14 +933,14 @@ rr_table(res_asthma)
 
 ## Five outcome groups, overlaid
 
-*Months: school-year (July and August excluded).*
+*Months: all months (July and August included).*
 
 **Question:** do the curves differ between all respiratory visits,
 asthma, asthma exacerbations, acute upper respiratory infections and all
 other infections?
 
 *What to look for:* the same inverse-U in each group, or one group that
-departs from it. Same model as section 1 (lags 0-14, school-year months,
+departs from it. Same model as section 1 (lags 0-14, all months,
 no adjustment); confidence bands are left off because five curves
 overlap (they are in the table).
 
@@ -960,7 +951,7 @@ fits_five <- imap(FIVE_GROUPS, \(keep, nm) {
             "Asthma exacerbation" = "asthma_exacerbation_lag14",
             "Acute URI" = "grp_acute_uri_lag14",
             "Other infections" = "other_infections_lag14")[[nm]]
-  fit_pred(name, keep(resp_sy), LAG14, REF, AT, PTS)
+  fit_pred(name, keep(resp_data), LAG14, REF, AT, PTS)
 })
 show_curves(fits_five, ci = FALSE)
 rr_table(fits_five)
@@ -968,7 +959,7 @@ rr_table(fits_five)
 
 ## By cause of visit (categories and diagnosis groups)
 
-*Months: school-year (July and August excluded).*
+*Months: all months (July and August included).*
 
 **Question:** just for good measure, do the curves differ between the
 respiratory categories (`resp_icd_cat`) and between the specific
@@ -979,7 +970,7 @@ of cases.
 looks different.
 
 ```{r cause-counts}
-resp_sy |>
+resp_data |>
   filter(case == 1) |>
   count(resp_icd_cat, resp_group, name = "cases", sort = TRUE) |>
   kable(format.args = list(big.mark = ","), caption = "Cases by category and diagnosis group")
@@ -988,17 +979,17 @@ resp_sy |>
 ```{r cause-fits}
 # Levels ordered by number of cases (most abundant first)
 by_cases <- \(var) {
-  resp_sy |> filter(case == 1) |> count(.data[[var]], sort = TRUE) |> pull(1)
+  resp_data |> filter(case == 1) |> count(.data[[var]], sort = TRUE) |> pull(1)
 }
 cat_levels <- by_cases("resp_icd_cat")
 grp_levels <- by_cases("resp_group")
 
 fits_cat <- map(set_names(cat_levels), \(lv) {
-  fit_pred(paste0("cat_", lv, "_lag14"), filter(resp_sy, resp_icd_cat %in% lv),
+  fit_pred(paste0("cat_", lv, "_lag14"), filter(resp_data, resp_icd_cat %in% lv),
            LAG14, REF, AT, PTS)
 })
 fits_grp <- map(set_names(grp_levels), \(lv) {
-  fit_pred(paste0("grp_", lv, "_lag14"), filter(resp_sy, resp_group %in% lv),
+  fit_pred(paste0("grp_", lv, "_lag14"), filter(resp_data, resp_group %in% lv),
            LAG14, REF, AT, PTS)
 })
 ```
@@ -1021,7 +1012,7 @@ rr_table(fits_grp)
 
 ## Inpatient vs outpatient
 
-*Months: school-year (July and August excluded).*
+*Months: all months (July and August included).*
 
 **Question:** is it an issue with patient type? Do inpatient and
 outpatient visits have the same curve, for all categories and for asthma
@@ -1032,14 +1023,14 @@ inpatient cases for a stable curve; whether the curves differ in shape
 or level. Interpretation to be added.
 
 ```{r type-counts}
-resp_sy |>
+resp_data |>
   summarise(n_types = n_distinct(inpt), .by = stratum_id) |>
   count(n_types, name = "matched_sets") |>
   kable(format.args = list(big.mark = ","),
         caption = "Patient types per matched set (should all be 1)")
 
-bind_rows("All respiratory" = filter(resp_sy, case == 1),
-          "Asthma" = filter(asthma_sy, case == 1), .id = "group") |>
+bind_rows("All respiratory" = filter(resp_data, case == 1),
+          "Asthma" = filter(asthma_data, case == 1), .id = "group") |>
   count(group, patient = if_else(inpt == 1, "Inpatient", "Outpatient")) |>
   pivot_wider(names_from = patient, values_from = n) |>
   mutate(pct_inpatient = round(100 * Inpatient / (Inpatient + Outpatient), 1)) |>
@@ -1050,9 +1041,9 @@ bind_rows("All respiratory" = filter(resp_sy, case == 1),
 
 ```{r type-all}
 fits_type_all <- list(
-  "Outpatient" = fit_pred("resp_outpatient_lag14", filter(resp_sy, inpt == 0),
+  "Outpatient" = fit_pred("resp_outpatient_lag14", filter(resp_data, inpt == 0),
                           LAG14, REF, AT, PTS),
-  "Inpatient"  = fit_pred("resp_inpatient_lag14", filter(resp_sy, inpt == 1),
+  "Inpatient"  = fit_pred("resp_inpatient_lag14", filter(resp_data, inpt == 1),
                           LAG14, REF, AT, PTS)
 )
 show_curves(fits_type_all)
@@ -1063,9 +1054,9 @@ rr_table(fits_type_all)
 
 ```{r type-asthma}
 fits_type_asthma <- list(
-  "Outpatient" = fit_pred("asthma_outpatient_lag14", filter(asthma_sy, inpt == 0),
+  "Outpatient" = fit_pred("asthma_outpatient_lag14", filter(asthma_data, inpt == 0),
                           LAG14, REF, AT, PTS),
-  "Inpatient"  = fit_pred("asthma_inpatient_lag14", filter(asthma_sy, inpt == 1),
+  "Inpatient"  = fit_pred("asthma_inpatient_lag14", filter(asthma_data, inpt == 1),
                           LAG14, REF, AT, PTS)
 )
 show_curves(fits_type_asthma)
@@ -1074,7 +1065,7 @@ rr_table(fits_type_asthma)
 
 ## Is it seasonal drift inside the month?
 
-*Months: school-year (July and August excluded).*
+*Months: all months (July and August included).*
 
 **Question:** could the curve come from a seasonal trend inside the
 month (matched sets share a month, but temperature and visits both
@@ -1090,12 +1081,12 @@ enough.
 ```{r drift}
 fits_drift <- list(
   "Lags 0-14"        = resp_fit,
-  "Lags 0-14 + yday" = fit_pred("resp_lag14_yday", resp_sy_yd, LAG14, REF, AT, PTS,
+  "Lags 0-14 + yday" = fit_pred("resp_lag14_yday", resp_data_yd, LAG14, REF, AT, PTS,
                                 adjust_cols = YD6),
-  "Lags 0-6"         = fit_pred("resp_lag6", resp_sy, LAG6, REF, AT, PTS),
-  "Lags 0-6 + yday"  = fit_pred("resp_lag6_yday", resp_sy_yd, LAG6, REF, AT, PTS,
+  "Lags 0-6"         = fit_pred("resp_lag6", resp_data, LAG6, REF, AT, PTS),
+  "Lags 0-6 + yday"  = fit_pred("resp_lag6_yday", resp_data_yd, LAG6, REF, AT, PTS,
                                 adjust_cols = YD6),
-  "Lags 0-6 + yday (12 df)" = fit_pred("resp_lag6_yday12", add_yday(resp_sy, 12),
+  "Lags 0-6 + yday (12 df)" = fit_pred("resp_lag6_yday12", add_yday(resp_data, 12),
                                        LAG6, REF, AT, PTS, adjust_cols = YD12)
 )
 print(plot_er(map(fits_drift, "pred"), xlab = TEMP_XLAB, ci = FALSE))
@@ -1104,26 +1095,24 @@ rr_table(fits_drift)
 
 ## Is it a particular month? Leave one month out
 
-*Months: school-year (July and August excluded).*
+*Months: all months (July and August included).*
 
 **Question:** does the estimate at 0 °C and 20 °C change when each
 calendar month is dropped in turn? Lags 0-6 with the day-of-year smooth.
-July and August have no rows in the school-year data, so leaving them
-out is the same as the full fit.
 
 *What to look for:* a single month that moves the estimate while every
 other month leaves it where it was (the dotted line is the estimate with
 every month in).
 
 ```{r loo-months}
-months_present <- sort(unique(month(resp_sy$ccdate)))
+months_present <- sort(unique(month(resp_data$ccdate)))
 ```
 
 ### All respiratory
 
 ```{r loo-all}
 full_all <- fits_drift[["Lags 0-6 + yday"]]
-loo_all <- loo_fits(resp_sy_yd, "resp_lag6_yday", months_present, full_all)
+loo_all <- loo_fits(resp_data_yd, "resp_lag6_yday", months_present, full_all)
 loo_all |>
   select(month_left_out, point, rr, lo, hi) |>
   kable(digits = 3)
@@ -1133,9 +1122,9 @@ plot_loo(loo_all, full_all)
 ### Asthma only
 
 ```{r loo-asthma}
-full_asthma <- fit_pred("grp_asthma_lag6_yday", asthma_sy_yd, LAG6, REF, AT, PTS,
+full_asthma <- fit_pred("grp_asthma_lag6_yday", asthma_data_yd, LAG6, REF, AT, PTS,
                         adjust_cols = YD6)
-loo_asthma <- loo_fits(asthma_sy_yd, "asthma_lag6_yday", months_present, full_asthma)
+loo_asthma <- loo_fits(asthma_data_yd, "asthma_lag6_yday", months_present, full_asthma)
 loo_asthma |>
   select(month_left_out, point, rr, lo, hi) |>
   kable(digits = 3)
@@ -1144,7 +1133,7 @@ plot_loo(loo_asthma, full_asthma)
 
 ## Is it acclimation? County-specific percentiles
 
-*Months: school-year (July and August excluded).*
+*Months: all months (July and August included).*
 
 **Question:** could it be because climate differs across the state (a
 given temperature means different things in different regions)?
@@ -1155,13 +1144,13 @@ distribution, so every county is on the same scale.
 the exposure, the exposure-response has the same shape.
 
 Setup: the percentile of every lag is taken against the county's lag 0
-distribution (school-year rows); lags 0-3; rows between the 3rd and 97th
+distribution (all months); lags 0-3; rows between the 3rd and 97th
 percentile of lag 0; reference the 50th percentile.
 
 ```{r percentile}
 # Built only when a model is (re)fit (see fit_pred())
 pct_data <- function() {
-  resp_sy |>
+  resp_data |>
     filter(!is.na(temp_min_lag14)) |>
     mutate(across(all_of(LAG3), \(x) 100 * ecdf(temp_min_lag0)(x),
                   .names = "tpct_{.col}"),
@@ -1186,9 +1175,9 @@ rr_table(fits_pct, point_label = "at (percentile)")
 **Question:** how much does the shape of the asthma temperature curve
 depend on the type of spline and the number of knots? Everything here is
 asthma only, lags 0-14, adjusted for day of year (natural spline, 6 df,
-as in section 3.5), and using **all months** (July and August are kept,
-unlike the rest of the report; the shoulder vs cold season comparison in
-section 4.5 is the exception and excludes them). The day-of-year smooth is included
+as in section 3.5), and using **all months** (July and August included, as in the rest
+of the report; the shoulder vs cold season comparison in section 4.5 is
+the exception and excludes them). The day-of-year smooth is included
 because the unadjusted curves were partly seasonal drift inside the
 month.
 
@@ -1364,7 +1353,7 @@ bind_rows(
 
 ## Hot months only (June-August): natural spline, 1-3 knots
 
-*Months: June, July and August (summer break is included on purpose here).*
+*Months: June, July and August (summer break).*
 
 ```{r spline-hot}
 g_hot <- temp_grid(asthma_hot)
@@ -1388,8 +1377,7 @@ fit_table(fits_cold)
 ## Shoulder months vs cold months (no July or August): natural spline, 1-3 knots
 
 *Months: April-June and September-October (shoulder months), and
-November-March (cold season). No July or August, so every month here is
-in the school-year data used in the main analyses.*
+November-March (cold season). No July or August (the school-year months).*
 
 **Question:** the hot-month curve above rests on July and August, which
 are summer break and will be excluded from the main analyses. Splitting
@@ -1464,8 +1452,7 @@ PM2.5 show the association I would expect with respiratory visits? If
 it does, the strange temperature curve is not a sign that the matched
 sets or the lag structure are broken.
 
-Setup: school-year months (July and August excluded, as in the main
-PM2.5 model), PM2.5 lags 0-6 with a linear
+Setup: all months (July and August included), PM2.5 lags 0-6 with a linear
 exposure-response and a natural spline (3 df) for the lag-response;
 adjusted for temperature as a cross-basis (natural spline, 3 df in both
 the exposure and lag dimensions, lags 0-6); no day-of-year smooth. Rate
@@ -1484,8 +1471,7 @@ delayedAssign("pm_all",
     select(stratum_id, case, ccdate, county_fips, resp_group,
            any_of("asthma_exacerbation"), all_of(c(PM_LAG6, LAG6))) |>
     collect() |>
-    as_tibble() |>
-    filter(!month(ccdate) %in% c(7, 8))   # school-year months
+    as_tibble()
 )
 
 PM_REF <- 6
@@ -1496,7 +1482,7 @@ FIVE_TAGS <- c("All respiratory" = "all_resp", "Asthma" = "asthma",
                "Other infections" = "other_inf")
 
 pm_fits <- imap(FIVE_GROUPS, \(keep, nm) {
-  with_cache(paste0("pm25_", FIVE_TAGS[[nm]], "_schoolyr_noclust_lin_lag6_tempns3ns3_grid"), {
+  with_cache(paste0("pm25_", FIVE_TAGS[[nm]], "_allmonths_noclust_lin_lag6_tempns3ns3_grid"), {
     m <- fit_cb(
       keep(pm_all), PM_LAG6, argvar = list(fun = "lin"),
       arglag = list(fun = "ns", df = 3),

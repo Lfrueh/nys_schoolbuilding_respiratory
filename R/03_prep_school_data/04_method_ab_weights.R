@@ -41,8 +41,7 @@ years <- sort(unique(collect(select(candidates, sch_yr_end))$sch_yr_end))
 #' Weights ----
 ## ===============================================
 
-# Header 1 ----
-## One year at a time ----
+# One year at a time ----
 # Per year keeps memory small; weights only depend on the cell itself.
 summaries <- map(years, \(y) {
   cand_y <- candidates |>

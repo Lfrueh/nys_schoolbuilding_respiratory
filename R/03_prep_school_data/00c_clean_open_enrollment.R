@@ -30,13 +30,12 @@ FIPS <- 36
 #' Imports ----
 ## ===============================================
 
-# Header 1 ----
-## Open enrollment table ----
+# Open enrollment table ----
 open_enrollment <- clean_open_enrollment(
   here("data", "district_openenrollment_info.xlsx")
 )
 
-## CCD districts ----
+# CCD districts ----
 # District-level directory (one row per district, so each pull is small)
 ccd_districts <- map(PORTAL_YEARS, \(y) {
   cat("district directory", y, "\n")

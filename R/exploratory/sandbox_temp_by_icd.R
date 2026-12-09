@@ -66,8 +66,7 @@ CATS <- cat_counts |> filter(!is.na(icd_cat), n >= MIN_CASES) |> pull(icd_cat)
 #' Build and fit one category ----
 ## ===============================================
 
-# Header 1 ----
-## Data for one category ----
+# Data for one category ----
 # Case and control rows first (small columns only), then the temperature lags
 # joined year by year as an Arrow query
 get_cat_data <- function(cat) {
@@ -105,7 +104,7 @@ get_cat_data <- function(cat) {
     mutate(yday = lubridate::yday(ccdate))
 }
 
-## Day-of-year adjustment ----
+# Day-of-year adjustment ----
 # Natural spline (6 df): within-month seasonal drift (e.g. the September
 # school-opening surge) is what bends the all-respiratory curve
 add_yday <- function(d, df = 6) {
@@ -114,7 +113,7 @@ add_yday <- function(d, df = 6) {
   dplyr::bind_cols(d, tibble::as_tibble(unclass(yd)))
 }
 
-## Fit ----
+# Fit ----
 # Returns the overall curve and RRs at 0 and 20 C vs REF
 fit_cat <- function(cat) {
   d <- get_cat_data(cat) |> add_yday()

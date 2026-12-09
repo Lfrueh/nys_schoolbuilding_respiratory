@@ -104,14 +104,28 @@ drive_note <- function(name, need_size = FALSE) {
 
 ```{r settings, include=FALSE}
 ## Settings ----
-# Non-HVAC variables, the ones meant to modify PM2.5 (indoor air quality)
-EM_VARS <- c("moisture_poor", "ventilation_poor_adj", "leaks_any",
-             "intake_hazard_any")
+# Non-HVAC variables, the ones meant to modify PM2.5 (indoor air quality):
+# 0/1 flags (C, D) or shares (A, B). water_intrusion_any is any leak (classroom,
+# other areas, roof or foundation); mold_water_damage is exploratory.
+EM_VARS <- c("water_intrusion_any", "mold_water_damage", "moisture_poor",
+             "intake_hazard_any", "ventilation_poor_adj")
+# The same flags, split into their parts. In the data, but not modelled unless
+# added to EM_VARS: leaks_classroom, leaks_other, leaks_roof_active,
+# leaks_foundation, intakes_blocked, dampers_not_working, duct_debris,
+# intake_debris
+
+# Counts (0-4) of water intrusion issues and of ventilation faults, analysed as
+# ordinal: 0, 1 and 2+ (see the hazard counts section). They are not binarized
+# like the flags above: C and D keep the count (rounded), A and B the mean count.
+COUNT_VARS <- c("count_water_intrusion", "count_ventilation_faults")
+ORDINAL_TOP <- 2L   # highest ordinal level: "2+"
 
 # Methods compared within each type of modifier
-BINARY_METHODS <- c("C", "D")                  # one assigned school per cell
-CONT_METHODS <- c("A", "B_a1_b1", "B_a1_b2")   # share over the district's schools
-ALL_METHODS <- c(BINARY_METHODS, CONT_METHODS)
+# Only A and D are fitted (C, B1 and B2 dropped): A is the district share, D one
+# tuned school per cell
+BINARY_METHODS <- "D"   # one assigned school per cell
+CONT_METHODS <- "A"     # share over the district's schools
+ALL_METHODS <- c("A", "D")
 
 # C and D are 0/1 except for the ~1% of cells whose school has several
 # buildings (then a floor-area share). Those are called "poor" when at least
@@ -160,15 +174,30 @@ CAT_METHODS <- c("A", "D")
 # All respiratory visits and the coarser categories
 CAT_OUTCOMES <- c(list("all respiratory" = NULL), COARSE_GROUPS)
 
-# Hazard counts (single-school methods C and D: a count needs 0/1 flags)
-COUNT_METHODS <- BINARY_METHODS
+# Hazard counts (methods A and D; A's flags are shares, so its count is a sum of
+# shares, rounded to a whole count like the others)
+COUNT_METHODS <- c("A", "D")
+
+# Ordinal modifiers in the by-group and coarse sections: count rounded and cut
+# to 0, 1, 2+ (A: the district's mean count, rounded; judgment call, the
+# alternative is the mean count per +1)
+ORD_LABELS <- c("0", "1", paste0(ORDINAL_TOP, "+"))
+ORD_VAR_LABELS <- c(count_water_intrusion = "Water intrusion issues",
+                    count_ventilation_faults = "Ventilation faults")
+# ED visits vs inpatient (inpt = 1 is an inpatient stay)
+VISIT_TYPES <- c("ED visits" = 0L, "Inpatient" = 1L)
 COUNT_EXPOSURES <- list(
-  total    = c("moisture_poor", "leaks_any", "ventilation_poor_adj", "intake_hazard_any"),
-  moisture = c("moisture_poor", "leaks_any"),
-  iaq      = c("ventilation_poor_adj", "intake_hazard_any")
+  total    = c("moisture_poor", "water_intrusion_any", "ventilation_poor_adj", "intake_hazard_any"),
+  moisture = c("moisture_poor", "water_intrusion_any"),
+  iaq      = c("ventilation_poor_adj", "intake_hazard_any"),
+  # Counts that already exist in the data (ordinal 0, 1, 2+)
+  water_count = "count_water_intrusion",
+  vent_count  = "count_ventilation_faults"
 )
 COUNT_LABELS <- c(total = "All hazards (0-4)", moisture = "Moisture hazards (0-2)",
-                  iaq = "Air quality hazards (0-2)")
+                  iaq = "Air quality hazards (0-2)",
+                  water_count = "Water intrusion issues (0, 1, 2+)",
+                  vent_count = "Ventilation faults (0, 1, 2+)")
 # Counts reached by fewer than this many cases (all respiratory) are pooled with
 # the next lower one and shown as "k+". 0 keeps every count.
 MIN_CASES_LEVEL <- 500
@@ -181,7 +210,7 @@ COUNT_TREND <- TRUE   # also fit the linear (per additional hazard) version
 # (July and August dropped), rows without PM2.5 dropped.
 build_dat <- function() {
   expo <- open_dataset(AIM2_PATH) |>
-    select(stratum_id, case, ccdate, county_fips, resp_group,
+    select(stratum_id, case, ccdate, county_fips, resp_group, inpt,
            all_of(pm_spec$lag_cols),
            # unname(): unlist() names the columns after the adjustment ("temp1",
            # ...), and select() would rename the columns to those names
@@ -193,7 +222,7 @@ build_dat <- function() {
   # Building quality of every method, side by side. Same case and control rows
   # in every method, so they join on stratum and date. The modifier of a matched
   # set is the same on all its days, so only the interaction is estimated.
-  get_modifiers <- function(method, vars = EM_VARS) {
+  get_modifiers <- function(method, vars = c(EM_VARS, COUNT_VARS)) {
     open_dataset(BCS_PATH) |>
       filter(bcs_method == method) |>
       select(stratum_id, ccdate, all_of(vars)) |>
@@ -209,7 +238,8 @@ build_dat <- function() {
   # C and D to 0/1 (see BINARY_CUT); missing stays missing
   dat <- dat |>
     mutate(across(
-      matches(paste0("__(", paste(BINARY_METHODS, collapse = "|"), ")$")),
+      matches(paste0("__(", paste(BINARY_METHODS, collapse = "|"), ")$")) &
+      !starts_with(COUNT_VARS),
       \(x) as.integer(x >= BINARY_CUT)
     ))
 
@@ -267,7 +297,58 @@ run_group <- function(d, methods, step = NULL) {
 level_labels <- c(`0` = "No problem (0)", `1` = "Problem (1)")
 method_labels <- c(A = "A: district share", D = "D: one tuned school",
                    C = "C: nearest school")
-count_method_labels <- c(C = "C: nearest school", D = "D: one tuned school")
+count_method_labels <- c(A = "A: district share", D = "D: one tuned school")
+
+# Ordinal modifier (count cut to 0 / 1 / 2+) for one variable and method; same
+# rows for A and D as in run_one(). fit_cb_em() uses pm_spec, so these models
+# carry the same temperature adjustment as every other model in this report.
+run_one_ord <- function(d, var, method, methods) {
+  d <- d[stats::complete.cases(d[paste0(var, "__", methods)]), ]
+  lev <- pmin(round(d[[paste0(var, "__", method)]]), ORDINAL_TOP)
+  for (l in seq_len(ORDINAL_TOP)) d[[paste0("lev", l)]] <- as.numeric(lev == l)
+  m <- fit_cb_em(d, pm_spec, paste0("lev", seq_len(ORDINAL_TOP)))
+  em_results_cat(m, PM_FROM, PM_PER, ORD_LABELS) |>
+    mutate(variable = var, method = method, .before = 1)
+}
+
+# Ordinal fits for a named list of outcomes (resp_group values; NULL = all)
+fit_ord <- function(outcomes) {
+  expand_grid(outcome = names(outcomes), var = COUNT_VARS, method = GROUP_METHODS) |>
+    pmap(\(outcome, var, method) {
+      message("  ", outcome, " / ", var, " / ", method)
+      grp <- outcomes[[outcome]]
+      d <- if (is.null(grp)) dat else filter(dat, resp_group %in% grp)
+      tryCatch(
+        run_one_ord(d, var, method, GROUP_METHODS) |> mutate(outcome = outcome),
+        error = \(e) {
+          message("    FAILED: ", conditionMessage(e))
+          NULL
+        }
+      )
+    }) |>
+    compact() |>
+    list_rbind()
+}
+
+# Forest of the RR at each ordinal level: rows = outcomes, columns = method
+plot_ord_forest <- function(res, outcome_levels) {
+  res |>
+    filter(outcome %in% outcome_levels, str_detect(term, "^RR at")) |>
+    mutate(level = factor(str_remove(term, "^RR at "), levels = ORD_LABELS),
+           outcome = factor(outcome, levels = outcome_levels),
+           variable = ORD_VAR_LABELS[variable],
+           method = factor(method_labels[method], levels = method_labels[GROUP_METHODS])) |>
+    ggplot(aes(estimate, outcome, colour = level)) +
+    geom_vline(xintercept = 1, linetype = "dashed", colour = "grey40") +
+    geom_pointrange(aes(xmin = lo, xmax = hi),
+                    position = position_dodge(width = 0.6)) +
+    facet_grid(variable ~ method) +
+    scale_colour_manual(values = pub_colors(length(ORD_LABELS)), name = "Count") +
+    scale_y_discrete(limits = rev) +
+    labs(x = xlab_rr, y = NULL) +
+    theme_pub() +
+    theme(strip.text.y = element_text(angle = 0))
+}
 xlab_rr <- bquote("Rate ratio per"~.(PM_PER)~mu*g/m^3~"increase in"~PM[2.5])
 ```
 
@@ -281,8 +362,8 @@ if (!HAVE_DRIVE && length(list.files(CACHE_DIR)) == 0) {
 
 **Question.** Is the short-term association between PM2.5 and respiratory
 emergency department / hospital visits stronger in children whose school
-has a building problem (moisture, leaks, poor ventilation, a hazard near
-the air intake) than in children whose school does not? A building problem
+has a building problem (water intrusion, mold or water damage, a poor
+moisture or ventilation rating, a hazard near the air intake) than in children whose school does not? A building problem
 that lets pollutants or moisture in could plausibly raise the risk from a
 given PM2.5 day. This is the "effect modification" question: does the
 building change the PM2.5 effect?
@@ -348,26 +429,27 @@ cat("The analysis uses the non-NYC cases and control days of 2005-2019 in the sc
 cat("C and D are 0/1 except for about 1% of cells whose school has several buildings (then a floor-area share): those are called \"poor\" when at least", BINARY_CUT * 100, "% of the school's area is poor. By default each comparison uses the same rows for every method (rows with a value in all of the methods compared), so differences between methods are due to the assignment and not to which cells have data.\n")
 ```
 
-# Building problems as effect modifiers (C and D vs A and B)
+# Building problems as effect modifiers (methods A and D)
 
 ```{r main-note, echo=FALSE, results="asis", eval=TRUE}
-drive_note("main")
+drive_note("main_ad")
 ```
 
-**Question.** For each of the four building problems, is the PM2.5
+**Question.** For each of the five building problems, is the PM2.5
 association different where the problem is present? And does the answer
-depend on how a child is assigned to a school (one school, C or D, versus
-a district-wide share, A or B)?
+depend on how a child is assigned to a school (one school, D, versus
+a district-wide share, A)?
 
-**Setup.** Four modifiers (moisture, ventilation, leaks, air intake
-hazard) × five methods × two outcomes (all respiratory visits and asthma
-only) = 40 models. Binary methods are compared as "problem" vs "no
+**Setup.** Five modifiers (any water intrusion, mold or water damage,
+poor moisture rating, air intake hazard, poor ventilation rating) × two
+methods (A and D) × two outcomes (all respiratory visits and asthma only) = 20
+models. Mold or water damage is exploratory. Binary methods are compared as "problem" vs "no
 problem"; continuous methods are reported per +0.10 in the share.
 
-```{r main-fit, eval=can_run("main")}
+```{r main-fit, eval=can_run("main_ad")}
 # Each fit refits the temperature adjustment on millions of rows, so this takes
 # a while when it is not read from the saved results
-results <- with_cache("main", {
+results <- with_cache("main_ad", {
   imap(OUTCOMES, \(grp, outcome) {
     message("Outcome: ", outcome)
     d <- if (is.null(grp)) dat else filter(dat, resp_group %in% grp)
@@ -389,7 +471,7 @@ ones it is per +0.10 in the share with the problem. `mod_summary` is the
 share of cases with the problem (binary) or the mean share (continuous),
 a guide to how much information the contrast has.
 
-```{r main-table, eval=can_run("main")}
+```{r main-table, eval=can_run("main_ad")}
 ratio_tab <- results |>
   filter(str_detect(term, "^Ratio"),
          type == "binary" | str_detect(term, "per")) |>
@@ -405,7 +487,7 @@ ratio_tab |>
 is no interaction. Methods side by side show how much the way children are
 assigned to schools changes the answer.
 
-```{r main-ratio-plots, eval=can_run("main")}
+```{r main-ratio-plots, eval=can_run("main_ad")}
 plot_ratio <- function(tab, xlab, subtitle = NULL) {
   tab |>
     mutate(method = factor(method, levels = ALL_METHODS)) |>
@@ -421,12 +503,12 @@ plot_ratio <- function(tab, xlab, subtitle = NULL) {
 plot_ratio(
   filter(ratio_tab, type == "binary"),
   xlab = expression("Ratio of PM"[2.5]~"rate ratios, poor vs not poor"),
-  subtitle = "Binary modifiers: C = nearest school, D = tuned score"
+  subtitle = "Binary modifiers: D = tuned score"
 )
 plot_ratio(
   filter(ratio_tab, type == "continuous"),
   xlab = bquote("Ratio of PM"[2.5]~"rate ratios per +"*.(CONT_STEP)*" in the share poor"),
-  subtitle = "Continuous modifiers: A = enrollment-weighted, B1 / B2 = enrollment + distance"
+  subtitle = "Continuous modifiers: A = enrollment-weighted district share"
 )
 ```
 
@@ -435,17 +517,17 @@ plot_ratio(
 **Question.** What is the PM2.5 rate ratio where the assigned building is
 fine (modifier 0) and where it has the problem (modifier 1)? A higher
 second estimate means more PM2.5 risk in schools with the problem. For the
-district-share methods (A, B), 0 and 1 are the extremes (none of the
+district-share method (A), 0 and 1 are the extremes (none of the
 assigned schools vs all of them).
 
-```{r main-forest, fig.height=9, eval=can_run("main")}
+```{r main-forest, fig.height=9, eval=can_run("main_ad")}
 results |>
   filter(str_detect(term, "^RR at")) |>
   mutate(
     level = factor(level_labels[str_extract(term, "[01]$")], levels = level_labels),
     method = factor(method, levels = ALL_METHODS),
     type = factor(type, levels = c("binary", "continuous"),
-                  labels = c("Binary (C, D)", "District share (A, B)"))
+                  labels = c("Binary (D)", "District share (A)"))
   ) |>
   ggplot(aes(estimate, method, colour = level)) +
   geom_vline(xintercept = 1, linetype = "dashed", colour = "grey40") +
@@ -510,6 +592,20 @@ group_results <- with_cache("group_results", {
     compact() |>
     list_rbind()
 })
+```
+
+**Ordinal modifiers.** The two counts (water intrusion issues, ventilation
+faults) as 0 / 1 / 2+ in the same groups and methods (for A, the district's
+mean count rounded). Colors are the PM2.5 RR at each count.
+
+```{r group-ord, eval=can_run("group_ord")}
+group_ord <- with_cache("group_ord", {
+  fit_ord(c(list("all respiratory" = NULL), set_names(as.list(GROUPS), GROUPS)))
+})
+```
+
+```{r group-ord-forest, fig.height=8, eval=can_run("group_ord")}
+plot_ord_forest(group_ord, intersect(SELECT_OUTCOMES, c("all respiratory", GROUPS)))
 ```
 
 **Ratio of RRs.** For method D it is "problem" vs "no problem"; for method
@@ -619,6 +715,109 @@ coarse_results |>
                   position = position_dodge(width = 0.6)) +
   facet_grid(variable ~ method) +
   scale_colour_manual(values = pub_colors(2)) +
+  scale_y_discrete(limits = rev) +
+  labs(x = xlab_rr, y = NULL) +
+  theme_pub() +
+  theme(strip.text.y = element_text(angle = 0))
+```
+
+**Ordinal modifiers** (counts as 0 / 1 / 2+) in the coarser categories:
+
+```{r coarse-ord, eval=can_run("coarse_ord")}
+coarse_ord <- with_cache("coarse_ord", {
+  fit_ord(c(list("all respiratory" = NULL), COARSE_GROUPS))
+})
+```
+
+```{r coarse-ord-forest, fig.height=7, eval=can_run("coarse_ord")}
+plot_ord_forest(coarse_ord, c("all respiratory", names(COARSE_GROUPS)))
+```
+
+# ED visits vs inpatient visits (methods A and D)
+
+```{r visit-note, echo=FALSE, results="asis", eval=TRUE}
+drive_note("visit_type")
+```
+
+**Question.** Is the effect modification different for inpatient stays,
+which are more severe, than for ED visits?
+
+**Setup.** All respiratory visits split by `inpt` (1 = inpatient, 0 = the
+ED visits), then the same binary / share modifiers
+and the two ordinal counts, methods A and D. Both visit types are fitted
+separately, so each has its own PM2.5 effect and interaction, adjusted for
+temperature like every model here. The visit type is the same for all days
+of a matched set. Inpatient stays admitted through the ED can appear in both
+files (see `04_create_schoolage_dataset.R`).
+
+```{r visit-fit, eval=can_run("visit_type")}
+visit_type <- with_cache("visit_type", {
+  imap(as.list(VISIT_TYPES), \(code, label) {
+    message("Visit type: ", label)
+    d <- filter(dat, inpt == code)
+    bind_rows(
+      run_group(d, BINARY_METHODS) |> mutate(type = "binary"),
+      run_group(d, CONT_METHODS, step = CONT_STEP) |> mutate(type = "continuous")
+    ) |>
+      mutate(visit = label)
+  }) |>
+    list_rbind()
+})
+visit_type_ord <- with_cache("visit_type_ord", {
+  imap(as.list(VISIT_TYPES), \(code, label) {
+    d <- filter(dat, inpt == code)
+    expand_grid(var = COUNT_VARS, method = GROUP_METHODS) |>
+      pmap(\(var, method) {
+        tryCatch(run_one_ord(d, var, method, GROUP_METHODS) |> mutate(visit = label),
+                 error = \(e) { message("    FAILED: ", conditionMessage(e)); NULL })
+      }) |>
+      compact() |>
+      list_rbind()
+  }) |>
+    list_rbind()
+})
+```
+
+```{r visit-table, eval=can_run("visit_type")}
+visit_type |>
+  filter(str_detect(term, "^Ratio"), type == "binary" | str_detect(term, "per")) |>
+  select(visit, variable, method, estimate, lo, hi, p_interaction, n_cases) |>
+  kable(digits = 3, format.args = list(big.mark = ","))
+```
+
+```{r visit-forest, fig.height=8, eval=can_run("visit_type")}
+visit_type |>
+  filter(str_detect(term, "^RR at")) |>
+  mutate(
+    level = factor(level_labels[str_extract(term, "[01]$")], levels = level_labels),
+    method = factor(method_labels[method], levels = method_labels[GROUP_METHODS]),
+    visit = factor(visit, levels = names(VISIT_TYPES))
+  ) |>
+  ggplot(aes(estimate, visit, colour = level)) +
+  geom_vline(xintercept = 1, linetype = "dashed", colour = "grey40") +
+  geom_pointrange(aes(xmin = lo, xmax = hi), position = position_dodge(width = 0.6)) +
+  facet_grid(variable ~ method) +
+  scale_colour_manual(values = pub_colors(2)) +
+  scale_y_discrete(limits = rev) +
+  labs(x = xlab_rr, y = NULL) +
+  theme_pub() +
+  theme(strip.text.y = element_text(angle = 0))
+```
+
+Ordinal counts by visit type:
+
+```{r visit-ord-forest, fig.height=5, eval=can_run("visit_type")}
+visit_type_ord |>
+  filter(str_detect(term, "^RR at")) |>
+  mutate(level = factor(str_remove(term, "^RR at "), levels = ORD_LABELS),
+         variable = ORD_VAR_LABELS[variable],
+         method = factor(method_labels[method], levels = method_labels[GROUP_METHODS]),
+         visit = factor(visit, levels = names(VISIT_TYPES))) |>
+  ggplot(aes(estimate, visit, colour = level)) +
+  geom_vline(xintercept = 1, linetype = "dashed", colour = "grey40") +
+  geom_pointrange(aes(xmin = lo, xmax = hi), position = position_dodge(width = 0.6)) +
+  facet_grid(variable ~ method) +
+  scale_colour_manual(values = pub_colors(length(ORD_LABELS)), name = "Count") +
   scale_y_discrete(limits = rev) +
   labs(x = xlab_rr, y = NULL) +
   theme_pub() +
@@ -845,21 +1044,31 @@ plot_thirds(crowd$results, crowd_labels,
 # Compounding building problems: counts of hazards
 
 ```{r count-note, echo=FALSE, results="asis", eval=TRUE}
-drive_note("count_fits")
+drive_note("count_fits_ord")
 ```
 
 **Question.** Does the PM2.5 association grow with the *number* of
 building problems at the school, not just with each one alone?
 
-**Setup.** The exposure is a count of the four non-HVAC flags (0/1 each):
+**Setup.** The exposure is a count of the four non-HVAC flags (0/1 each),
+or a count that already exists in the data:
 
--   **All hazards (0-4):** moisture, leaks, ventilation and air intake;
--   **Moisture hazards (0-2):** moisture and leaks;
--   **Air quality hazards (0-2):** ventilation and air intake.
+-   **All hazards (0-4):** poor moisture rating, any water intrusion, poor
+    ventilation rating and air intake hazard;
+-   **Moisture hazards (0-2):** poor moisture rating and any water intrusion;
+-   **Air quality hazards (0-2):** poor ventilation rating and air intake
+    hazard;
+-   **Water intrusion issues (0, 1, 2+):** the count of the four leak
+    variables (classroom, other areas, roof, foundation), as an ordinal
+    variable;
+-   **Ventilation faults (0, 1, 2+):** the count of the four ventilation
+    fault items (intakes blocked, dampers not working, duct debris, intake
+    debris), as an ordinal variable. The count variables are rounded for
+    schools with several buildings (a mean count).
 
-A count needs 0/1 flags, so only the single-school methods (C and D,
-binarized at the cut above) are used. For the district-share methods (A,
-B) a "count" would be an expected count (a sum of shares), left out here.
+Methods A and D are used. D's flags are 0/1; for A the flags are shares,
+so its "count" is an expected count (a sum of shares), rounded to a whole
+number (judgment call).
 Rows missing any component of a count are dropped (ventilation is
 missing more often than the others, so the all-hazards and air quality
 counts lose more rows than the moisture count). Per outcome, method and
@@ -877,29 +1086,38 @@ as "k+" (for example "3+"), with the same cut for both methods. Set
 `MIN_CASES_LEVEL` to 0 to keep every count. The outcomes are all
 respiratory visits and the coarser categories of the previous sections.
 
-```{r count-fit, eval=can_run("count_fits")}
+```{r count-fit, eval=can_run("count_fits_ord")}
 # All respiratory visits, then the coarser categories
 COUNT_OUTCOMES <- c(list("all respiratory" = NULL), COARSE_GROUPS)
 OUT_COUNT <- names(COUNT_OUTCOMES)
 
 # One count exposure: the rows with every component in every method (the same
-# cells for C and D), the count per method, pooled levels, and the models.
+# cells for A and D), the count per method, pooled levels, and the models.
 run_counts <- function(name, comps) {
   col_of <- \(method) paste0(comps, "__", method)
   d <- dat[stats::complete.cases(dat[unlist(map(COUNT_METHODS, col_of))]), ]
+  # A variable that already is a count (water intrusion issues, ventilation
+  # faults) is used as it is, rounded (a school with several buildings has a
+  # mean count); flags are added up
+  precounted <- all(comps %in% COUNT_VARS)
   for (method in COUNT_METHODS) {
-    d[[paste0("count__", method)]] <- rowSums(d[col_of(method)])
+    d[[paste0("count__", method)]] <- if (precounted) {
+      round(d[[col_of(method)]])
+    } else {
+      round(rowSums(d[col_of(method)]))
+    }
   }
 
   # Highest count kept as its own level: the highest one reached by at least
   # MIN_CASES_LEVEL cases (at that count or above), the smaller of the methods
-  max_count <- length(comps)
+  # (for an ordinal count the levels are fixed: 0, 1 and 2+)
+  max_count <- if (precounted) 4L else length(comps)
   tops <- map_int(COUNT_METHODS, \(mt) {
     x <- d[[paste0("count__", mt)]][d$case == 1]
     ok <- which(map_int(seq_len(max_count), \(l) sum(x >= l)) >= MIN_CASES_LEVEL)
     max(c(1L, ok))
   })
-  top <- min(tops)
+  top <- if (precounted) ORDINAL_TOP else min(tops)
   labels <- c(as.character(seq_len(top) - 1L),
               if (top < max_count) paste0(top, "+") else as.character(top))
   # Indicators of each level above 0, one set per method
@@ -945,7 +1163,7 @@ run_counts <- function(name, comps) {
   )
 }
 
-count_fits <- with_cache("count_fits", {
+count_fits <- with_cache("count_fits_ord", {
   imap(COUNT_EXPOSURES, \(comps, name) run_counts(name, comps))
 })
 count_levels <- map(count_fits, "by_level") |> list_rbind()
@@ -958,7 +1176,7 @@ count_labels <- map(count_fits, "labels")
 **What to look for:** whether the high counts have enough cases to
 estimate anything (the pooling rule above is based on these numbers).
 
-```{r count-n, eval=can_run("count_fits")}
+```{r count-n, eval=can_run("count_fits_ord")}
 map(count_fits, "n_cases") |>
   list_rbind() |>
   pivot_wider(names_from = method, values_from = n) |>
@@ -972,14 +1190,14 @@ map(count_fits, "n_cases") |>
 each additional hazard at the school; the interaction p-value here is the
 trend test.
 
-```{r count-trend-tab, eval=can_run("count_fits") && COUNT_TREND}
+```{r count-trend-tab, eval=can_run("count_fits_ord") && COUNT_TREND}
 count_trend |>
   select(exposure, outcome, method, estimate, lo, hi,
          p_trend = p_interaction, n_cases) |>
   kable(digits = 3, format.args = list(big.mark = ","))
 ```
 
-```{r count-plot-fun, eval=can_run("count_fits")}
+```{r count-plot-fun, eval=can_run("count_fits_ord")}
 # One exposure: rate ratio per PM_PER at each count (colors), rows = outcomes
 # (all respiratory first), columns = method
 plot_count_levels <- function(exposure, outcomes) {
@@ -1024,23 +1242,31 @@ plot_count_trend <- function(outcomes) {
 **Trend per additional hazard**, one panel per count (all respiratory
 first, then the coarser categories):
 
-```{r count-trend-plot, fig.width=10, fig.height=4.5, eval=can_run("count_fits") && COUNT_TREND}
+```{r count-trend-plot, fig.width=10, fig.height=4.5, eval=can_run("count_fits_ord") && COUNT_TREND}
 plot_count_trend(OUT_COUNT)
 ```
 
 **PM2.5 rate ratio at each count** (colors = number of hazards; rows =
 outcomes; columns = assignment method):
 
-```{r count-levels-total, fig.height=5, eval=can_run("count_fits")}
+```{r count-levels-total, fig.height=5, eval=can_run("count_fits_ord")}
 plot_count_levels("total", OUT_COUNT)
 ```
 
-```{r count-levels-moisture, fig.height=5, eval=can_run("count_fits")}
+```{r count-levels-moisture, fig.height=5, eval=can_run("count_fits_ord")}
 plot_count_levels("moisture", OUT_COUNT)
 ```
 
-```{r count-levels-iaq, fig.height=5, eval=can_run("count_fits")}
+```{r count-levels-iaq, fig.height=5, eval=can_run("count_fits_ord")}
 plot_count_levels("iaq", OUT_COUNT)
+```
+
+```{r count-levels-water-count, fig.height=5, eval=can_run("count_fits_ord")}
+plot_count_levels("water_count", OUT_COUNT)
+```
+
+```{r count-levels-vent-count, fig.height=5, eval=can_run("count_fits_ord")}
+plot_count_levels("vent_count", OUT_COUNT)
 ```
 
 # Session info

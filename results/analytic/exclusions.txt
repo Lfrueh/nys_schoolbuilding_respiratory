@@ -1,30 +1,30 @@
 Exclusions for the analytic datasets (01_build_analytic_dataset.R)
-Written: 2026-11-19 11:00
+Written: 2026-12-08 15:26
 Cases = case days; rows = case days plus their control days.
 
-Step                                                                     Cases          Rows   Cases dropped   Rows dropped
-School-age visits, 2005-2019                                        12,467,887    54,829,066              NA             NA
-Respiratory visits (resp_icd_cat not missing)                        1,914,476     8,402,922      10,553,411     46,426,144
-Drop faulty GEOIDs (not a 12-digit 36... id)                         1,914,414     8,402,652              62            270
-Drop NYC (analytic population)                                         757,304     3,322,065       1,157,110      5,080,587
-Drop matched sets with missing exposure (lags 0-14, all exposures)     304,197     1,333,672         453,107      1,988,393
+Step                                                                            Cases          Rows   Cases dropped   Rows dropped
+School-age visits, 2005-2019                                               12,467,887    54,829,066              NA             NA
+Respiratory visits (resp_icd_cat not missing)                               1,914,476     8,402,922      10,553,411     46,426,144
+Drop faulty GEOIDs (not a 12-digit 36... id)                                1,914,414     8,402,652              62            270
+Drop NYC (analytic population)                                                757,304     3,322,065       1,157,110      5,080,587
+Drop matched sets with missing exposure (lags 0-14) or building condition     749,293     3,286,940           8,011         35,125
 
 Faulty GEOIDs: 62 distinct ids among respiratory visits.
   Length of id (characters): 8 = 7; 9 = 53; 11 = 2
 
-Matched sets dropped for missing exposure, by year (this run; zero if already applied):
-  2005: 0 sets (0 missing at lag 0), 0 cases, 0 rows
-  2006: 0 sets (0 missing at lag 0), 0 cases, 0 rows
-  2007: 0 sets (0 missing at lag 0), 0 cases, 0 rows
-  2008: 0 sets (0 missing at lag 0), 0 cases, 0 rows
-  2009: 0 sets (0 missing at lag 0), 0 cases, 0 rows
-  2010: 0 sets (0 missing at lag 0), 0 cases, 0 rows
-  2011: 0 sets (0 missing at lag 0), 0 cases, 0 rows
-  2012: 0 sets (0 missing at lag 0), 0 cases, 0 rows
-  2013: 0 sets (0 missing at lag 0), 0 cases, 0 rows
-  2014: 0 sets (0 missing at lag 0), 0 cases, 0 rows
-  2015: 0 sets (0 missing at lag 0), 0 cases, 0 rows
-  2016: 0 sets (0 missing at lag 0), 0 cases, 0 rows
-  2017: 0 sets (0 missing at lag 0), 0 cases, 0 rows
-  2018: 0 sets (0 missing at lag 0), 0 cases, 0 rows
-  2019: 0 sets (0 missing at lag 0), 0 cases, 0 rows
+Matched sets dropped for missing exposure or building condition, by year (this run; zero if already applied):
+  2005: 600 sets (0 missing exposure, 0 of them at lag 0; 600 missing a building condition only), 600 cases, 2,622 rows
+  2006: 497 sets (0 missing exposure, 0 of them at lag 0; 497 missing a building condition only), 497 cases, 2,174 rows
+  2007: 459 sets (0 missing exposure, 0 of them at lag 0; 459 missing a building condition only), 459 cases, 2,015 rows
+  2008: 467 sets (0 missing exposure, 0 of them at lag 0; 467 missing a building condition only), 467 cases, 2,054 rows
+  2009: 730 sets (0 missing exposure, 0 of them at lag 0; 730 missing a building condition only), 730 cases, 3,214 rows
+  2010: 384 sets (0 missing exposure, 0 of them at lag 0; 384 missing a building condition only), 384 cases, 1,682 rows
+  2011: 416 sets (0 missing exposure, 0 of them at lag 0; 416 missing a building condition only), 416 cases, 1,833 rows
+  2012: 448 sets (0 missing exposure, 0 of them at lag 0; 448 missing a building condition only), 448 cases, 1,980 rows
+  2013: 408 sets (0 missing exposure, 0 of them at lag 0; 408 missing a building condition only), 408 cases, 1,794 rows
+  2014: 494 sets (0 missing exposure, 0 of them at lag 0; 494 missing a building condition only), 494 cases, 2,170 rows
+  2015: 481 sets (0 missing exposure, 0 of them at lag 0; 481 missing a building condition only), 481 cases, 2,113 rows
+  2016: 572 sets (0 missing exposure, 0 of them at lag 0; 572 missing a building condition only), 572 cases, 2,519 rows
+  2017: 533 sets (0 missing exposure, 0 of them at lag 0; 533 missing a building condition only), 533 cases, 2,325 rows
+  2018: 624 sets (0 missing exposure, 0 of them at lag 0; 624 missing a building condition only), 624 cases, 2,706 rows
+  2019: 898 sets (0 missing exposure, 0 of them at lag 0; 898 missing a building condition only), 898 cases, 3,924 rows

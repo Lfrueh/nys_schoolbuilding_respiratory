@@ -36,12 +36,10 @@ YEARS <- 2005:2019
 #' Build CCO by year ----
 ## ===============================================
 
-# Header 1 ----
-## Function ----
+# Function ----
 # One year at a time, written straight to disk: cases and control days only
 # match within a year, and nothing has to be kept in memory between years
 build_cco_year <- function(yr) {
-  # Header 2 ----
   ## Cases ----
   health_yr <- open_dataset(HEALTH_PATH) |>
     dplyr::filter(as.numeric(substr(admit_dt, 1, 4)) == yr) |>
@@ -98,7 +96,7 @@ build_cco_year <- function(yr) {
   cco_yr[]
 }
 
-## Run ----
+# Run ----
 # Each year is its own partition, so writing them one by one is safe
 for (yr in YEARS) {
   cat("Year", yr, "...\n")
