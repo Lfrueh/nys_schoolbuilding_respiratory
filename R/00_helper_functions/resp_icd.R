@@ -23,9 +23,10 @@
 #' - noninfectious = asthma and rhinitis (allergic and chronic).
 #' - unspecified = respiratory codes that do not say whether the cause is an
 #'   infection: cough / wheeze / breathing symptoms (R05, R06; 786.0-786.2),
-#'   bronchitis not specified as acute or chronic (J40; 490) and respiratory
-#'   failure (J96; 518.81, 518.83, 518.84). Collapse into the other two later
-#'   if wanted.
+#'   bronchitis not specified as acute or chronic (J40; 490). Collapse into the
+#'   other two later if wanted.
+#' Respiratory failure (J96; 518.81, 518.83, 518.84) is not an outcome of this
+#' study and is left out: those visits are not classified as respiratory.
 #'
 #' @return Tibble with `icd_vers`, `prefix`, `resp_group`, `resp_icd_cat`,
 #'   `description`.
@@ -75,10 +76,6 @@ resp_icd_prefixes <- function() {
     # Cause-unspecified respiratory codes
     "ICD09",  "490",   "bronchitis_nos", "unspecified", "bronchitis, not specified as acute or chronic",
     "ICD10",  "J40",   "bronchitis_nos", "unspecified", "bronchitis, not specified as acute or chronic",
-    "ICD09",  "51881", "resp_failure",   "unspecified", "acute respiratory failure",
-    "ICD09",  "51883", "resp_failure",   "unspecified", "chronic respiratory failure",
-    "ICD09",  "51884", "resp_failure",   "unspecified", "acute and chronic respiratory failure",
-    "ICD10",  "J96",   "resp_failure",   "unspecified", "respiratory failure, not elsewhere classified",
     "ICD09",  "7860",  "resp_symptoms",  "unspecified", "dyspnea and respiratory abnormalities (incl. wheezing)",
     "ICD09",  "7861",  "resp_symptoms",  "unspecified", "stridor",
     "ICD09",  "7862",  "resp_symptoms",  "unspecified", "cough",

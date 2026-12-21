@@ -1,0 +1,5 @@
+scope,n_children,n_public,n_private,n_not_enrolled,pct_public_of_children,pct_public_of_enrolled
+All non-NYC NYS (districts),5560103,4794050,612259,153794,86.2,88.7
+Closed-enrollment districts,4716551,4095651,490942,129958,86.8,89.3
+Open-enrollment districts,610693,513746,77856,19091,84.1,86.8
+Enrollment status unknown,232859,184653,43461,4745,79.3,80.9

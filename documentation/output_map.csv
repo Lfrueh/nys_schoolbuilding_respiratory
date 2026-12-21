@@ -1,0 +1,35 @@
+where,item,kind,source_script,source_file,copy_as,notes
+manuscript,Table 1,table,R/04_run_analysis/10_format_tables.R,tables/table1_cases.docx,Table1.docx,
+manuscript,Table 2,table,R/04_run_analysis/10_format_tables.R,tables/table2_conditions_by_school_traits.docx,Table2.docx,
+manuscript,Table 3,table,R/04_run_analysis/10_format_tables.R,tables/table3_pm25_main_effects.docx,Table3.docx,
+manuscript,Figure 1,figure,drawn by hand (draw.io),figures/exposure_assessment_flowchart.drawio,Figure1.drawio,Numbers come from the exclusion counts below and the BCS project
+manuscript,Figure 1 counts,table,R/04_run_analysis/01_build_analytic_dataset.R,analytic/exclusions.txt,Figure1_exclusion_counts.txt,Case counts dropped at each step
+manuscript,Figure 2,figure,R/04_run_analysis/11_make_forest_plots.R,figures/figure1_effect_modification.png,Figure2.png,Source file is numbered 1 because it predates the flowchart
+manuscript,Figure 3,figure,R/04_run_analysis/11_make_forest_plots.R,figures/figure2_ratio_by_diagnosis.png,Figure3.png,Source file is numbered 2 because it predates the flowchart
+supplement,Table S1,table,nysed_bcs_2005_2015 project,,,Not made in this project
+supplement,Table S2,table,nysed_bcs_2005_2015 project,,,Not made in this project
+supplement,Table S3,table,nysed_bcs_2005_2015 project,,,Not made in this project
+supplement,Table S4,table,nysed_bcs_2005_2015 project,,,Not made in this project
+supplement,Table S5,table,nysed_bcs_2005_2015 project,,,Not made in this project
+supplement,Table S6,table,R/04_run_analysis/10_format_tables.R,tables/supp_table_match_confidence.docx,TableS6.docx,
+supplement,Table S7,table,R/04_run_analysis/10_format_tables.R,tables/supp_table_outcome_definitions.docx,TableS7.docx,
+supplement,"Table S7 (codes, CSV)",table,R/01_prep_health_data/05_export_icd_supplement.R,data_prep/health/respiratory_icd_codes.csv,TableS7_icd_codes.csv,Full code list behind Table S7
+supplement,Table S8,table,R/04_run_analysis/10_format_tables.R,tables/supp_table_effect_modification.docx,TableS8.docx,
+supplement,Table S9,table,R/04_run_analysis/10_format_tables.R,tables/supp_table_effect_modification_adjusted.docx,TableS9.docx,
+supplement,Table S10,table,R/04_run_analysis/10_format_tables.R,tables/supp_table_figure2_ratio_by_diagnosis.docx,TableS10.docx,
+supplement,Figure S1,figure,R/03_prep_school_data/10_plot_assignment_summaries.R,data_prep/school_crosswalks/max_district_overlap_hist.png,FigureS1.png,
+supplement,Figure S2,figure,R/03_prep_school_data/10_plot_assignment_summaries.R,data_prep/school_crosswalks/n_candidates_by_locale_grade.png,FigureS2.png,
+supplement,Figure S3,figure,R/03_prep_school_data/07_method_d_tuned.R,data_prep/school_crosswalks/method_d_beta_agreement.png,FigureS3.png,
+supplement,Figure S4,figure,R/04_run_analysis/02_descriptives.R,analytic/descriptives/supp_dx_by_age_n.png,FigureS4.png,Counts version (supp_dx_by_age.png is the share version)
+supplement,Figure S5,figure,R/04_run_analysis/02_descriptives.R,analytic/descriptives/supp_dx_share_by_year.png,FigureS5.png,
+supplement,Figure S6,figure,R/04_run_analysis/02_descriptives.R,analytic/descriptives/exposure_pm25_by_year_month.png,FigureS6.png,
+supplement,Figure S7,figure,R/04_run_analysis/02_descriptives.R,analytic/descriptives/supp_pm_school_vs_home_scatter.png,FigureS7.png,
+supplement,Figure S8,figure,R/04_run_analysis/02_descriptives.R,analytic/descriptives/supp_pm_school_vs_home_difference.png,FigureS8.png,
+supplement,Figure S9,figure,R/04_run_analysis/02_descriptives.R,analytic/descriptives/conditions_correlation.png,FigureS9.png,
+supplement,Figure S10,figure,R/04_run_analysis/11_make_forest_plots.R,figures/supp_figure_ratio_by_age.png,FigureS10.png,
+supplement,Figure S11,figure,R/04_run_analysis/11_make_forest_plots.R,figures/supp_figure_ratio_by_locale.png,FigureS11.png,
+supplement,Figure S12,figure,R/04_run_analysis/11_make_forest_plots.R,figures/supp_figure_ratio_by_poverty.png,FigureS12.png,
+supplement,Figure S13,figure,R/04_run_analysis/12_make_sensitivity_plots.R,analytic/sensitivity/sensitivity_main_effects.png,FigureS13.png,
+supplement,Figure S14,figure,R/04_run_analysis/12_make_sensitivity_plots.R,analytic/sensitivity/sensitivity_ratio_of_rrs_any_moisture_related_condition.png,FigureS14.png,
+supplement,Figure S15,figure,R/04_run_analysis/12_make_sensitivity_plots.R,analytic/sensitivity/sensitivity_ratio_of_rrs_any_ventilation_related_condition.png,FigureS15.png,
+supplement,Figure S16,figure,R/04_run_analysis/12_make_sensitivity_plots.R,analytic/sensitivity/sensitivity_method_a_ratio_of_rrs.png,FigureS16.png,

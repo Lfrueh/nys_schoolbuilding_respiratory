@@ -49,6 +49,14 @@ cand_val <- candidates |>
 
 # No train / test split: beta is a single number picked from a short grid, so
 # there is little room to overfit 18,000 cells
+
+# Seed ----
+# pick_top_school() breaks exact ties between candidate schools at random. Seeding
+# once here, before the first draw (tuning and the all-years assignment below),
+# makes the crosswalk the same on every run of this script. If no cell has a tie
+# the seed changes nothing.
+set.seed(20260414)
+
 ## ===============================================
 #' Tuning ----
 ## ===============================================

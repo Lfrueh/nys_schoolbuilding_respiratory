@@ -17,6 +17,35 @@
 VISIT_TYPES <- c("All visits" = NA_integer_, "ED visits" = 0L,
                  "Inpatient" = 1L)
 
+# Age bands follow school level (grade = age - 5): elementary grades K-5,
+# middle 6-8, high 9-12. Defined once so every analysis, table and the case-
+# crossover's age_cat (02_create_cco_dataset.R) use the same cut points.
+AGE_BANDS <- list("Elementary (5-10)" = 5:10, "Middle (11-13)" = 11:13,
+                  "High (14-17)" = 14:17)
+
+# Failed models ----
+# The grid runners below carry on when one model fails (so hours of other fits are
+# not lost) and record it here. A script calls stop_if_failures() after saving its
+# results, so a failure can never pass unnoticed and leave a model out of a table
+# or out of the multiplicity adjustment.
+.fit_failures <- new.env()
+.fit_failures$log <- character()
+
+record_failure <- function(label, msg) {
+  .fit_failures$log <- c(.fit_failures$log, paste0(label, ": ", msg))
+  invisible(NULL)
+}
+
+stop_if_failures <- function() {
+  failed <- .fit_failures$log
+  .fit_failures$log <- character()
+  if (length(failed)) {
+    stop(length(failed), " model(s) failed (results of the others were saved):\n  ",
+         paste(failed, collapse = "\n  "), call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
 # filter_visit() ----
 # Keeps one visit type. `inpt` is the same on every day of a matched set (case
 # and its controls), so the split never breaks a set.
@@ -73,7 +102,8 @@ print_model_spec <- function(spec, interaction = FALSE) {
 fit_main_pm <- function(data, spec) {
   m <- fit_from_spec(data, spec)
   rr_per(m, spec$cen, spec$per) |>
-    dplyr::mutate(n_cases = m$fit$nevent, n_rows = m$fit$n, .before = 1)
+    dplyr::mutate(n_cases = m$fit$nevent, n_rows = m$fit$n,
+                  n_clusters = m$n_clusters %||% NA_integer_, .before = 1)
 }
 
 ## ===============================================
@@ -104,15 +134,23 @@ run_em <- function(data, spec, var, method, methods = method, step = NULL,
 # run_em_ord() ----
 # Ordinal count (0, 1, ..., top+) as indicator interactions; the count is
 # rounded first (a school with several buildings has a mean count).
+# With `labels` the variable is a category already coded 0, 1, ... (reference
+# first), such as the year built group: no rounding, and the level names come
+# from `labels`.
 run_em_ord <- function(data, spec, var, method, methods = method, top = 2L,
-                       common_rows = TRUE) {
+                       common_rows = TRUE, labels = NULL) {
   col <- paste0(var, "__", method)
   if (common_rows) {
     data <- data[stats::complete.cases(data[paste0(var, "__", methods)]), ]
   }
-  lev <- pmin(round(data[[col]]), top)
+  if (is.null(labels)) {
+    lev <- pmin(round(data[[col]]), top)
+    labels <- c(as.character(seq_len(top) - 1L), paste0(top, "+"))
+  } else {
+    lev <- data[[col]]
+    top <- length(labels) - 1L
+  }
   for (l in seq_len(top)) data[[paste0("lev", l)]] <- as.numeric(lev == l)
-  labels <- c(as.character(seq_len(top) - 1L), paste0(top, "+"))
   m <- fit_cb_em(data, spec, paste0("lev", seq_len(top)))
   em_results_cat(m, spec$cen, spec$per, labels) |>
     dplyr::mutate(variable = var, method = method, .before = 1)
@@ -123,13 +161,17 @@ run_em_ord <- function(data, spec, var, method, methods = method, top = 2L,
 # is reported and does not stop the others.
 #   outcomes: named list of resp_group values (NULL = all respiratory)
 #   count_vars: also fitted as ordinal counts (NULL = none)
+#   cat_vars: also fitted as categories; a named list, variable = level labels
+#     (reference first), e.g. list(year_built_cat = c("Before 1950", "1950-1979"))
 run_em_grid <- function(data, spec, vars, method, visits = names(VISIT_TYPES),
                         outcomes = list(all_respiratory = NULL),
-                        count_vars = NULL, step = NULL, top = 2L) {
+                        count_vars = NULL, step = NULL, top = 2L,
+                        cat_vars = NULL) {
   tryfit <- function(expr, label) {
     message("  ", label)
     tryCatch(expr, error = \(e) {
       message("    FAILED: ", conditionMessage(e))
+      record_failure(label, conditionMessage(e))
       NULL
     })
   }
@@ -146,7 +188,11 @@ run_em_grid <- function(data, spec, vars, method, visits = names(VISIT_TYPES),
         tryfit(run_em_ord(d, spec, v, method, top = top),
                paste(visit, outcome, v, "(ordinal)", method, sep = " / "))
       })
-      c(bin, ord) |>
+      cat <- purrr::imap(cat_vars, \(labs, v) {
+        tryfit(run_em_ord(d, spec, v, method, labels = labs),
+               paste(visit, outcome, v, "(categories)", method, sep = " / "))
+      })
+      c(bin, ord, unname(cat)) |>
         purrr::compact() |>
         purrr::list_rbind() |>
         dplyr::mutate(visit = visit, outcome = outcome, .before = 1)
@@ -163,6 +209,7 @@ run_main_grid <- function(data, spec, visits = names(VISIT_TYPES)) {
         dplyr::mutate(visit = visit, .before = 1),
       error = \(e) {
         message("    FAILED main effect (", visit, "): ", conditionMessage(e))
+        record_failure(paste("main effect /", visit), conditionMessage(e))
         NULL
       }
     )
@@ -179,7 +226,7 @@ run_main_grid <- function(data, spec, visits = names(VISIT_TYPES)) {
 # `family` and `level` columns.
 run_em_strata <- function(data, spec, strata, vars, method,
                           visits = names(VISIT_TYPES), count_vars = NULL,
-                          step = NULL, top = 2L) {
+                          step = NULL, top = 2L, cat_vars = NULL) {
   res <- purrr::map(strata, \(st) {
     message("Stratum: ", st$family, " = ", st$level)
     d <- st$keep(data)
@@ -190,7 +237,8 @@ run_em_strata <- function(data, spec, strata, vars, method,
       # is the stratum name (not the default "all_respiratory")
       em = tag(run_em_grid(d, spec, vars, method, visits = visits,
                            outcomes = stats::setNames(list(NULL), st$level),
-                           count_vars = count_vars, step = step, top = top))
+                           count_vars = count_vars, step = step, top = top,
+                           cat_vars = cat_vars))
     )
   })
   list(main = purrr::list_rbind(purrr::map(res, "main")),
@@ -216,13 +264,17 @@ fmt_p <- function(p) {
 # One ratio of RRs per model, for tables and forest plots: binary modifiers
 # present vs absent; shares per `step`; ordinal counts "top+ vs 0". `labels`
 # names the variables. `group_cols` are carried along (visit, outcome, ...).
-tidy_ratio <- function(res, labels, group_cols = c("visit")) {
+# `cat_ref` names the reference level of each categorical variable (variable =
+# label); those give one ratio per other level vs the reference.
+tidy_ratio <- function(res, labels, group_cols = c("visit"), cat_ref = NULL) {
   res |>
     dplyr::filter(
       stringr::str_detect(.data$term, "^Ratio"),
       # ordinal: highest level against 0; share methods: the per-step ratio;
       # binary: the 1 vs 0 ratio
       dplyr::case_when(
+        .data$variable %in% names(cat_ref) ~
+          endsWith(.data$term, paste0(" vs ", cat_ref[.data$variable])),
         stringr::str_detect(.data$variable, "^count_") ~
           stringr::str_detect(.data$term, "\\+ vs 0$"),
         .data$method == "A" ~ stringr::str_detect(.data$term, "per"),
@@ -230,14 +282,17 @@ tidy_ratio <- function(res, labels, group_cols = c("visit")) {
       )
     ) |>
     dplyr::mutate(
-      label = dplyr::if_else(
-        stringr::str_detect(.data$variable, "^count_"),
-        paste0(labels[.data$variable], ": ",
-               stringr::str_extract(.data$term, "\\S+(?= vs 0)"), " vs 0"),
-        unname(labels[.data$variable])
+      label = dplyr::case_when(
+        .data$variable %in% names(cat_ref) ~
+          paste0(labels[.data$variable], ": ",
+                 stringr::str_remove(.data$term, "^Ratio of RRs, ")),
+        stringr::str_detect(.data$variable, "^count_") ~
+          paste0(labels[.data$variable], ": ",
+                 stringr::str_extract(.data$term, "\\S+(?= vs 0)"), " vs 0"),
+        .default = unname(labels[.data$variable])
       )
     ) |>
     dplyr::select(dplyr::all_of(group_cols), dplyr::any_of(c("outcome", "method")),
                   variable, label, estimate, lo, hi, p_interaction,
-                  dplyr::any_of("p_joint"), n_cases)
+                  dplyr::any_of("p_joint"), n_cases, dplyr::any_of("n_clusters"))
 }

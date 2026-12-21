@@ -1,7 +1,7 @@
 #' Assign each non-NYC block group x grade x school year to the district(s)
 #' serving that grade, by share of BG area. Grade is computed per district
 #' (LOGRADE-HIGRADE), so two ages in the same BG can get different districts.
-#' Run after 00_pull_ccd.R and 01_prep_geography.R.
+#' Run after 00_get_federal_school_data.R and 01_prep_geography.R.
 #' Output: data/geography/bg_district_overlap.rds (polygon overlap),
 #' data/geography/bg_grade_district.rds (all districts >= 1% overlap, with
 #' `is_primary`) and results/data_prep/school_crosswalks/district_assignment_summary.csv.

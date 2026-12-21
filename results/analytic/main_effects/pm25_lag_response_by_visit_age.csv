@@ -1,190 +1,190 @@
 visit,age_band,dx_group,label,lag,rr,lo,hi,stratum
-All visits,All ages,All respiratory,All visits,0,1.0120823320400825,1.0086612981182774,1.015514968938145,"All ages, all respiratory"
-All visits,All ages,All respiratory,All visits,1,1.0092875243063941,1.0073199992764263,1.0112588923601737,"All ages, all respiratory"
-All visits,All ages,All respiratory,All visits,2,1.0073026224161366,1.0049168900442307,1.0096940186583654,"All ages, all respiratory"
-All visits,All ages,All respiratory,All visits,3,1.0069247599492646,1.0041693298424208,1.0096877509274156,"All ages, all respiratory"
-All visits,All ages,All respiratory,All visits,4,1.0086877277499715,1.0064829388606116,1.0108973464221913,"All ages, all respiratory"
-All visits,All ages,All respiratory,All visits,5,1.0120651020685911,1.0093149789012434,1.0148227186127279,"All ages, all respiratory"
-All visits,All ages,All respiratory,All visits,6,1.0162631088263527,1.0109838060642058,1.0215699798220235,"All ages, all respiratory"
-ED visits,All ages,All respiratory,ED visits,0,1.0131983766411055,1.009780108759925,1.0166282159081808,"All ages, all respiratory"
-ED visits,All ages,All respiratory,ED visits,1,1.0096462305820297,1.0077016056171357,1.0115946082116343,"All ages, all respiratory"
-ED visits,All ages,All respiratory,ED visits,2,1.007068058305934,1.0046290179023036,1.0095130202168912,"All ages, all respiratory"
-ED visits,All ages,All respiratory,ED visits,3,1.0064173503127474,1.003574973875562,1.0092677770740452,"All ages, all respiratory"
-ED visits,All ages,All respiratory,ED visits,4,1.0083322938012995,1.0059844336898214,1.010685633567252,"All ages, all respiratory"
-ED visits,All ages,All respiratory,ED visits,5,1.0121827657913407,1.0091137034720477,1.015261162186157,"All ages, all respiratory"
-ED visits,All ages,All respiratory,ED visits,6,1.0170189626518242,1.0112686553622061,1.02280196751765,"All ages, all respiratory"
-Inpatient,All ages,All respiratory,Inpatient,0,0.9954511397523439,0.9825942107306544,1.0084762975525703,"All ages, all respiratory"
-Inpatient,All ages,All respiratory,Inpatient,1,1.0037434900317874,0.9967776920222574,1.010757967242606,"All ages, all respiratory"
-Inpatient,All ages,All respiratory,Inpatient,2,1.0105548699106073,1.0051957477194549,1.015942563840871,"All ages, all respiratory"
-Inpatient,All ages,All respiratory,Inpatient,3,1.014298505488922,1.0075405580344023,1.0211017809984102,"All ages, all respiratory"
-Inpatient,All ages,All respiratory,Inpatient,4,1.013903549142009,1.0073124315387083,1.0205377942099378,"All ages, all respiratory"
-Inpatient,All ages,All respiratory,Inpatient,5,1.0104067284445186,1.0037076406775003,1.017150528212414,"All ages, all respiratory"
-Inpatient,All ages,All respiratory,Inpatient,6,1.0053798578611572,0.9954399912824247,1.0154189779845217,"All ages, all respiratory"
-All visits,Ages 5-9,All respiratory,"All visits, Ages 5-9",0,1.0104471846474299,1.0054392306923208,1.015480082529582,Ages 5-9
-All visits,Ages 5-9,All respiratory,"All visits, Ages 5-9",1,1.0082938905677665,1.0054962323645824,1.0110993328791051,Ages 5-9
-All visits,Ages 5-9,All respiratory,"All visits, Ages 5-9",2,1.0068567226597136,1.003598722701193,1.0101252991200667,Ages 5-9
-All visits,Ages 5-9,All respiratory,"All visits, Ages 5-9",3,1.0068441574938887,1.0029244566577498,1.0107791775841777,Ages 5-9
-All visits,Ages 5-9,All respiratory,"All visits, Ages 5-9",4,1.0087314392497087,1.0055752366583315,1.0118975482254464,Ages 5-9
-All visits,Ages 5-9,All respiratory,"All visits, Ages 5-9",5,1.0120521712269963,1.0093601345858894,1.014751387724954,Ages 5-9
-All visits,Ages 5-9,All respiratory,"All visits, Ages 5-9",6,1.0161019059459395,1.0110144803933419,1.021214931427376,Ages 5-9
-All visits,Ages 10-13,All respiratory,"All visits, Ages 10-13",0,1.0098471531935709,1.0033503869714828,1.0163859864461722,Ages 10-13
-All visits,Ages 10-13,All respiratory,"All visits, Ages 10-13",1,1.0079534395818752,1.0044575590951161,1.0114614870141334,Ages 10-13
-All visits,Ages 10-13,All respiratory,"All visits, Ages 10-13",2,1.0068325290930116,1.0039165901913167,1.0097569375227142,Ages 10-13
-All visits,Ages 10-13,All respiratory,"All visits, Ages 10-13",3,1.0072514211277406,1.0037592455800817,1.0107557462920624,Ages 10-13
-All visits,Ages 10-13,All respiratory,"All visits, Ages 10-13",4,1.0097264123953311,1.0063888326069599,1.0130750609063301,Ages 10-13
-All visits,Ages 10-13,All respiratory,"All visits, Ages 10-13",5,1.0137559767187152,1.0092827079845277,1.0182490715462362,Ages 10-13
-All visits,Ages 10-13,All respiratory,"All visits, Ages 10-13",6,1.0185798492858205,1.0108827241905136,1.0263355823020215,Ages 10-13
-All visits,Ages 14-17,All respiratory,"All visits, Ages 14-17",0,1.0176513383273906,1.0123858604818858,1.022944202229955,Ages 14-17
-All visits,Ages 14-17,All respiratory,"All visits, Ages 14-17",1,1.0125453139678073,1.0100342013582724,1.0150626696199336,Ages 14-17
-All visits,Ages 14-17,All respiratory,"All visits, Ages 14-17",2,1.0085052107365946,1.0052790720310847,1.0117417027571558,Ages 14-17
-All visits,Ages 14-17,All respiratory,"All visits, Ages 14-17",3,1.0065567405898799,1.0024534929920748,1.0106767836210555,Ages 14-17
-All visits,Ages 14-17,All respiratory,"All visits, Ages 14-17",4,1.0073806985416072,1.0039271568441994,1.0108461205334909,Ages 14-17
-All visits,Ages 14-17,All respiratory,"All visits, Ages 14-17",5,1.010288538802519,1.0064129626457643,1.014179039340322,Ages 14-17
-All visits,Ages 14-17,All respiratory,"All visits, Ages 14-17",6,1.0142510014527415,1.0070584793445023,1.0214948933427146,Ages 14-17
-ED visits,Ages 5-9,All respiratory,"ED visits, Ages 5-9",0,1.011924733463684,1.007060817707877,1.016812141024617,Ages 5-9
-ED visits,Ages 5-9,All respiratory,"ED visits, Ages 5-9",1,1.0090637833422307,1.0062815525583377,1.0118537066134947,Ages 5-9
-ED visits,Ages 5-9,All respiratory,"ED visits, Ages 5-9",2,1.0070677618561898,1.0036740738158878,1.0104729248551614,Ages 5-9
-ED visits,Ages 5-9,All respiratory,"ED visits, Ages 5-9",3,1.006788164195052,1.0027419979800085,1.0108506571033753,Ages 5-9
-ED visits,Ages 5-9,All respiratory,"ED visits, Ages 5-9",4,1.0087958492554159,1.0055322989031927,1.012069991769535,Ages 5-9
-ED visits,Ages 5-9,All respiratory,"ED visits, Ages 5-9",5,1.01252977952952,1.0095253053471633,1.0155431954046357,Ages 5-9
-ED visits,Ages 5-9,All respiratory,"ED visits, Ages 5-9",6,1.0171429427604275,1.0115072585565592,1.0228100265772764,Ages 5-9
-ED visits,Ages 10-13,All respiratory,"ED visits, Ages 10-13",0,1.0109611140943466,1.0041507937319736,1.0178176232002107,Ages 10-13
-ED visits,Ages 10-13,All respiratory,"ED visits, Ages 10-13",1,1.0079873391740717,1.0044144624224294,1.011572925269078,Ages 10-13
-ED visits,Ages 10-13,All respiratory,"ED visits, Ages 10-13",2,1.0060035403730887,1.0031221233435161,1.008893234125809,Ages 10-13
-ED visits,Ages 10-13,All respiratory,"ED visits, Ages 10-13",3,1.0059851101737587,1.002528659584119,1.0094534776802513,Ages 10-13
-ED visits,Ages 10-13,All respiratory,"ED visits, Ages 10-13",4,1.0085878801260295,1.0053797810390157,1.0118062160409032,Ages 10-13
-ED visits,Ages 10-13,All respiratory,"ED visits, Ages 10-13",5,1.013172863155977,1.0087225718948423,1.0176427882518855,Ages 10-13
-ED visits,Ages 10-13,All respiratory,"ED visits, Ages 10-13",6,1.018772372294933,1.0108111867203977,1.0267962604558514,Ages 10-13
-ED visits,Ages 14-17,All respiratory,"ED visits, Ages 14-17",0,1.0179408918631028,1.012197142205612,1.0237172346378358,Ages 14-17
-ED visits,Ages 14-17,All respiratory,"ED visits, Ages 14-17",1,1.0123332837393493,1.0096599620086397,1.0150136837432844,Ages 14-17
-ED visits,Ages 14-17,All respiratory,"ED visits, Ages 14-17",2,1.00792855234626,1.0044364334109468,1.0114328123133527,Ages 14-17
-ED visits,Ages 14-17,All respiratory,"ED visits, Ages 14-17",3,1.0058808355800013,1.0014870631567745,1.010293884573857,Ages 14-17
-ED visits,Ages 14-17,All respiratory,"ED visits, Ages 14-17",4,1.0069565355416976,1.0034354853984055,1.0104899410324852,Ages 14-17
-ED visits,Ages 14-17,All respiratory,"ED visits, Ages 14-17",5,1.0103816960230865,1.0062369297076637,1.014543534945668,Ages 14-17
-ED visits,Ages 14-17,All respiratory,"ED visits, Ages 14-17",6,1.0149987138030752,1.006828731707292,1.0232349917894534,Ages 14-17
-Inpatient,Ages 5-9,All respiratory,"Inpatient, Ages 5-9",0,0.9910809428965073,0.9748365101622569,1.0075960688106977,Ages 5-9
-Inpatient,Ages 5-9,All respiratory,"Inpatient, Ages 5-9",1,0.9984412744826229,0.9905409498325832,1.0064046102879172,Ages 5-9
-Inpatient,Ages 5-9,All respiratory,"Inpatient, Ages 5-9",2,1.0045903436644923,0.9991916921586019,1.0100181641860089,Ages 5-9
-Inpatient,Ages 5-9,All respiratory,"Inpatient, Ages 5-9",3,1.0082346483925408,1.0005434117554828,1.0159850080224768,Ages 5-9
-Inpatient,Ages 5-9,All respiratory,"Inpatient, Ages 5-9",4,1.0084996783443223,1.0003822558449784,1.016682968213512,Ages 5-9
-Inpatient,Ages 5-9,All respiratory,"Inpatient, Ages 5-9",5,1.006227205933187,0.9957455974122869,1.016819147974487,Ages 5-9
-Inpatient,Ages 5-9,All respiratory,"Inpatient, Ages 5-9",6,1.0026963164498088,0.9857017271830136,1.0199839112540625,Ages 5-9
-Inpatient,Ages 10-13,All respiratory,"Inpatient, Ages 10-13",0,0.9933947664119183,0.975519234620585,1.0115978515978776,Ages 10-13
-Inpatient,Ages 10-13,All respiratory,"Inpatient, Ages 10-13",1,1.0071495126021872,0.9949210389775942,1.0195282851563727,Ages 10-13
-Inpatient,Ages 10-13,All respiratory,"Inpatient, Ages 10-13",2,1.0187698011499489,1.00567184718344,1.0320383439607104,Ages 10-13
-Inpatient,Ages 10-13,All respiratory,"Inpatient, Ages 10-13",3,1.0258367479151351,1.0117245517719506,1.0401457902054603,Ages 10-13
-Inpatient,Ages 10-13,All respiratory,"Inpatient, Ages 10-13",4,1.0266928558893917,1.0156458027770652,1.0378600664248403,Ages 10-13
-Inpatient,Ages 10-13,All respiratory,"Inpatient, Ages 10-13",5,1.0228757936471857,1.011416319893423,1.0344651046757982,Ages 10-13
-Inpatient,Ages 10-13,All respiratory,"Inpatient, Ages 10-13",6,1.0167526172718329,0.9954253171374151,1.0385368615116422,Ages 10-13
-Inpatient,Ages 14-17,All respiratory,"Inpatient, Ages 14-17",0,1.0118778470048388,0.9877904919576329,1.0365525742507997,Ages 14-17
-Inpatient,Ages 14-17,All respiratory,"Inpatient, Ages 14-17",1,1.0165351369556777,1.0031226759551424,1.0301269320639976,Ages 14-17
-Inpatient,Ages 14-17,All respiratory,"Inpatient, Ages 14-17",2,1.0196595305920186,1.0076752621112663,1.0317863278183093,Ages 14-17
-Inpatient,Ages 14-17,All respiratory,"Inpatient, Ages 14-17",3,1.0196824239524405,1.0056962852059699,1.0338630668249709,Ages 14-17
-Inpatient,Ages 14-17,All respiratory,"Inpatient, Ages 14-17",4,1.0155718029115712,1.0038203223727022,1.0274608551769513,Ages 14-17
-Inpatient,Ages 14-17,All respiratory,"Inpatient, Ages 14-17",5,1.0084010695841021,0.9955130357343251,1.0214559535006797,Ages 14-17
-Inpatient,Ages 14-17,All respiratory,"Inpatient, Ages 14-17",6,0.9997569739398122,0.9763866653129212,1.0236866627228642,Ages 14-17
-All visits,All ages,Asthma & rhinitis,"All visits, Asthma & rhinitis",0,1.0152106208767144,1.0076421865549596,1.0228359019629725,Asthma & rhinitis
-All visits,All ages,Asthma & rhinitis,"All visits, Asthma & rhinitis",1,1.011590139698872,1.0067365620077016,1.0164671169737005,Asthma & rhinitis
-All visits,All ages,Asthma & rhinitis,"All visits, Asthma & rhinitis",2,1.0087378918067798,1.0042527421513545,1.013243072841346,Asthma & rhinitis
-All visits,All ages,Asthma & rhinitis,"All visits, Asthma & rhinitis",3,1.0074017638615538,1.002646540229528,1.0121795399593625,Asthma & rhinitis
-All visits,All ages,Asthma & rhinitis,"All visits, Asthma & rhinitis",4,1.0080790257624532,1.0041989767835229,1.0119740665711172,Asthma & rhinitis
-All visits,All ages,Asthma & rhinitis,"All visits, Asthma & rhinitis",5,1.0102691132295016,1.0063782247164972,1.0141750448078752,Asthma & rhinitis
-All visits,All ages,Asthma & rhinitis,"All visits, Asthma & rhinitis",6,1.0132226386173426,1.0062994784922672,1.0201934288437366,Asthma & rhinitis
-All visits,All ages,Upper respiratory infection,"All visits, Upper respiratory infection",0,1.0092410663716558,1.0046719949999532,1.013830917075622,Upper respiratory infection
-All visits,All ages,Upper respiratory infection,"All visits, Upper respiratory infection",1,1.0066714978388356,1.003833861012686,1.0095171560946958,Upper respiratory infection
-All visits,All ages,Upper respiratory infection,"All visits, Upper respiratory infection",2,1.0048323240829204,1.0024505989273944,1.0072197079858427,Upper respiratory infection
-All visits,All ages,Upper respiratory infection,"All visits, Upper respiratory infection",3,1.0044431336089108,1.0019723301702061,1.0069200299001313,Upper respiratory infection
-All visits,All ages,Upper respiratory infection,"All visits, Upper respiratory infection",4,1.0059854225322789,1.0037892207009083,1.0081864294585685,Upper respiratory infection
-All visits,All ages,Upper respiratory infection,"All visits, Upper respiratory infection",5,1.0089832415003146,1.0060905782780851,1.0118842215686592,Upper respiratory infection
-All visits,All ages,Upper respiratory infection,"All visits, Upper respiratory infection",6,1.0127195281849692,1.0076816079095552,1.0177826356231756,Upper respiratory infection
-All visits,All ages,Lower respiratory infection,"All visits, Lower respiratory infection",0,1.0034143132824134,0.9970732943271654,1.0097956587829813,Lower respiratory infection
-All visits,All ages,Lower respiratory infection,"All visits, Lower respiratory infection",1,1.0044441677329687,1.0007387893859172,1.0081632657727517,Lower respiratory infection
-All visits,All ages,Lower respiratory infection,"All visits, Lower respiratory infection",2,1.005402825750009,0.9996655768246769,1.0111730017121365,Lower respiratory infection
-All visits,All ages,Lower respiratory infection,"All visits, Lower respiratory infection",3,1.0062177695475734,0.9992120100116914,1.0132726484557035,Lower respiratory infection
-All visits,All ages,Lower respiratory infection,"All visits, Lower respiratory infection",4,1.0068404110551339,1.0012421758563028,1.0124699476095185,Lower respiratory infection
-All visits,All ages,Lower respiratory infection,"All visits, Lower respiratory infection",5,1.0073186504354528,1.003028605843368,1.0116270439385204,Lower respiratory infection
-All visits,All ages,Lower respiratory infection,"All visits, Lower respiratory infection",6,1.007724696688407,0.999796372659462,1.0157158918415397,Lower respiratory infection
-All visits,All ages,Influenza,"All visits, Influenza",0,1.0308518998467207,1.009192024751247,1.052976651970198,Influenza
-All visits,All ages,Influenza,"All visits, Influenza",1,1.0271639825999472,1.0178708551829116,1.0365419559645306,Influenza
-All visits,All ages,Influenza,"All visits, Influenza",2,1.0270219542150076,1.0158709051181716,1.0382954065575059,Influenza
-All visits,All ages,Influenza,"All visits, Influenza",3,1.033980976456328,1.0184051543897572,1.0497950202483126,Influenza
-All visits,All ages,Influenza,"All visits, Influenza",4,1.0505963102443177,1.037283615782374,1.064079862349379,Influenza
-All visits,All ages,Influenza,"All visits, Influenza",5,1.074860417685168,1.0644792174073525,1.0853428593187988,Influenza
-All visits,All ages,Influenza,"All visits, Influenza",6,1.1034806117920655,1.083871434343729,1.123444554416433,Influenza
-All visits,All ages,"Other (symptoms, failure)","All visits, Other (symptoms, failure)",0,1.014036003428376,1.0036172347004688,1.0245629316597793,"Other (symptoms, failure)"
-All visits,All ages,"Other (symptoms, failure)","All visits, Other (symptoms, failure)",1,1.0097658946942505,1.0049139066467863,1.0146413094132503,"Other (symptoms, failure)"
-All visits,All ages,"Other (symptoms, failure)","All visits, Other (symptoms, failure)",2,1.0061126319441005,1.0003091731514022,1.0119497604609828,"Other (symptoms, failure)"
-All visits,All ages,"Other (symptoms, failure)","All visits, Other (symptoms, failure)",3,1.0036670485865975,0.9962015639411302,1.0111884792002395,"Other (symptoms, failure)"
-All visits,All ages,"Other (symptoms, failure)","All visits, Other (symptoms, failure)",4,1.0028183635574393,0.9966999820286536,1.0089743036226018,"Other (symptoms, failure)"
-All visits,All ages,"Other (symptoms, failure)","All visits, Other (symptoms, failure)",5,1.0031642599373964,0.9966768152013965,1.009693931941615,"Other (symptoms, failure)"
-All visits,All ages,"Other (symptoms, failure)","All visits, Other (symptoms, failure)",6,1.0041079469274143,0.991633016499923,1.0167398143331845,"Other (symptoms, failure)"
-ED visits,All ages,Asthma & rhinitis,"ED visits, Asthma & rhinitis",0,1.0165523832636383,1.0089927611229468,1.0241686439542894,Asthma & rhinitis
-ED visits,All ages,Asthma & rhinitis,"ED visits, Asthma & rhinitis",1,1.0116253419614085,1.0069829161256787,1.0162891704617663,Asthma & rhinitis
-ED visits,All ages,Asthma & rhinitis,"ED visits, Asthma & rhinitis",2,1.0077765663763356,1.0028350954187242,1.012742386437141,Asthma & rhinitis
-ED visits,All ages,Asthma & rhinitis,"ED visits, Asthma & rhinitis",3,1.0060464827034872,1.0003933203777946,1.0117315907085738,Asthma & rhinitis
-ED visits,All ages,Asthma & rhinitis,"ED visits, Asthma & rhinitis",4,1.007126801011815,1.0024298452395153,1.0118457647018075,Asthma & rhinitis
-ED visits,All ages,Asthma & rhinitis,"ED visits, Asthma & rhinitis",5,1.0103212687624676,1.0059836339699022,1.0146776067177472,Asthma & rhinitis
-ED visits,All ages,Asthma & rhinitis,"ED visits, Asthma & rhinitis",6,1.0145873799924614,1.0070503829138149,1.0221807856936829,Asthma & rhinitis
-ED visits,All ages,Upper respiratory infection,"ED visits, Upper respiratory infection",0,1.009564253017619,1.0050341957035194,1.0141147289596186,Upper respiratory infection
-ED visits,All ages,Upper respiratory infection,"ED visits, Upper respiratory infection",1,1.0069221923956269,1.0040766781437667,1.0097757707241994,Upper respiratory infection
-ED visits,All ages,Upper respiratory infection,"ED visits, Upper respiratory infection",2,1.0050208566183345,1.0025462955883797,1.007501525548062,Upper respiratory infection
-ED visits,All ages,Upper respiratory infection,"ED visits, Upper respiratory infection",3,1.0045895666827622,1.002034861558794,1.0071507850714092,Upper respiratory infection
-ED visits,All ages,Upper respiratory infection,"ED visits, Upper respiratory infection",4,1.0061162308118976,1.003905906310513,1.0083314218394883,Upper respiratory infection
-ED visits,All ages,Upper respiratory infection,"ED visits, Upper respiratory infection",5,1.0091182814309463,1.0061486564805142,1.012096671162099,Upper respiratory infection
-ED visits,All ages,Upper respiratory infection,"ED visits, Upper respiratory infection",6,1.0128688302177153,1.0075809798616064,1.018184431555579,Upper respiratory infection
-ED visits,All ages,Lower respiratory infection,"ED visits, Lower respiratory infection",0,1.0083683581063532,1.000888684641248,1.0159039274128272,Lower respiratory infection
-ED visits,All ages,Lower respiratory infection,"ED visits, Lower respiratory infection",1,1.00612404507265,1.0025937795855757,1.0096667410920726,Lower respiratory infection
-ED visits,All ages,Lower respiratory infection,"ED visits, Lower respiratory infection",2,1.0044152177656023,0.9991524288053654,1.009705727168528,Lower respiratory infection
-ED visits,All ages,Lower respiratory infection,"ED visits, Lower respiratory infection",3,1.0037693116641564,0.9968603599674297,1.010726147312803,Lower respiratory infection
-ED visits,All ages,Lower respiratory infection,"ED visits, Lower respiratory infection",4,1.0045380128032604,0.9985119599679769,1.0106004330675078,Lower respiratory infection
-ED visits,All ages,Lower respiratory infection,"ED visits, Lower respiratory infection",5,1.0063700680120788,1.0008181804720089,1.0119527538088744,Lower respiratory infection
-ED visits,All ages,Lower respiratory infection,"ED visits, Lower respiratory infection",6,1.0087382383119714,0.9994900341237799,1.0180720154201384,Lower respiratory infection
-ED visits,All ages,Influenza,"ED visits, Influenza",0,1.0309176633832204,1.008144768904742,1.054204972793883,Influenza
-ED visits,All ages,Influenza,"ED visits, Influenza",1,1.027341813321422,1.0174612896281336,1.03731828636379,Influenza
-ED visits,All ages,Influenza,"ED visits, Influenza",2,1.027387501248911,1.0156565491702063,1.0392539471978472,Influenza
-ED visits,All ages,Influenza,"ED visits, Influenza",3,1.0346899982431654,1.0183600151576822,1.0512818419119423,Influenza
-ED visits,All ages,Influenza,"ED visits, Influenza",4,1.0518692763067468,1.0380027564144025,1.0659210369152032,Influenza
-ED visits,All ages,Influenza,"ED visits, Influenza",5,1.076886540074639,1.0667512136237676,1.0871181634323748,Influenza
-ED visits,All ages,Influenza,"ED visits, Influenza",6,1.1063854536569955,1.0869902090943617,1.1261267689647905,Influenza
-ED visits,All ages,"Other (symptoms, failure)","ED visits, Other (symptoms, failure)",0,1.0147264576746828,1.004349203499449,1.0252109329278465,"Other (symptoms, failure)"
-ED visits,All ages,"Other (symptoms, failure)","ED visits, Other (symptoms, failure)",1,1.0103518637854187,1.0056465939537553,1.0150791488700766,"Other (symptoms, failure)"
-ED visits,All ages,"Other (symptoms, failure)","ED visits, Other (symptoms, failure)",2,1.0065672647106334,1.00048741020431,1.012684065839614,"Other (symptoms, failure)"
-ED visits,All ages,"Other (symptoms, failure)","ED visits, Other (symptoms, failure)",3,1.003935803571044,0.9960785484482791,1.0118550382015097,"Other (symptoms, failure)"
-ED visits,All ages,"Other (symptoms, failure)","ED visits, Other (symptoms, failure)",4,1.0028278743488228,0.9965018855179026,1.0091940217938615,"Other (symptoms, failure)"
-ED visits,All ages,"Other (symptoms, failure)","ED visits, Other (symptoms, failure)",5,1.002858907584508,0.9964646610754655,1.0092941855420459,"Other (symptoms, failure)"
-ED visits,All ages,"Other (symptoms, failure)","ED visits, Other (symptoms, failure)",6,1.0034593137748078,0.9909005890259216,1.0161772084435274,"Other (symptoms, failure)"
-Inpatient,All ages,Asthma & rhinitis,"Inpatient, Asthma & rhinitis",0,1.0063577842851072,0.9893346427269198,1.0236738371960312,Asthma & rhinitis
-Inpatient,All ages,Asthma & rhinitis,"Inpatient, Asthma & rhinitis",1,1.0106940193613247,1.0018284225888532,1.0196380714903819,Asthma & rhinitis
-Inpatient,All ages,Asthma & rhinitis,"Inpatient, Asthma & rhinitis",2,1.0139607849536774,1.0054167868071349,1.0225773897100219,Asthma & rhinitis
-Inpatient,All ages,Asthma & rhinitis,"Inpatient, Asthma & rhinitis",3,1.0150582774952723,1.0038770718827275,1.0263640196297197,Asthma & rhinitis
-Inpatient,All ages,Asthma & rhinitis,"Inpatient, Asthma & rhinitis",4,1.0132546418986625,1.002903873363557,1.023712238627489,Asthma & rhinitis
-Inpatient,All ages,Asthma & rhinitis,"Inpatient, Asthma & rhinitis",5,1.0092867735243067,1.0001836529726804,1.0184727456637703,Asthma & rhinitis
-Inpatient,All ages,Asthma & rhinitis,"Inpatient, Asthma & rhinitis",6,1.0042567036912937,0.9910762353054595,1.0176124610616493,Asthma & rhinitis
-Inpatient,All ages,Upper respiratory infection,"Inpatient, Upper respiratory infection",0,0.9801400697614229,0.9421751513557687,1.0196347833728558,Upper respiratory infection
-Inpatient,All ages,Upper respiratory infection,"Inpatient, Upper respiratory infection",1,0.9842994208145587,0.9603181619013185,1.0088795445643497,Upper respiratory infection
+All visits,All ages,All respiratory,All visits,0,1.0121231227493823,1.0086789358972816,1.015579069957182,"All ages, all respiratory"
+All visits,All ages,All respiratory,All visits,1,1.0093218569292204,1.0073336077859638,1.0113140304274522,"All ages, all respiratory"
+All visits,All ages,All respiratory,All visits,2,1.0073295106788198,1.004919617104735,1.0097451834087094,"All ages, all respiratory"
+All visits,All ages,All respiratory,All visits,3,1.0069421770799498,1.0041624723520406,1.0097295765371355,"All ages, all respiratory"
+All visits,All ages,All respiratory,All visits,4,1.0086929103128763,1.0064690538195658,1.0109216805565742,"All ages, all respiratory"
+All visits,All ages,All respiratory,All visits,5,1.012055898379087,1.0092849433482516,1.0148344609659783,"All ages, all respiratory"
+All visits,All ages,All respiratory,All visits,6,1.0162383506689499,1.0109216416884175,1.021583021652884,"All ages, all respiratory"
+ED visits,All ages,All respiratory,ED visits,0,1.0131928545437006,1.0097828981265695,1.016614326112047,"All ages, all respiratory"
+ED visits,All ages,All respiratory,ED visits,1,1.0096487106487726,1.007717839112113,1.0115832818965482,"All ages, all respiratory"
+ED visits,All ages,All respiratory,ED visits,2,1.0070763749219367,1.0046503125583983,1.0095082958200499,"All ages, all respiratory"
+ED visits,All ages,All respiratory,ED visits,3,1.0064272642223189,1.003594208244952,1.009268317661314,"All ages, all respiratory"
+ED visits,All ages,All respiratory,ED visits,4,1.0083381729333025,1.0059928016925168,1.0106890121717198,"All ages, all respiratory"
+ED visits,All ages,All respiratory,ED visits,5,1.0121803375789493,1.0091087682349107,1.0152612562999153,"All ages, all respiratory"
+ED visits,All ages,All respiratory,ED visits,6,1.017006012812239,1.0112576589954627,1.0227870423485106,"All ages, all respiratory"
+Inpatient,All ages,All respiratory,Inpatient,0,0.9956961462611652,0.9826502461791677,1.0089152468380602,"All ages, all respiratory"
+Inpatient,All ages,All respiratory,Inpatient,1,1.004086921957673,0.9969079460649002,1.0113175953969167,"All ages, all respiratory"
+Inpatient,All ages,All respiratory,Inpatient,2,1.0109474243217462,1.0051491019419396,1.0167791950151963,"All ages, all respiratory"
+Inpatient,All ages,All respiratory,Inpatient,3,1.014638600380802,1.0073879788647335,1.0219414078604436,"All ages, all respiratory"
+Inpatient,All ages,All respiratory,Inpatient,4,1.0140551885165865,1.007077585350526,1.0210811364642716,"All ages, all respiratory"
+Inpatient,All ages,All respiratory,Inpatient,5,1.0102697592392942,1.0035431423546568,1.0170414637467782,"All ages, all respiratory"
+Inpatient,All ages,All respiratory,Inpatient,6,1.004907043876461,0.9952424357751032,1.014665503130458,"All ages, all respiratory"
+All visits,Elementary (5-10),All respiratory,"All visits, Elementary (5-10)",0,1.0108941111373302,1.005945029431253,1.0158675414996625,Elementary (5-10)
+All visits,Elementary (5-10),All respiratory,"All visits, Elementary (5-10)",1,1.0087914342194855,1.006020059733338,1.0115704432616919,Elementary (5-10)
+All visits,Elementary (5-10),All respiratory,"All visits, Elementary (5-10)",2,1.0073723467701081,1.0042391772306642,1.0105152916216344,Elementary (5-10)
+All visits,Elementary (5-10),All respiratory,"All visits, Elementary (5-10)",3,1.0073131495515573,1.0035423270749941,1.0110981409393522,Elementary (5-10)
+All visits,Elementary (5-10),All respiratory,"All visits, Elementary (5-10)",4,1.0090672262450084,1.005958499965741,1.0121855594604263,Elementary (5-10)
+All visits,Elementary (5-10),All respiratory,"All visits, Elementary (5-10)",5,1.0121888239400747,1.0093723040920901,1.015013202913995,Elementary (5-10)
+All visits,Elementary (5-10),All respiratory,"All visits, Elementary (5-10)",6,1.0160051149131721,1.0108896414726025,1.0211464745310725,Elementary (5-10)
+All visits,Middle (11-13),All respiratory,"All visits, Middle (11-13)",0,1.007988787131123,1.000557834637436,1.0154749278938455,Middle (11-13)
+All visits,Middle (11-13),All respiratory,"All visits, Middle (11-13)",1,1.0061420285356693,1.0020571417796034,1.0102435673359291,Middle (11-13)
+All visits,Middle (11-13),All respiratory,"All visits, Middle (11-13)",2,1.0051708126419947,1.0015307421600848,1.0088241129855111,Middle (11-13)
+All visits,Middle (11-13),All respiratory,"All visits, Middle (11-13)",3,1.0059454395926803,1.0017130743812925,1.010195687085672,Middle (11-13)
+All visits,Middle (11-13),All respiratory,"All visits, Middle (11-13)",4,1.0090537178158514,1.005387328993212,1.0127334770148733,Middle (11-13)
+All visits,Middle (11-13),All respiratory,"All visits, Middle (11-13)",5,1.0139303562489794,1.0093242411617338,1.0185574916340954,Middle (11-13)
+All visits,Middle (11-13),All respiratory,"All visits, Middle (11-13)",6,1.019715342009129,1.0112903973356533,1.0282104739334066,Middle (11-13)
+All visits,High (14-17),All respiratory,"All visits, High (14-17)",0,1.0179255511519094,1.012690684575365,1.0231874781413635,High (14-17)
+All visits,High (14-17),All respiratory,"All visits, High (14-17)",1,1.0126795690490196,1.0101538932867833,1.0152115597283178,High (14-17)
+All visits,High (14-17),All respiratory,"All visits, High (14-17)",2,1.0085233759170213,1.0052504253312509,1.0118069827584542,High (14-17)
+All visits,High (14-17),All respiratory,"All visits, High (14-17)",3,1.0065043741970554,1.002374214878142,1.0106515513280259,High (14-17)
+All visits,High (14-17),All respiratory,"All visits, High (14-17)",4,1.0073175495721831,1.0038717797287184,1.0107751469518473,High (14-17)
+All visits,High (14-17),All respiratory,"All visits, High (14-17)",5,1.010259425445525,1.0063874448314585,1.0141463031391933,High (14-17)
+All visits,High (14-17),All respiratory,"All visits, High (14-17)",6,1.0142787111630547,1.0070358501101784,1.0215736647369924,High (14-17)
+ED visits,Elementary (5-10),All respiratory,"ED visits, Elementary (5-10)",0,1.0123523203785671,1.0074725212483722,1.017255755329143,Elementary (5-10)
+ED visits,Elementary (5-10),All respiratory,"ED visits, Elementary (5-10)",1,1.0094855943683572,1.006761756999789,1.0122168011964412,Elementary (5-10)
+ED visits,Elementary (5-10),All respiratory,"ED visits, Elementary (5-10)",2,1.0074603303953746,1.0043102659027519,1.0106202752075006,Elementary (5-10)
+ED visits,Elementary (5-10),All respiratory,"ED visits, Elementary (5-10)",3,1.0071045402853216,1.0032879914299377,1.0109356074497953,Elementary (5-10)
+ED visits,Elementary (5-10),All respiratory,"ED visits, Elementary (5-10)",4,1.0089729296510834,1.0057444924704844,1.012211730106557,Elementary (5-10)
+ED visits,Elementary (5-10),All respiratory,"ED visits, Elementary (5-10)",5,1.0125191499149986,1.0093783744731903,1.015669698174043,Elementary (5-10)
+ED visits,Elementary (5-10),All respiratory,"ED visits, Elementary (5-10)",6,1.0169190021732004,1.0113965990983627,1.022471558538793,Elementary (5-10)
+ED visits,Middle (11-13),All respiratory,"ED visits, Middle (11-13)",0,1.0090273740297246,1.0014135584564365,1.0166990779620173,Middle (11-13)
+ED visits,Middle (11-13),All respiratory,"ED visits, Middle (11-13)",1,1.0060985761199766,1.0020428486356885,1.0101707189955318,Middle (11-13)
+ED visits,Middle (11-13),All respiratory,"ED visits, Middle (11-13)",2,1.0042718469872172,1.00059439031203,1.0079628193164283,Middle (11-13)
+ED visits,Middle (11-13),All respiratory,"ED visits, Middle (11-13)",3,1.004635169913798,1.0002826008804766,1.0090066784519887,Middle (11-13)
+ED visits,Middle (11-13),All respiratory,"ED visits, Middle (11-13)",4,1.0079227509159876,1.0042599092725188,1.0115989520581095,Middle (11-13)
+ED visits,Middle (11-13),All respiratory,"ED visits, Middle (11-13)",5,1.0134269622090946,1.0088941304119436,1.0179801594375448,Middle (11-13)
+ED visits,Middle (11-13),All respiratory,"ED visits, Middle (11-13)",6,1.0200720044069767,1.0115005695856523,1.0287160733889782,Middle (11-13)
+ED visits,High (14-17),All respiratory,"ED visits, High (14-17)",0,1.0180264613693764,1.0122713457111445,1.0238142968673822,High (14-17)
+ED visits,High (14-17),All respiratory,"ED visits, High (14-17)",1,1.0123769153899318,1.0097058459132375,1.0150550508969738,High (14-17)
+ED visits,High (14-17),All respiratory,"ED visits, High (14-17)",2,1.0079372995741436,1.0044325438559873,1.0114542843988925,High (14-17)
+ED visits,High (14-17),All respiratory,"ED visits, High (14-17)",3,1.0058680945959126,1.0014560062349651,1.0102996211783934,High (14-17)
+ED visits,High (14-17),All respiratory,"ED visits, High (14-17)",4,1.0069398432492729,1.0034132383701742,1.0104788427644973,High (14-17)
+ED visits,High (14-17),All respiratory,"ED visits, High (14-17)",5,1.0103742072708106,1.0062395060190712,1.0145258982693637,High (14-17)
+ED visits,High (14-17),All respiratory,"ED visits, High (14-17)",6,1.0150071295516834,1.0068327539735877,1.0232478720768494,High (14-17)
+Inpatient,Elementary (5-10),All respiratory,"Inpatient, Elementary (5-10)",0,0.9914396357739896,0.9764568458862685,1.0066523221428154,Elementary (5-10)
+Inpatient,Elementary (5-10),All respiratory,"Inpatient, Elementary (5-10)",1,0.9995836806714026,0.9914075663180069,1.007827223243213,Elementary (5-10)
+Inpatient,Elementary (5-10),All respiratory,"Inpatient, Elementary (5-10)",2,1.0063879643051334,0.9999466639872527,1.012870757185847,Elementary (5-10)
+Inpatient,Elementary (5-10),All respiratory,"Inpatient, Elementary (5-10)",3,1.010412023595173,1.002617816245041,1.0182668219972815,Elementary (5-10)
+Inpatient,Elementary (5-10),All respiratory,"Inpatient, Elementary (5-10)",4,1.0106806920255171,1.0031734342644865,1.018244130420091,Elementary (5-10)
+Inpatient,Elementary (5-10),All respiratory,"Inpatient, Elementary (5-10)",5,1.0081292757857143,0.998848175348457,1.017496614379533,Elementary (5-10)
+Inpatient,Elementary (5-10),All respiratory,"Inpatient, Elementary (5-10)",6,1.0041807261982951,0.9887989032757691,1.0198018298033098,Elementary (5-10)
+Inpatient,Middle (11-13),All respiratory,"Inpatient, Middle (11-13)",0,0.9905989822019422,0.9687639136758203,1.0129261935616378,Middle (11-13)
+Inpatient,Middle (11-13),All respiratory,"Inpatient, Middle (11-13)",1,1.0064010943164108,0.9923409370171812,1.020660465430071,Middle (11-13)
+Inpatient,Middle (11-13),All respiratory,"Inpatient, Middle (11-13)",2,1.0196509781405703,1.0036463164801193,1.0359108583881462,Middle (11-13)
+Inpatient,Middle (11-13),All respiratory,"Inpatient, Middle (11-13)",3,1.0274162110213074,1.0092994964743423,1.0458581167995402,Middle (11-13)
+Inpatient,Middle (11-13),All respiratory,"Inpatient, Middle (11-13)",4,1.0276862191650795,1.0132709634652324,1.0423065528789863,Middle (11-13)
+Inpatient,Middle (11-13),All respiratory,"Inpatient, Middle (11-13)",5,1.0223252459856789,1.0079887827545055,1.0368656144402983,Middle (11-13)
+Inpatient,Middle (11-13),All respiratory,"Inpatient, Middle (11-13)",6,1.014202917340984,0.9877235018297315,1.0413922070675594,Middle (11-13)
+Inpatient,High (14-17),All respiratory,"Inpatient, High (14-17)",0,1.015974870718801,0.9929599090855419,1.0395232763049669,High (14-17)
+Inpatient,High (14-17),All respiratory,"Inpatient, High (14-17)",1,1.0187131863523977,1.006266023810374,1.031314315988293,High (14-17)
+Inpatient,High (14-17),All respiratory,"Inpatient, High (14-17)",2,1.0201932956408168,1.0084654242779345,1.03205755538489,High (14-17)
+Inpatient,High (14-17),All respiratory,"Inpatient, High (14-17)",3,1.0191454132576365,1.0053189041084136,1.0331620833144803,High (14-17)
+Inpatient,High (14-17),All respiratory,"Inpatient, High (14-17)",4,1.0147382835262055,1.0035482276194936,1.026053114055351,High (14-17)
+Inpatient,High (14-17),All respiratory,"Inpatient, High (14-17)",5,1.0078481163622457,0.9951647112445821,1.0206931718716095,High (14-17)
+Inpatient,High (14-17),All respiratory,"Inpatient, High (14-17)",6,0.9997644899324923,0.9755970304596129,1.024530624964171,High (14-17)
+All visits,All ages,Asthma & rhinitis,"All visits, Asthma & rhinitis",0,1.0152190610395955,1.0076781873205347,1.022816366243591,Asthma & rhinitis
+All visits,All ages,Asthma & rhinitis,"All visits, Asthma & rhinitis",1,1.0115662099377636,1.0067080832593978,1.0164477807457788,Asthma & rhinitis
+All visits,All ages,Asthma & rhinitis,"All visits, Asthma & rhinitis",2,1.0086902610670954,1.0041766995116588,1.0132241101256423,Asthma & rhinitis
+All visits,All ages,Asthma & rhinitis,"All visits, Asthma & rhinitis",3,1.0073473954731242,1.0025680392004424,1.012149535482658,Asthma & rhinitis
+All visits,All ages,Asthma & rhinitis,"All visits, Asthma & rhinitis",4,1.0080404119234367,1.0041482514192541,1.0119476587591136,Asthma & rhinitis
+All visits,All ages,Asthma & rhinitis,"All visits, Asthma & rhinitis",5,1.0102632258470843,1.0063652457158974,1.0141763041239669,Asthma & rhinitis
+All visits,All ages,Asthma & rhinitis,"All visits, Asthma & rhinitis",6,1.0132581589166934,1.0063163487244478,1.0202478553713512,Asthma & rhinitis
+All visits,All ages,Upper respiratory infection,"All visits, Upper respiratory infection",0,1.009226484140182,1.0046640020005946,1.013809685886755,Upper respiratory infection
+All visits,All ages,Upper respiratory infection,"All visits, Upper respiratory infection",1,1.0066566973011195,1.0038212260596928,1.0095001778343924,Upper respiratory infection
+All visits,All ages,Upper respiratory infection,"All visits, Upper respiratory infection",2,1.004818109755587,1.0024365114530334,1.0072053662822875,Upper respiratory infection
+All visits,All ages,Upper respiratory infection,"All visits, Upper respiratory infection",3,1.0044311113859883,1.001961365387429,1.0069069450896306,Upper respiratory infection
+All visits,All ages,Upper respiratory infection,"All visits, Upper respiratory infection",4,1.0059777453454575,1.003783541677556,1.0081767453957822,Upper respiratory infection
+All visits,All ages,Upper respiratory infection,"All visits, Upper respiratory infection",5,1.008981552972567,1.0060919515816136,1.011879453601165,Upper respiratory infection
+All visits,All ages,Upper respiratory infection,"All visits, Upper respiratory infection",6,1.0127246877809692,1.0076913846549236,1.0177831316800179,Upper respiratory infection
+All visits,All ages,Lower respiratory infection,"All visits, Lower respiratory infection",0,1.0033471157653233,0.9970235771116395,1.0097107609340612,Lower respiratory infection
+All visits,All ages,Lower respiratory infection,"All visits, Lower respiratory infection",1,1.00441938571428,1.0006950597833681,1.008157572614629,Lower respiratory infection
+All visits,All ages,Lower respiratory infection,"All visits, Lower respiratory infection",2,1.0054110442461697,0.9996586630493477,1.011196526631084,Lower respiratory infection
+All visits,All ages,Lower respiratory infection,"All visits, Lower respiratory infection",3,1.0062400256742547,0.9992300768964479,1.0132991516966259,Lower respiratory infection
+All visits,All ages,Lower respiratory infection,"All visits, Lower respiratory infection",4,1.0068513439101328,1.0012541618894084,1.012479815135702,Lower respiratory infection
+All visits,All ages,Lower respiratory infection,"All visits, Lower respiratory infection",5,1.0072992051085952,1.0030112098767425,1.0116055320429524,Lower respiratory infection
+All visits,All ages,Lower respiratory infection,"All visits, Lower respiratory infection",6,1.007665324865376,0.9997398656852362,1.015653613292775,Lower respiratory infection
+All visits,All ages,Influenza,"All visits, Influenza",0,1.0308968851022766,1.0092330195526353,1.0530257800965162,Influenza
+All visits,All ages,Influenza,"All visits, Influenza",1,1.027153560882358,1.0178932515125554,1.0364981161487683,Influenza
+All visits,All ages,Influenza,"All visits, Influenza",2,1.0269664436429982,1.0158092165136694,1.0382462171276776,Influenza
+All visits,All ages,Influenza,"All visits, Influenza",3,1.0339001230714882,1.0182894669419866,1.0497500948304888,Influenza
+All visits,All ages,Influenza,"All visits, Influenza",4,1.0505164641823783,1.0371638030609622,1.0640410302222818,Influenza
+All visits,All ages,Influenza,"All visits, Influenza",5,1.0748023226631829,1.064414085901978,1.085291944274923,Influenza
+All visits,All ages,Influenza,"All visits, Influenza",6,1.103456094558404,1.0838699930870677,1.123396127196109,Influenza
+All visits,All ages,Respiratory symptoms,"All visits, Respiratory symptoms",0,1.0148453190336986,1.004460721535791,1.025337277489463,Respiratory symptoms
+All visits,All ages,Respiratory symptoms,"All visits, Respiratory symptoms",1,1.010520396309298,1.0059190534772509,1.0151427869143093,Respiratory symptoms
+All visits,All ages,Respiratory symptoms,"All visits, Respiratory symptoms",2,1.006761123686036,1.0009730819684697,1.0125826342625834,Respiratory symptoms
+All visits,All ages,Respiratory symptoms,"All visits, Respiratory symptoms",3,1.0041070917745396,0.9964718726873909,1.011800813838146,Respiratory symptoms
+All visits,All ages,Respiratory symptoms,"All visits, Respiratory symptoms",4,1.002913070552983,0.9966111215384907,1.0092548691743306,Respiratory symptoms
+All visits,All ages,Respiratory symptoms,"All visits, Respiratory symptoms",5,1.0028103155693051,0.9964530641280079,1.0092081255149041,Respiratory symptoms
+All visits,All ages,Respiratory symptoms,"All visits, Respiratory symptoms",6,1.003252882994732,0.9911154085145423,1.015538996357429,Respiratory symptoms
+ED visits,All ages,Asthma & rhinitis,"ED visits, Asthma & rhinitis",0,1.0165821666784616,1.0090402168792045,1.0241804878748377,Asthma & rhinitis
+ED visits,All ages,Asthma & rhinitis,"ED visits, Asthma & rhinitis",1,1.0116170311067514,1.0069705423412492,1.01628496027884,Asthma & rhinitis
+ED visits,All ages,Asthma & rhinitis,"ED visits, Asthma & rhinitis",2,1.0077385482858434,1.0027832073861571,1.0127183764358658,Asthma & rhinitis
+ED visits,All ages,Asthma & rhinitis,"ED visits, Asthma & rhinitis",3,1.0059949455001576,1.0003318048671295,1.0116901466571768,Asthma & rhinitis
+ED visits,All ages,Asthma & rhinitis,"ED visits, Asthma & rhinitis",4,1.007083102909842,1.0023789026760928,1.0118093801244414,Asthma & rhinitis
+ED visits,All ages,Asthma & rhinitis,"ED visits, Asthma & rhinitis",5,1.0103015230805612,1.0059608145198335,1.0146609617454216,Asthma & rhinitis
+ED visits,All ages,Asthma & rhinitis,"ED visits, Asthma & rhinitis",6,1.0145998644330863,1.007065033860541,1.0221910703834356,Asthma & rhinitis
+ED visits,All ages,Upper respiratory infection,"ED visits, Upper respiratory infection",0,1.0095494889119043,1.0050269859683145,1.0140923425855346,Upper respiratory infection
+ED visits,All ages,Upper respiratory infection,"ED visits, Upper respiratory infection",1,1.0069072037163656,1.0040647594236365,1.0097576947904217,Upper respiratory infection
+ED visits,All ages,Upper respiratory infection,"ED visits, Upper respiratory infection",2,1.0050064570043482,1.0025328307918482,1.0074861865846896,Upper respiratory infection
+ED visits,All ages,Upper respiratory infection,"ED visits, Upper respiratory infection",3,1.0045773800212061,1.0020241907322216,1.0071370749171469,Upper respiratory infection
+ED visits,All ages,Upper respiratory infection,"ED visits, Upper respiratory infection",4,1.006108434107596,1.003900237694071,1.008321487708337,Upper respiratory infection
+ED visits,All ages,Upper respiratory infection,"ED visits, Upper respiratory infection",5,1.0091165368026584,1.0061503494077093,1.0120914686836249,Upper respiratory infection
+ED visits,All ages,Upper respiratory infection,"ED visits, Upper respiratory infection",6,1.0128740069854827,1.0075917761838982,1.018183929519871,Upper respiratory infection
+ED visits,All ages,Lower respiratory infection,"ED visits, Lower respiratory infection",0,1.0083220537518987,1.0008678773388469,1.015831746729379,Lower respiratory infection
+ED visits,All ages,Lower respiratory infection,"ED visits, Lower respiratory infection",1,1.0061082564178585,1.0025635055419582,1.0096655404237829,Lower respiratory infection
+ED visits,All ages,Lower respiratory infection,"ED visits, Lower respiratory infection",2,1.0044209546468512,0.9991319240136944,1.0097379834295679,Lower respiratory infection
+ED visits,All ages,Lower respiratory infection,"ED visits, Lower respiratory infection",3,1.0037788150964624,0.9968537368061337,1.0107520014567684,Lower respiratory infection
+ED visits,All ages,Lower respiratory infection,"ED visits, Lower respiratory infection",4,1.0045276588115106,0.9984947839032511,1.0105969841652263,Lower respiratory infection
+ED visits,All ages,Lower respiratory infection,"ED visits, Lower respiratory infection",5,1.006322034601227,1.000772747019108,1.0119020929979596,Lower respiratory infection
+ED visits,All ages,Lower respiratory infection,"ED visits, Lower respiratory infection",6,1.0086434436801768,0.9993994299337516,1.0179729605673729,Lower respiratory infection
+ED visits,All ages,Influenza,"ED visits, Influenza",0,1.0309660012475368,1.0081902676079262,1.054256254873591,Influenza
+ED visits,All ages,Influenza,"ED visits, Influenza",1,1.027332072291833,1.0174823352843547,1.037277159671256,Influenza
+ED visits,All ages,Influenza,"ED visits, Influenza",2,1.0273303628252157,1.0155875396823328,1.039208963426936,Influenza
+ED visits,All ages,Influenza,"ED visits, Influenza",3,1.0346058980041213,1.0182378020358531,1.0512371098821416,Influenza
+ED visits,All ages,Influenza,"ED visits, Influenza",4,1.051785487175488,1.0378814411552744,1.0658757996497166,Influenza
+ED visits,All ages,Influenza,"ED visits, Influenza",5,1.0768245462766899,1.066690429201526,1.087054942765338,Influenza
+ED visits,All ages,Influenza,"ED visits, Influenza",6,1.1063575243160415,1.0869844231041144,1.1260759083513376,Influenza
+ED visits,All ages,Respiratory symptoms,"ED visits, Respiratory symptoms",0,1.0147203922790755,1.0042632272320606,1.0252864454122568,Respiratory symptoms
+ED visits,All ages,Respiratory symptoms,"ED visits, Respiratory symptoms",1,1.0105653660696332,1.0058452661214807,1.015307615889412,Respiratory symptoms
+ED visits,All ages,Respiratory symptoms,"ED visits, Respiratory symptoms",2,1.0069428879320037,1.0009782205146913,1.0129430978383231,Respiratory symptoms
+ED visits,All ages,Respiratory symptoms,"ED visits, Respiratory symptoms",3,1.0043615570625086,0.9965892383374705,1.0121944914715615,Respiratory symptoms
+ED visits,All ages,Respiratory symptoms,"ED visits, Respiratory symptoms",4,1.003155846959704,0.9968262694738254,1.0095256155524752,Respiratory symptoms
+ED visits,All ages,Respiratory symptoms,"ED visits, Respiratory symptoms",5,1.00297833038865,0.9966386997690303,1.0093582874740215,Respiratory symptoms
+ED visits,All ages,Respiratory symptoms,"ED visits, Respiratory symptoms",6,1.0033145218596815,0.9910284045538329,1.0157529543542365,Respiratory symptoms
+Inpatient,All ages,Asthma & rhinitis,"Inpatient, Asthma & rhinitis",0,1.0062527063067608,0.9892753465687103,1.023521421474495,Asthma & rhinitis
+Inpatient,All ages,Asthma & rhinitis,"Inpatient, Asthma & rhinitis",1,1.0105848979090515,1.0017470814014235,1.0195006851960038,Asthma & rhinitis
+Inpatient,All ages,Asthma & rhinitis,"Inpatient, Asthma & rhinitis",2,1.013859546452376,1.0053191853642314,1.022472459391294,Asthma & rhinitis
+Inpatient,All ages,Asthma & rhinitis,"Inpatient, Asthma & rhinitis",3,1.0149888761960728,1.0038145793724718,1.0262875634320747,Asthma & rhinitis
+Inpatient,All ages,Asthma & rhinitis,"Inpatient, Asthma & rhinitis",4,1.0132488034959706,1.0029068006145905,1.0236974533993202,Asthma & rhinitis
+Inpatient,All ages,Asthma & rhinitis,"Inpatient, Asthma & rhinitis",5,1.0093677239734469,1.0002269057251605,1.0185920778252746,Asthma & rhinitis
+Inpatient,All ages,Asthma & rhinitis,"Inpatient, Asthma & rhinitis",6,1.0044353196059548,0.9911427932008353,1.0179061162456386,Asthma & rhinitis
+Inpatient,All ages,Upper respiratory infection,"Inpatient, Upper respiratory infection",0,0.980140069761423,0.9421751513557688,1.0196347833728558,Upper respiratory infection
+Inpatient,All ages,Upper respiratory infection,"Inpatient, Upper respiratory infection",1,0.9842994208145587,0.9603181619013186,1.0088795445643497,Upper respiratory infection
 Inpatient,All ages,Upper respiratory infection,"Inpatient, Upper respiratory infection",2,0.9881744760141399,0.9650516480757547,1.01185133147316,Upper respiratory infection
 Inpatient,All ages,Upper respiratory infection,"Inpatient, Upper respiratory infection",3,0.9914587939114845,0.9669788147307365,1.0165585068149994,Upper respiratory infection
-Inpatient,All ages,Upper respiratory infection,"Inpatient, Upper respiratory infection",4,0.9939439293681851,0.9764481429040748,1.0117532015470485,Upper respiratory infection
-Inpatient,All ages,Upper respiratory infection,"Inpatient, Upper respiratory infection",5,0.9958266313701057,0.9789385176114748,1.0130060896628352,Upper respiratory infection
-Inpatient,All ages,Upper respiratory infection,"Inpatient, Upper respiratory infection",6,0.9974081315027052,0.9604276476363688,1.0358125187628622,Upper respiratory infection
-Inpatient,All ages,Lower respiratory infection,"Inpatient, Lower respiratory infection",0,0.9758098650808149,0.9504719056381555,1.0018232912941483,Lower respiratory infection
-Inpatient,All ages,Lower respiratory infection,"Inpatient, Lower respiratory infection",1,0.9948562163894399,0.9805772653999117,1.0093430943303217,Lower respiratory infection
-Inpatient,All ages,Lower respiratory infection,"Inpatient, Lower respiratory infection",2,1.0107986178466677,0.997902245119099,1.0238616566282932,Lower respiratory infection
-Inpatient,All ages,Lower respiratory infection,"Inpatient, Lower respiratory infection",3,1.0199699486819136,1.0045121520490388,1.0356656154851551,Lower respiratory infection
-Inpatient,All ages,Lower respiratory infection,"Inpatient, Lower respiratory infection",4,1.0198461655935556,1.0071279115812632,1.0327250287829557,Lower respiratory infection
-Inpatient,All ages,Lower respiratory infection,"Inpatient, Lower respiratory infection",5,1.012745620832521,1.0025207146549515,1.0230748128416067,Lower respiratory infection
-Inpatient,All ages,Lower respiratory infection,"Inpatient, Lower respiratory infection",6,1.0022482077156518,0.9835347084115553,1.0213177646689695,Lower respiratory infection
-Inpatient,All ages,Influenza,"Inpatient, Influenza",0,1.026437102350645,0.9648257601887714,1.0919827895928618,Influenza
+Inpatient,All ages,Upper respiratory infection,"Inpatient, Upper respiratory infection",4,0.993943929368185,0.9764481429040748,1.0117532015470485,Upper respiratory infection
+Inpatient,All ages,Upper respiratory infection,"Inpatient, Upper respiratory infection",5,0.9958266313701057,0.9789385176114748,1.013006089662835,Upper respiratory infection
+Inpatient,All ages,Upper respiratory infection,"Inpatient, Upper respiratory infection",6,0.9974081315027054,0.9604276476363688,1.0358125187628622,Upper respiratory infection
+Inpatient,All ages,Lower respiratory infection,"Inpatient, Lower respiratory infection",0,0.9756414313129014,0.9502961352461855,1.0016627103799514,Lower respiratory infection
+Inpatient,All ages,Lower respiratory infection,"Inpatient, Lower respiratory infection",1,0.9947859181657505,0.9805079626076281,1.0092717863800615,Lower respiratory infection
+Inpatient,All ages,Lower respiratory infection,"Inpatient, Lower respiratory infection",2,1.01081922239213,0.9979395197680704,1.023865154267961,Lower respiratory infection
+Inpatient,All ages,Lower respiratory infection,"Inpatient, Lower respiratory infection",3,1.0200613518632347,1.0046138468237518,1.035746386389992,Lower respiratory infection
+Inpatient,All ages,Lower respiratory infection,"Inpatient, Lower respiratory infection",4,1.0199784865577481,1.0072575009059093,1.032860129713561,Lower respiratory infection
+Inpatient,All ages,Lower respiratory infection,"Inpatient, Lower respiratory infection",5,1.0128955613827764,1.0026845125751007,1.0232105965555005,Lower respiratory infection
+Inpatient,All ages,Lower respiratory infection,"Inpatient, Lower respiratory infection",6,1.0024040052887806,0.9837458530631051,1.021416036154343,Lower respiratory infection
+Inpatient,All ages,Influenza,"Inpatient, Influenza",0,1.026437102350645,0.9648257601887716,1.091982789592862,Influenza
 Inpatient,All ages,Influenza,"Inpatient, Influenza",1,1.0230845378295512,0.9890109992641597,1.058331982480144,Influenza
-Inpatient,All ages,Influenza,"Inpatient, Influenza",2,1.0211788768547527,0.9973389588396472,1.045588652976703,Influenza
+Inpatient,All ages,Influenza,"Inpatient, Influenza",2,1.0211788768547525,0.9973389588396472,1.045588652976703,Influenza
 Inpatient,All ages,Influenza,"Inpatient, Influenza",3,1.0221493804542836,0.9934728872268668,1.0516536177242355,Influenza
-Inpatient,All ages,Influenza,"Inpatient, Influenza",4,1.0269672092429942,0.9974937342183631,1.057311552625218,Influenza
+Inpatient,All ages,Influenza,"Inpatient, Influenza",4,1.0269672092429942,0.9974937342183631,1.0573115526252177,Influenza
 Inpatient,All ages,Influenza,"Inpatient, Influenza",5,1.0347156774056552,0.9998008653459541,1.0708497763687963,Influenza
 Inpatient,All ages,Influenza,"Inpatient, Influenza",6,1.0439906383787234,0.9901104526834819,1.1008028953420599,Influenza
-Inpatient,All ages,"Other (symptoms, failure)","Inpatient, Other (symptoms, failure)",0,0.9889645432754167,0.9405378784174465,1.0398846131552155,"Other (symptoms, failure)"
-Inpatient,All ages,"Other (symptoms, failure)","Inpatient, Other (symptoms, failure)",1,0.9917566220988216,0.9614257836170773,1.0230443308649728,"Other (symptoms, failure)"
-Inpatient,All ages,"Other (symptoms, failure)","Inpatient, Other (symptoms, failure)",2,0.9950844803470678,0.9604552747394022,1.0309622416267747,"Other (symptoms, failure)"
-Inpatient,All ages,"Other (symptoms, failure)","Inpatient, Other (symptoms, failure)",3,0.9994836850558056,0.9611699813129303,1.0393246315580642,"Other (symptoms, failure)"
-Inpatient,All ages,"Other (symptoms, failure)","Inpatient, Other (symptoms, failure)",4,1.0053239198324408,0.9782455780330518,1.0331518040893375,"Other (symptoms, failure)"
-Inpatient,All ages,"Other (symptoms, failure)","Inpatient, Other (symptoms, failure)",5,1.0122720252831452,0.9866411687305318,1.0385687174287188,"Other (symptoms, failure)"
-Inpatient,All ages,"Other (symptoms, failure)","Inpatient, Other (symptoms, failure)",6,1.0198091645320644,0.9616600506392832,1.0814744060255166,"Other (symptoms, failure)"
+Inpatient,All ages,Respiratory symptoms,"Inpatient, Respiratory symptoms",0,1.0075841140380324,0.8524165216919627,1.1909972660392407,Respiratory symptoms
+Inpatient,All ages,Respiratory symptoms,"Inpatient, Respiratory symptoms",1,0.9911513691359217,0.9124279131184994,1.0766670138163865,Respiratory symptoms
+Inpatient,All ages,Respiratory symptoms,"Inpatient, Respiratory symptoms",2,0.9780169969241193,0.9002109984393757,1.0625478337086647,Respiratory symptoms
+Inpatient,All ages,Respiratory symptoms,"Inpatient, Respiratory symptoms",3,0.9710650128251775,0.8750841283907527,1.077573262432772,Respiratory symptoms
+Inpatient,All ages,Respiratory symptoms,"Inpatient, Respiratory symptoms",4,0.9721744305167196,0.8980695699264798,1.0523941073160739,Respiratory symptoms
+Inpatient,All ages,Respiratory symptoms,"Inpatient, Respiratory symptoms",5,0.9793446813023065,0.9190566576612006,1.0435874619915795,Respiratory symptoms
+Inpatient,All ages,Respiratory symptoms,"Inpatient, Respiratory symptoms",6,0.989634181922851,0.8574686019542506,1.1421710506927276,Respiratory symptoms

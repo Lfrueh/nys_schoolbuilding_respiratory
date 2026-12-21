@@ -1,11 +1,13 @@
 #' Sensitivity analyses of the primary effect modification result (method D,
 #' school-year months, all respiratory visits): each scenario changes one thing
 #' (confidence of the building match or district assignment, enrollment type,
-#' assignment method, months, calendar period, filled building values) and
+#' assignment method, months, calendar period, filled building values, model
+#' specification and the variance clustering: county vs district) and
 #' refits the PM2.5 main effect and the effect modification by every building
 #' condition, for all visits, ED visits and inpatient.
 #' Run after 05_effect_modification.R; needs the encrypted drive mounted.
-#' Output: results/analytic/sensitivity/ (CSVs and forest plots)
+#' Output: results/analytic/sensitivity/ (CSVs; forest plots are made in
+#' 12_make_sensitivity_plots.R)
 #' ================================================
 
 ## ===============================================
@@ -17,13 +19,13 @@ library(tidyverse)
 library(here)
 library(survival)
 library(arrow)
-library(ggtext)   # element_markdown(): bold primary analysis in axis labels
 
 source(here("R", "00_helper_functions", "sparcs_paths.R"))
 source(here("R", "00_helper_functions", "model_building.R"))
 source(here("R", "00_helper_functions", "effect_modification.R"))
 source(here("R", "00_helper_functions", "visualization.R"))
 source(here("R", "00_helper_functions", "analysis_run.R"))
+source(here("R", "00_helper_functions", "building_conditions.R"))
 
 LF_PATH <- sparcs_path("lf-dissertation-data")
 AIM2_PATH <- file.path(LF_PATH, "analytic_aim2")
@@ -35,18 +37,14 @@ dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
 pm_spec <- load_model_spec("pm25", SPEC_DIR)   # temperature-adjusted
 print_model_spec(pm_spec, interaction = TRUE)   # prints the model this script runs
 
-EM_VARS <- c("water_intrusion_any", "mold_water_damage", "moisture_poor",
-             "intake_hazard_any", "ventilation_poor_adj")
-COUNT_VARS <- c("count_water_intrusion", "count_ventilation_faults")
-VAR_LABELS <- c(
-  water_intrusion_any = "Any water intrusion",
-  mold_water_damage = "Mold / water damage",
-  moisture_poor = "Poor moisture rating",
-  intake_hazard_any = "Air intake hazard",
-  ventilation_poor_adj = "Poor ventilation rating",
-  count_water_intrusion = "Water intrusion issues",
-  count_ventilation_faults = "Ventilation faults"
-)
+# The two combined flags (any moisture-related, any ventilation-related condition;
+# names and order: building_conditions.R) are tested in every scenario. The single
+# conditions and counts are left to the primary analysis (05). Method A gives
+# floor-area shares, for which the combined flags are not defined, so there the five
+# single conditions are fitted (BC_BASE_BINARY) and the counts are not.
+EM_VARS <- BC_STRATA
+COUNT_VARS <- character()
+VAR_LABELS <- BC_LABELS
 CONT_STEP <- 0.1   # share methods (A): ratio of RRs per +0.10
 
 # Lag windows ----
@@ -84,7 +82,7 @@ scn <- function(label, load = list(), keep = identity, keep_var = NULL,
        model_lags = model_lags, edit_spec = edit_spec)
 }
 
-filled_cols <- paste0(c(EM_VARS, COUNT_VARS), "_filled")
+filled_cols <- paste0(BC_RAW, "_filled")   # the derived flags get theirs in build_data()
 
 SCENARIOS <- list(
   scn("Primary model"),
@@ -116,6 +114,15 @@ SCENARIOS <- list(
 
   # Months and calendar period ----
   scn("All months (incl. July-August)", load = list(months = "all")),
+  # Weekday cases only: PM2.5 is residential and the modifier is the school, so
+  # cases on a weekend (no school that day) may blur the contrast. Sets are matched
+  # on weekday, so dropping weekend cases drops whole sets. wday(): 1 = Sunday,
+  # 7 = Saturday. This is not a clean school-exposure test: the lag window of a
+  # weekday case still covers the weekend before it, and a weekend case is still
+  # exposed to the school week before it, so it is read as a robustness check.
+  # School holidays are not removed (no holiday calendar).
+  scn("Weekday cases only (no weekends)",
+      keep = \(d) filter(d, !lubridate::wday(ccdate) %in% c(1, 7))),
   scn("2005-2009", keep = \(d) filter(d, lubridate::year(ccdate) %in% 2005:2009)),
   scn("2010-2014", keep = \(d) filter(d, lubridate::year(ccdate) %in% 2010:2014)),
   scn("2015-2019", keep = \(d) filter(d, lubridate::year(ccdate) %in% 2015:2019)),
@@ -137,6 +144,13 @@ SCENARIOS <- list(
       edit_spec = \(sp) { sp$adjust <- NULL; sp }),
   scn("Variance not clustered by county",
       edit_spec = \(sp) { sp$cluster <- NULL; sp }),
+  # Cluster by the serving school district (leaid, from the method D crosswalk)
+  # instead of county. The modifier is a school-level value, so districts are
+  # closer to its level than counties; counties allow correlation across districts
+  # (shared PM2.5 and weather), districts do not. Cases without a district are left out.
+  scn("Variance clustered by district (not county)", context = TRUE,
+      keep = \(d) filter(d, !is.na(leaid)),
+      edit_spec = \(sp) { sp$cluster <- "leaid"; sp }),
   # "integer" = one free coefficient per lag (unconstrained distributed lag)
   scn("Unconstrained lag-response (linear exposure)",
       edit_spec = \(sp) { sp$arglag <- list(fun = "integer"); sp }),
@@ -186,7 +200,7 @@ build_data <- function(load, context = FALSE) {
     expo <- filter(expo, !lubridate::month(ccdate) %in% c(7, 8))
   }
 
-  vars <- c(EM_VARS, COUNT_VARS, load$bcs_extra)
+  vars <- c(BC_RAW, load$bcs_extra)
   mods <- open_dataset(load$bcs_path %||% BCS_PATH) |>
     filter(bcs_method == method) |>
     select(stratum_id, ccdate, all_of(vars)) |>
@@ -196,17 +210,18 @@ build_data <- function(load, context = FALSE) {
   dat <- left_join(expo, mods, by = c("stratum_id", "ccdate"))
   stopifnot(nrow(dat) == nrow(expo))
 
-  # Single-school methods (C, D) to 0/1; shares (A) and counts stay as they are
+  # Single-school methods (C, D) to 0/1, with the defect flag and the combined flags
+  # derived (and their "filled" indicators when the filled columns are loaded);
+  # shares (A) and counts stay as they are
   if (length(load$binary_methods)) {
-    dat <- dat |>
-      mutate(across(all_of(paste0(EM_VARS, "__", method)),
-                    \(x) as.integer(x >= BINARY_CUT)))
+    dat <- add_condition_flags(dat, method, BINARY_CUT,
+                               filled = all(filled_cols %in% load$bcs_extra))
   }
 
   # One sample for all conditions. Method D's missing sets are already dropped when
   # the analytic data are built (01_build_analytic_dataset.R); this also covers the
   # other methods, whose conditions can be missing in other sets
-  dat <- filter(dat, if_all(all_of(paste0(c(EM_VARS, COUNT_VARS), "__", method)),
+  dat <- filter(dat, if_all(all_of(paste0(BC_RAW, "__", method)),
                             \(x) !is.na(x)))
 
   if (context) {
@@ -220,8 +235,7 @@ build_data <- function(load, context = FALSE) {
       mutate(age = as.integer(age), sch_yr_end = as.integer(sch_yr_end)) |>
       left_join(select(readRDS(here("data", "ccd", "district_open_enrollment.rds")),
                        leaid, sch_yr_end, open_enrollment),
-                by = c("leaid", "sch_yr_end")) |>
-      select(-leaid)
+                by = c("leaid", "sch_yr_end"))
     n_before <- nrow(dat)
     dat <- left_join(dat, cells, by = c("bg_id", "age", "sch_yr_end"))
     stopifnot(nrow(dat) == n_before)
@@ -265,6 +279,8 @@ run_scenario <- function(s) {
   }
   method <- s$load$methods
   step <- if (s$share) CONT_STEP
+  # shares (method A): single conditions only (the combined flags need 0/1 flags)
+  em_vars <- if (length(s$load$binary_methods)) EM_VARS else BC_BASE_BINARY
   d <- s$keep(dat)
   # the model: the saved specification, or its lag window changed
   spec <- if (is.null(s$model_lags)) pm_spec else with_lags(pm_spec, s$model_lags)
@@ -273,10 +289,10 @@ run_scenario <- function(s) {
 
   main <- if (is.null(s$keep_var)) run_main_grid(d, spec)
   em <- if (is.null(s$keep_var)) {
-    run_em_grid(d, spec, EM_VARS, method, count_vars = COUNT_VARS, step = step)
+    run_em_grid(d, spec, em_vars, method, count_vars = COUNT_VARS, step = step)
   } else {
     # Rows differ per building condition
-    map(c(EM_VARS, COUNT_VARS), \(v) {
+    map(c(em_vars, COUNT_VARS), \(v) {
       dv <- s$keep_var(d, v)
       if (v %in% COUNT_VARS) {
         run_em_grid(dv, spec, character(), method, count_vars = v)
@@ -306,6 +322,8 @@ em_all <- map(results, "em") |> list_rbind()
 scenario_levels <- map_chr(SCENARIOS, "label")
 write_csv(main_all, file.path(OUT_DIR, "sensitivity_main_effects.csv"))
 write_csv(em_all, file.path(OUT_DIR, "sensitivity_em_all_terms.csv"))
+# A failed model is missing from the CSVs: stop and name it
+stop_if_failures()
 
 ratio_tab <- em_all |>
   tidy_ratio(VAR_LABELS, group_cols = c("scenario", "visit")) |>
@@ -313,108 +331,4 @@ ratio_tab <- em_all |>
 write_csv(ratio_tab, file.path(OUT_DIR, "sensitivity_ratio_of_rrs.csv"))
 print(ratio_tab |> select(scenario, visit, label, ratio_ci, p), n = 60)
 
-
-## ===============================================
-#' Plots ----
-## ===============================================
-
-# ED visits vs inpatient by shape; All visits is in the tables only.
-PLOT_VISITS <- c("ED visits", "Inpatient")
-VISIT_SHAPES <- c("All visits" = 16, "ED visits" = 15, "Inpatient" = 18)
-
-primary <- scenario_levels[1]
-# bold the primary analysis (markdown, needs element_markdown() on the axis)
-scenario_lab <- \(x) factor(if_else(x == primary, paste0("**", x, "**"), x),
-                            levels = if_else(scenario_levels == primary,
-                                             paste0("**", primary, "**"), scenario_levels))
-
-## ===============================================
-#' Main effect by scenario ----
-## ===============================================
-
-# ED visits vs inpatient by shape; All visits is in the tables only.
-main_plot <- main_all |>
-  filter(visit %in% PLOT_VISITS) |>
-  mutate(scenario = scenario_lab(scenario),
-         visit = factor(visit, levels = PLOT_VISITS)) |>
-  ggplot(aes(rr, scenario, shape = visit)) +
-  geom_vline(xintercept = 1, linetype = "dashed", colour = "grey40") +
-  geom_pointrange(aes(xmin = lo, xmax = hi),
-                  position = position_dodge(width = 0.6, reverse = TRUE)) +
-  scale_shape_manual(values = VISIT_SHAPES, name = NULL) +
-  scale_y_discrete(limits = rev) +
-  labs(x = bquote("Rate ratio per"~.(pm_spec$per)~mu*g/m^3~"increase in"~PM[2.5]),
-       y = NULL) +
-  theme_pub() +
-  theme(axis.text.y = element_markdown(colour = "black"), legend.position = "bottom") +
-  rr_log_axis()
-print(main_plot)
-save_plot(main_plot, "sensitivity_main_effects", OUT_DIR, width = 7.5, height = 6)
-
-## ===============================================
-#' Ratio of RRs by scenario: one figure per building condition ----
-## ===============================================
-
-# Method A's ratio is per +0.10 in a share, a different scale from the 0/1 contrast
-# of the other analyses, so it is left out here and has its own figure below.
-ratio_main <- ratio_tab |>
-  filter(visit %in% PLOT_VISITS, !str_detect(scenario, "^Method A"))
-
-plot_one_condition <- function(d) {
-  lab <- d$label[1]
-  p <- d |>
-      mutate(scenario = scenario_lab(scenario),
-           visit = factor(visit, levels = PLOT_VISITS)) |>
-    ggplot(aes(estimate, scenario, shape = visit)) +
-    geom_vline(xintercept = 1, linetype = "dashed", colour = "grey40") +
-    geom_pointrange(aes(xmin = lo, xmax = hi),
-                    position = position_dodge(width = 0.6, reverse = TRUE)) +
-    scale_shape_manual(values = VISIT_SHAPES, name = NULL) +
-    scale_y_discrete(limits = rev) +
-    labs(title = lab,
-         x = expression("Ratio of PM"[2.5]~"rate ratios"),
-         subtitle = if (str_detect(lab, "issues|faults")) "2+ issues vs 0" else "Condition present vs absent",
-         y = NULL) +
-    theme_pub() +
-    theme(axis.text.y = element_markdown(colour = "black"), legend.position = "bottom",
-          plot.title = element_text(face = "bold")) +
-    rr_log_axis()
-  print(p)
-  slug <- str_replace_all(str_to_lower(lab), "[^a-z0-9]+", "_") |> str_remove("_$")
-  save_plot(p, paste0("sensitivity_ratio_of_rrs_", slug), OUT_DIR, width = 7.5, height = 6)
-  invisible(p)
-}
-ratio_plots <- ratio_main |> group_split(label) |> map(plot_one_condition)
-
-## ===============================================
-#' Method A: ratio of RRs per +0.10 in the share ----
-## ===============================================
-
-# Conditions on the axis with N, ED visits vs inpatient by shape.
-EM_LABELS <- c("Any water intrusion", "Mold / water damage", "Poor moisture rating",
-               "Air intake hazard", "Poor ventilation rating")
-fmt_n <- \(n) format(n, big.mark = ",", scientific = FALSE)
-ratio_a <- ratio_tab |>
-  filter(visit %in% PLOT_VISITS, str_detect(scenario, "^Method A"), label %in% EM_LABELS) |>
-  mutate(visit = factor(visit, levels = PLOT_VISITS),
-         label = factor(label, levels = EM_LABELS)) |>
-  group_by(label) |>
-  mutate(label_n = paste0("**", label, "**<br>(", paste0(visit, " N = ", fmt_n(n_cases),
-                                                          collapse = "<br>"), ")")) |>
-  ungroup() |>
-  mutate(label_n = factor(label_n, levels = unique(label_n[order(label)])))
-if (nrow(ratio_a) > 0) {
-  method_a_plot <- ggplot(ratio_a, aes(estimate, label_n, shape = visit)) +
-    geom_vline(xintercept = 1, linetype = "dashed", colour = "grey40") +
-    geom_pointrange(aes(xmin = lo, xmax = hi),
-                    position = position_dodge(width = 0.6, reverse = TRUE)) +
-    scale_shape_manual(values = VISIT_SHAPES, name = NULL) +
-    scale_y_discrete(limits = rev) +
-    labs(x = expression("Ratio of PM"[2.5]~"rate ratios per +0.10 in the share of assigned schools with the condition"),
-         y = NULL) +
-    theme_pub() +
-    theme(axis.text.y = element_markdown(colour = "black"), legend.position = "bottom") +
-    rr_log_axis(ticks = seq(0.9, 1.1, by = 0.01), minor = 0.005)
-  print(method_a_plot)
-  save_plot(method_a_plot, "sensitivity_method_a_ratio_of_rrs", OUT_DIR, width = 7.5, height = 6)
-}
+# Forest plots are made from these CSVs in 12_make_sensitivity_plots.R

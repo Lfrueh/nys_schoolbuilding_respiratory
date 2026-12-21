@@ -180,7 +180,20 @@ plot_lag <- function(preds, at, at_labels = paste("Exposure =", at),
       # .env$ = the function argument, not the `at` column of the data
       panel = factor(.data$at, levels = .env$at, labels = .env$at_labels)
     )
+  plot_lag_df(d, xlab = xlab, ylab = ylab, ci = ci, title = title,
+              subtitle = subtitle, caption = caption, shapes = shapes)
+}
 
+# plot_lag_df() ----
+# The drawing half of plot_lag(), for a table of lag-specific rate ratios (e.g. read
+# from a results CSV, so a plot can be redrawn without refitting).
+#   d: columns lag, rr, lo, hi, `model` (factor: one line per level) and `panel`
+#      (factor: one panel per level; one level = no panels)
+# Other arguments as in plot_lag().
+plot_lag_df <- function(d, xlab = "Lag (days)", ylab = "Rate ratio", ci = TRUE,
+                        title = NULL, subtitle = NULL, caption = NULL,
+                        shapes = NULL) {
+  n_lines <- nlevels(d$model)
   g <- ggplot2::ggplot(d, ggplot2::aes(lag, rr, colour = model, fill = model)) +
     ggplot2::geom_hline(yintercept = 1, linetype = "dashed",
                         colour = "grey40", linewidth = 0.3)
@@ -190,7 +203,7 @@ plot_lag <- function(preds, at, at_labels = paste("Exposure =", at),
   }
   g <- g + ggplot2::geom_line(linewidth = 0.7)
   if (length(shapes) > 1) {
-    # one shape per line, matched on the prediction names
+    # one shape per line, matched on the line names
     g <- g +
       ggplot2::geom_point(ggplot2::aes(shape = model), size = 2) +
       ggplot2::scale_shape_manual(values = shapes)
@@ -200,14 +213,14 @@ plot_lag <- function(preds, at, at_labels = paste("Exposure =", at),
   }
   g <- g +
     ggplot2::scale_x_continuous(breaks = scales::breaks_width(1)) +
-    ggplot2::scale_colour_manual(values = pub_colors(length(preds))) +
-    ggplot2::scale_fill_manual(values = pub_colors(length(preds))) +
+    ggplot2::scale_colour_manual(values = pub_colors(n_lines)) +
+    ggplot2::scale_fill_manual(values = pub_colors(n_lines)) +
     ggplot2::labs(x = xlab, y = ylab, title = title, subtitle = subtitle,
                   caption = caption) +
     theme_pub()
-  if (length(at) > 1) g <- g + ggplot2::facet_wrap(~ panel)
-  if (length(preds) == 1) g <- g + ggplot2::theme(legend.position = "none")
-  if (length(preds) > 4) {
+  if (nlevels(d$panel) > 1) g <- g + ggplot2::facet_wrap(~ panel)
+  if (n_lines == 1) g <- g + ggplot2::theme(legend.position = "none")
+  if (n_lines > 4) {
     g <- g + ggplot2::guides(colour = ggplot2::guide_legend(ncol = 2),
                              fill = ggplot2::guide_legend(ncol = 2),
                              shape = ggplot2::guide_legend(ncol = 2))

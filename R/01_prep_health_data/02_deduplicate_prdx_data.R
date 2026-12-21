@@ -1,6 +1,7 @@
 #' Take the primary-diagnosis SPARCS files from 01 and deduplicate them so
 #' there is one row per case (case_id = patient + admit date), keeping only
-#' geocoded records with a diagnosis, admitted from 2005 on.
+#' geocoded records with a diagnosis, admitted from 2005 on. Outpatient records
+#' are first restricted to emergency department claims (clm_type_cd "E").
 #' Run after 01_process_data_prdx.R. Needs the encrypted drive mounted.
 #' Output: data/03_clean_deduplicated/<patient type>/{parquet,csv} on the
 #' encrypted drive.
@@ -52,17 +53,30 @@ clean_data <- function(patient_type = c("inpatients", "outpatients")) {
     )]
   }
 
-  clean_file <- function(file, out_parquet, out_csv) {
+  clean_file <- function(file, out_parquet, out_csv, ed_only = FALSE) {
     tryCatch({
       dat <- as.data.table(read_parquet(file, as_data_frame = FALSE))
       file_name_raw <- tools::file_path_sans_ext(basename(file))
+
+      # Outpatient files: keep emergency department claims only (clm_type_cd "E";
+      # the others are "A" ambulatory surgery and "O" other outpatient). Done
+      # before the deduplication below, so a same-day non-ED claim cannot be the
+      # "first row" that stands in for an ED visit. The extract we received is
+      # all "E", so this is a safeguard (n_not_ed should be 0).
+      n_not_ed <- 0L
+      if (ed_only) {
+        n_not_ed <- sum(!dat$clm_type_cd %in% "E")
+        dat <- dat[clm_type_cd %in% "E"]
+      }
 
       # Only the primary diagnosis was kept in 01, so duplicates differ in
       # procedure or payer information we do not use; the first row is kept
       dat_clean <- dat[!duplicated(case_id), .(
         # Visit
         admit_dt, admit_day, admit_hr, disch_dt, USER_disch_yr,
-        emerg_admit_ind, USER_clm_trans_id,
+        # claim type (A/E/I/O) kept so later scripts can check it; emerg_admit_ind
+        # ("Y" = inpatient admitted through the ED) is NA for outpatients
+        clm_type_cd, emerg_admit_ind, USER_clm_trans_id,
         # Hospital
         fac_name, hosp_cnty_cd, fac_id,
         # Patient
@@ -92,9 +106,11 @@ clean_data <- function(patient_type = c("inpatients", "outpatients")) {
              sep = ",", na = "", row.names = FALSE, showProgress = FALSE)
 
       rm(dat, dat_clean)
-      list(success = TRUE, file = file_name_raw, n_rows = n_rows, error = NULL)
+      list(success = TRUE, file = file_name_raw, n_rows = n_rows,
+           n_not_ed = n_not_ed, error = NULL)
     }, error = function(e) {
-      list(success = FALSE, file = basename(file), n_rows = NA, error = e$message)
+      list(success = FALSE, file = basename(file), n_rows = NA,
+           n_not_ed = NA, error = e$message)
     })
   }
 
@@ -110,10 +126,19 @@ clean_data <- function(patient_type = c("inpatients", "outpatients")) {
       library(arrow)
     })
     results <- parLapply(cl, raw_files, clean_file,
-                         out_parquet = out_parquet, out_csv = out_csv)
+                         out_parquet = out_parquet, out_csv = out_csv,
+                         ed_only = patient_type == "outpatients")
   } else {
     results <- lapply(raw_files, clean_file,
-                      out_parquet = out_parquet, out_csv = out_csv)
+                      out_parquet = out_parquet, out_csv = out_csv,
+                      ed_only = patient_type == "outpatients")
+  }
+
+  # Rows removed because they were not ED claims (outpatients only)
+  if (patient_type == "outpatients") {
+    cat("Non-ED outpatient rows removed:",
+        format(sum(vapply(results, \(x) x$n_not_ed %||% 0L, numeric(1)),
+                   na.rm = TRUE), big.mark = ","), "\n")
   }
 
   # A failed file would silently shrink the dataset, so stop instead

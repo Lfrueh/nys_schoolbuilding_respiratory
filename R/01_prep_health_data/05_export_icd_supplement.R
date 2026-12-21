@@ -5,7 +5,7 @@
 #' ICD code lists, so the table lists every code that a prefix captures.
 #' Run after 03_build_icd_categories.R (needs data/health/icd_codes.rds and
 #' inpts_PR_dxfreq.csv). Does not need the encrypted drive.
-#' Output: results/supplement/respiratory_icd_codes.csv
+#' Output: results/data_prep/health/respiratory_icd_codes.csv
 #' ================================================
 
 ## ===============================================
@@ -20,7 +20,7 @@ library(here)
 source(here("R", "00_helper_functions", "resp_icd.R"))
 
 HEALTH_DIR <- here("data", "health")
-OUT_DIR <- here("results", "supplement")
+OUT_DIR <- here("results", "data_prep", "health")
 dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
 
 # Infections other than the upper respiratory ones, combined in the analyses
@@ -100,7 +100,7 @@ cat("Codes classified by prefix but absent from the ICD lists:",
 
 # Checks ----
 # Every group has codes in both versions (ICD-10-CM has no separate codes for
-# some ICD-9 groups, e.g. 5188x respiratory failure is one J96 code)
+# some ICD-9 groups)
 codes |>
   count(respiratory_category, diagnosis_group, icd_version, name = "n_codes") |>
   print(n = Inf)

@@ -1,34 +1,52 @@
 visit,variable,level,n,pct,n_cases
-All visits,count_ventilation_faults,0,523324,76.58538227275322,683321
-All visits,count_ventilation_faults,1,97871,14.322843875718732,683321
-All visits,count_ventilation_faults,2+,62126,9.091773851528052,683321
-All visits,count_water_intrusion,0,355945,52.090452364262184,683321
-All visits,count_water_intrusion,1,153801,22.507869654232785,683321
-All visits,count_water_intrusion,2+,173575,25.40167798150503,683321
-All visits,intake_hazard_any,Present,64288,9.408169805991621,683321
-All visits,moisture_poor,Present,99658,14.58436079090208,683321
-All visits,mold_water_damage,Present,212016,31.027291712094314,683321
-All visits,ventilation_poor_adj,Present,94396,13.814298111722016,683321
-All visits,water_intrusion_any,Present,326294,47.75120331440129,683321
-ED visits,count_ventilation_faults,0,492083,76.6335215106093,642125
-ED visits,count_ventilation_faults,1,91613,14.267159820907144,642125
-ED visits,count_ventilation_faults,2+,58429,9.099318668483551,642125
-ED visits,count_water_intrusion,0,333825,51.98754136655636,642125
-ED visits,count_water_intrusion,1,145282,22.625189799493867,642125
-ED visits,count_water_intrusion,2+,163018,25.387268833949776,642125
-ED visits,intake_hazard_any,Present,60156,9.368269417948218,642125
-ED visits,moisture_poor,Present,93920,14.626435662838233,642125
-ED visits,mold_water_damage,Present,199892,31.129764453961457,642125
-ED visits,ventilation_poor_adj,Present,88592,13.796690675491533,642125
-ED visits,water_intrusion_any,Present,307268,47.851742262020636,642125
-Inpatient,count_ventilation_faults,0,31241,75.83503252742985,41196
-Inpatient,count_ventilation_faults,1,6258,15.190795222837169,41196
-Inpatient,count_ventilation_faults,2+,3697,8.974172249732984,41196
-Inpatient,count_water_intrusion,0,22120,53.6945334498495,41196
-Inpatient,count_water_intrusion,1,8519,20.679192154578114,41196
-Inpatient,count_water_intrusion,2+,10557,25.626274395572384,41196
-Inpatient,intake_hazard_any,Present,4132,10.030100009709681,41196
-Inpatient,moisture_poor,Present,5738,13.928536751140888,41196
-Inpatient,mold_water_damage,Present,12124,29.430041751626373,41196
-Inpatient,ventilation_poor_adj,Present,5804,14.0887464802408,41196
-Inpatient,water_intrusion_any,Present,19026,46.184095543256625,41196
+All visits,count_ventilation_faults,0,521988,76.56297669615827,681776
+All visits,count_ventilation_faults,1,97800,14.3448874703715,681776
+All visits,count_ventilation_faults,2+,61988,9.09213583347023,681776
+All visits,count_water_intrusion,0,355099,52.08440895543404,681776
+All visits,count_water_intrusion,1,153725,22.547728286123302,681776
+All visits,count_water_intrusion,2+,172952,25.367862758442655,681776
+All visits,intake_hazard_any,Present,64140,9.407782028114806,681776
+All visits,moisture_any,Present,370271,54.3097732979747,681776
+All visits,moisture_poor,Present,99502,14.594529581563446,681776
+All visits,mold_water_damage,Present,211255,30.985983666189483,681776
+All visits,vent_defect_any,Present,159788,23.43702330384173,681776
+All visits,ventilation_any,Present,210350,30.853242120579193,681776
+All visits,ventilation_poor_adj,Present,93958,13.78135927342705,681776
+All visits,water_intrusion_any,Present,325616,47.75996808335876,681776
+ED visits,count_ventilation_faults,0,491901,76.61293337071302,642060
+ED visits,count_ventilation_faults,1,91726,14.286203781578045,642060
+ED visits,count_ventilation_faults,2+,58433,9.100862847708937,642060
+ED visits,count_water_intrusion,0,333775,51.985016976606545,642060
+ED visits,count_water_intrusion,1,145491,22.66003177273152,642060
+ED visits,count_water_intrusion,2+,162794,25.354951250661934,642060
+ED visits,intake_hazard_any,Present,60133,9.365635610379092,642060
+ED visits,moisture_any,Present,349506,54.43509952340903,642060
+ED visits,moisture_poor,Present,93952,14.632900351992026,642060
+ED visits,mold_water_damage,Present,199671,31.0984954677133,642060
+ED visits,vent_defect_any,Present,150159,23.387066629286984,642060
+ED visits,ventilation_any,Present,197714,30.793695293274773,642060
+ED visits,ventilation_poor_adj,Present,88381,13.765224433853534,642060
+ED visits,water_intrusion_any,Present,307273,47.85736535526275,642060
+Inpatient,count_ventilation_faults,0,30087,75.75536307785275,39716
+Inpatient,count_ventilation_faults,1,6074,15.293584449592103,39716
+Inpatient,count_ventilation_faults,2+,3555,8.951052472555142,39716
+Inpatient,count_water_intrusion,0,21324,53.691207573773795,39716
+Inpatient,count_water_intrusion,1,8234,20.732198610131938,39716
+Inpatient,count_water_intrusion,2+,10158,25.57659381609427,39716
+Inpatient,intake_hazard_any,Present,4007,10.089132843186626,39716
+Inpatient,moisture_any,Present,20765,52.283714372041494,39716
+Inpatient,moisture_poor,Present,5550,13.974216940275959,39716
+Inpatient,mold_water_damage,Present,11584,29.16708631282103,39716
+Inpatient,vent_defect_any,Present,9629,24.244636922147244,39716
+Inpatient,ventilation_any,Present,12636,31.81589283915802,39716
+Inpatient,ventilation_poor_adj,Present,5577,14.042199617282707,39716
+Inpatient,water_intrusion_any,Present,18343,46.18541645684359,39716
+All visits,year_built_grp,1950-1979,398615,58.46715050104433,681776
+All visits,year_built_grp,1980 or later,50416,7.394804158550609,681776
+All visits,year_built_grp,Before 1950,232745,34.13804534040506,681776
+ED visits,year_built_grp,1950-1979,374193,58.28006728343146,642060
+ED visits,year_built_grp,1980 or later,47801,7.444942840233,642060
+ED visits,year_built_grp,Before 1950,220066,34.274989876335546,642060
+Inpatient,year_built_grp,1950-1979,24422,61.49159029106657,39716
+Inpatient,year_built_grp,1980 or later,2615,6.584248161949844,39716
+Inpatient,year_built_grp,Before 1950,12679,31.924161546983584,39716

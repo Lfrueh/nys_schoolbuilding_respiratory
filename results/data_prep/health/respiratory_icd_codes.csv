@@ -1,0 +1,366 @@
+icd_version,icd_code,sparcs_code,description,respiratory_category,diagnosis_group,analysis_group,asthma_exacerbation
+ICD-10-CM,J20,J20,acute bronchitis,infectious,acute_lri,other infections,FALSE
+ICD-10-CM,J20.0,J200,acute bronchitis due to mycoplasma pneumoniae,infectious,acute_lri,other infections,FALSE
+ICD-10-CM,J20.1,J201,acute bronchitis due to hemophilus influenzae,infectious,acute_lri,other infections,FALSE
+ICD-10-CM,J20.2,J202,acute bronchitis due to streptococcus,infectious,acute_lri,other infections,FALSE
+ICD-10-CM,J20.3,J203,acute bronchitis due to coxsackievirus,infectious,acute_lri,other infections,FALSE
+ICD-10-CM,J20.4,J204,acute bronchitis due to parainfluenza virus,infectious,acute_lri,other infections,FALSE
+ICD-10-CM,J20.5,J205,acute bronchitis due to respiratory syncytial virus,infectious,acute_lri,other infections,FALSE
+ICD-10-CM,J20.6,J206,acute bronchitis due to rhinovirus,infectious,acute_lri,other infections,FALSE
+ICD-10-CM,J20.7,J207,acute bronchitis due to echovirus,infectious,acute_lri,other infections,FALSE
+ICD-10-CM,J20.8,J208,acute bronchitis due to other specified organisms,infectious,acute_lri,other infections,FALSE
+ICD-10-CM,J20.9,J209,"acute bronchitis, unspecified",infectious,acute_lri,other infections,FALSE
+ICD-10-CM,J21,J21,acute bronchiolitis,infectious,acute_lri,other infections,FALSE
+ICD-10-CM,J21.0,J210,acute bronchiolitis due to respiratory syncytial virus,infectious,acute_lri,other infections,FALSE
+ICD-10-CM,J21.1,J211,acute bronchiolitis due to human metapneumovirus,infectious,acute_lri,other infections,FALSE
+ICD-10-CM,J21.8,J218,acute bronchiolitis due to other specified organisms,infectious,acute_lri,other infections,FALSE
+ICD-10-CM,J21.9,J219,"acute bronchiolitis, unspecified",infectious,acute_lri,other infections,FALSE
+ICD-10-CM,J22,J22,unspecified acute lower respiratory infection,infectious,acute_lri,other infections,FALSE
+ICD-9-CM,466,466,Acute bronchitis and bronchiolitis,infectious,acute_lri,other infections,FALSE
+ICD-9-CM,466.0,4660,Acute bronchitis,infectious,acute_lri,other infections,FALSE
+ICD-9-CM,466.1,4661,Acute bronchiolitis,infectious,acute_lri,other infections,FALSE
+ICD-9-CM,466.11,46611,Acute bronchiolitis due to respiratory syncytial virus (RSV),infectious,acute_lri,other infections,FALSE
+ICD-9-CM,466.19,46619,Acute bronchiolitis due to other infectious organisms,infectious,acute_lri,other infections,FALSE
+ICD-10-CM,J00,J00,acute nasopharyngitis [common cold],infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J01,J01,acute sinusitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J01.0,J010,acute maxillary sinusitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J01.00,J0100,"acute maxillary sinusitis, unspecified",infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J01.01,J0101,acute recurrent maxillary sinusitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J01.1,J011,acute frontal sinusitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J01.10,J0110,"acute frontal sinusitis, unspecified",infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J01.11,J0111,acute recurrent frontal sinusitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J01.2,J012,acute ethmoidal sinusitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J01.20,J0120,"acute ethmoidal sinusitis, unspecified",infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J01.21,J0121,acute recurrent ethmoidal sinusitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J01.3,J013,acute sphenoidal sinusitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J01.30,J0130,"acute sphenoidal sinusitis, unspecified",infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J01.31,J0131,acute recurrent sphenoidal sinusitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J01.4,J014,acute pansinusitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J01.40,J0140,"acute pansinusitis, unspecified",infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J01.41,J0141,acute recurrent pansinusitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J01.8,J018,other acute sinusitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J01.80,J0180,other acute sinusitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J01.81,J0181,other acute recurrent sinusitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J01.9,J019,"acute sinusitis, unspecified",infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J01.90,J0190,"acute sinusitis, unspecified",infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J01.91,J0191,"acute recurrent sinusitis, unspecified",infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J02,J02,acute pharyngitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J02.0,J020,streptococcal pharyngitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J02.8,J028,acute pharyngitis due to other specified organisms,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J02.9,J029,"acute pharyngitis, unspecified",infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J03,J03,acute tonsillitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J03.0,J030,streptococcal tonsillitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J03.00,J0300,"acute streptococcal tonsillitis, unspecified",infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J03.01,J0301,acute recurrent streptococcal tonsillitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J03.8,J038,acute tonsillitis due to other specified organisms,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J03.80,J0380,acute tonsillitis due to other specified organisms,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J03.81,J0381,acute recurrent tonsillitis due to other specified organisms,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J03.9,J039,"acute tonsillitis, unspecified",infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J03.90,J0390,"acute tonsillitis, unspecified",infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J03.91,J0391,"acute recurrent tonsillitis, unspecified",infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J04,J04,acute laryngitis and tracheitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J04.0,J040,acute laryngitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J04.1,J041,acute tracheitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J04.10,J0410,acute tracheitis without obstruction,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J04.11,J0411,acute tracheitis with obstruction,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J04.2,J042,acute laryngotracheitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J04.3,J043,"supraglottitis, unspecified",infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J04.30,J0430,"supraglottitis, unspecified, without obstruction",infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J04.31,J0431,"supraglottitis, unspecified, with obstruction",infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J05,J05,acute obstructive laryngitis [croup] and epiglottitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J05.0,J050,acute obstructive laryngitis [croup],infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J05.1,J051,acute epiglottitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J05.10,J0510,acute epiglottitis without obstruction,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J05.11,J0511,acute epiglottitis with obstruction,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J06,J06,acute upper respiratory infections of multiple and unspecified sites,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J06.0,J060,acute laryngopharyngitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J06.9,J069,"acute upper respiratory infection, unspecified",infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,460,460,Acute nasopharyngitis [common cold],infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,461,461,Acute sinusitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,461.0,4610,Acute maxillary sinusitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,461.1,4611,Acute frontal sinusitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,461.2,4612,Acute ethmoidal sinusitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,461.3,4613,Acute sphenoidal sinusitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,461.8,4618,Other acute sinusitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,461.9,4619,"Acute sinusitis, unspecified",infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,462,462,Acute pharyngitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,463,463,Acute tonsillitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,464,464,Acute laryngitis and tracheitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,464.0,4640,Acute laryngitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,464.00,46400,Acute laryngitis without mention of obstruction,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,464.01,46401,Acute laryngitis with obstruction,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,464.1,4641,Acute tracheitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,464.10,46410,Acute tracheitis without mention of obstruction,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,464.11,46411,Acute tracheitis with obstruction,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,464.2,4642,Acute laryngotracheitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,464.20,46420,Acute laryngotracheitis without mention of obstruction,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,464.21,46421,Acute laryngotracheitis with obstruction,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,464.3,4643,Acute epiglottitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,464.30,46430,Acute epiglottitis without mention of obstruction,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,464.31,46431,Acute epiglottitis with obstruction,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,464.4,4644,Croup,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,464.5,4645,"Supraglottitis, unspecified",infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,464.50,46450,"Supraglottitis unspecified, without obstruction",infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,464.51,46451,"Supraglottitis unspecified, with obstruction",infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,465,465,Acute upper respiratory infections of multiple or unspecified sites,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,465.0,4650,Acute laryngopharyngitis,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,465.8,4658,Acute upper respiratory infections of other multiple sites,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-9-CM,465.9,4659,Acute upper respiratory infections of unspecified site,infectious,acute_uri,acute upper respiratory infection,FALSE
+ICD-10-CM,J09,J09,influenza due to certain identified influenza viruses,infectious,influenza,other infections,FALSE
+ICD-10-CM,J09.X,J09X,influenza due to identified novel influenza a virus,infectious,influenza,other infections,FALSE
+ICD-10-CM,J09.X1,J09X1,influenza due to identified novel influenza a virus with pneumonia,infectious,influenza,other infections,FALSE
+ICD-10-CM,J09.X2,J09X2,influenza due to identified novel influenza a virus with other respiratory manifestations,infectious,influenza,other infections,FALSE
+ICD-10-CM,J09.X3,J09X3,influenza due to identified novel influenza a virus with gastrointestinal manifestations,infectious,influenza,other infections,FALSE
+ICD-10-CM,J09.X9,J09X9,influenza due to identified novel influenza a virus with other manifestations,infectious,influenza,other infections,FALSE
+ICD-10-CM,J10,J10,influenza due to other identified influenza virus,infectious,influenza,other infections,FALSE
+ICD-10-CM,J10.0,J100,influenza due to other identified influenza virus with pneumonia,infectious,influenza,other infections,FALSE
+ICD-10-CM,J10.00,J1000,influenza due to other identified influenza virus with unspecified type of pneumonia,infectious,influenza,other infections,FALSE
+ICD-10-CM,J10.01,J1001,influenza due to other identified influenza virus with the same other identified influenza virus pneumonia,infectious,influenza,other infections,FALSE
+ICD-10-CM,J10.08,J1008,influenza due to other identified influenza virus with other specified pneumonia,infectious,influenza,other infections,FALSE
+ICD-10-CM,J10.1,J101,influenza due to other identified influenza virus with other respiratory manifestations,infectious,influenza,other infections,FALSE
+ICD-10-CM,J10.2,J102,influenza due to other identified influenza virus with gastrointestinal manifestations,infectious,influenza,other infections,FALSE
+ICD-10-CM,J10.8,J108,influenza due to other identified influenza virus with other manifestations,infectious,influenza,other infections,FALSE
+ICD-10-CM,J10.81,J1081,influenza due to other identified influenza virus with encephalopathy,infectious,influenza,other infections,FALSE
+ICD-10-CM,J10.82,J1082,influenza due to other identified influenza virus with myocarditis,infectious,influenza,other infections,FALSE
+ICD-10-CM,J10.83,J1083,influenza due to other identified influenza virus with otitis media,infectious,influenza,other infections,FALSE
+ICD-10-CM,J10.89,J1089,influenza due to other identified influenza virus with other manifestations,infectious,influenza,other infections,FALSE
+ICD-10-CM,J11,J11,influenza due to unidentified influenza virus,infectious,influenza,other infections,FALSE
+ICD-10-CM,J11.0,J110,influenza due to unidentified influenza virus with pneumonia,infectious,influenza,other infections,FALSE
+ICD-10-CM,J11.00,J1100,influenza due to unidentified influenza virus with unspecified type of pneumonia,infectious,influenza,other infections,FALSE
+ICD-10-CM,J11.08,J1108,influenza due to unidentified influenza virus with specified pneumonia,infectious,influenza,other infections,FALSE
+ICD-10-CM,J11.1,J111,influenza due to unidentified influenza virus with other respiratory manifestations,infectious,influenza,other infections,FALSE
+ICD-10-CM,J11.2,J112,influenza due to unidentified influenza virus with gastrointestinal manifestations,infectious,influenza,other infections,FALSE
+ICD-10-CM,J11.8,J118,influenza due to unidentified influenza virus with other manifestations,infectious,influenza,other infections,FALSE
+ICD-10-CM,J11.81,J1181,influenza due to unidentified influenza virus with encephalopathy,infectious,influenza,other infections,FALSE
+ICD-10-CM,J11.82,J1182,influenza due to unidentified influenza virus with myocarditis,infectious,influenza,other infections,FALSE
+ICD-10-CM,J11.83,J1183,influenza due to unidentified influenza virus with otitis media,infectious,influenza,other infections,FALSE
+ICD-10-CM,J11.89,J1189,influenza due to unidentified influenza virus with other manifestations,infectious,influenza,other infections,FALSE
+ICD-9-CM,487,487,Influenza,infectious,influenza,other infections,FALSE
+ICD-9-CM,487.0,4870,Influenza with pneumonia,infectious,influenza,other infections,FALSE
+ICD-9-CM,487.1,4871,Influenza with other respiratory manifestations,infectious,influenza,other infections,FALSE
+ICD-9-CM,487.8,4878,Influenza with other manifestations,infectious,influenza,other infections,FALSE
+ICD-9-CM,488,488,Influenza due to certain identified influenza viruses,infectious,influenza,other infections,FALSE
+ICD-9-CM,488.0,4880,Influenza due to identified avian influenza virus,infectious,influenza,other infections,FALSE
+ICD-9-CM,488.01,48801,Influenza due to identified avian influenza virus with pneumonia,infectious,influenza,other infections,FALSE
+ICD-9-CM,488.02,48802,Influenza due to identified avian influenza virus with other respiratory manifestations,infectious,influenza,other infections,FALSE
+ICD-9-CM,488.09,48809,Influenza due to identified avian influenza virus with other manifestations,infectious,influenza,other infections,FALSE
+ICD-9-CM,488.1,4881,Influenza due to identified 2009 H1N1 influenza virus,infectious,influenza,other infections,FALSE
+ICD-9-CM,488.11,48811,Influenza due to identified 2009 H1N1 influenza virus with pneumonia,infectious,influenza,other infections,FALSE
+ICD-9-CM,488.12,48812,Influenza due to identified 2009 H1N1 influenza virus with other respiratory manifestations,infectious,influenza,other infections,FALSE
+ICD-9-CM,488.19,48819,Influenza due to identified 2009 H1N1 influenza virus with other manifestations,infectious,influenza,other infections,FALSE
+ICD-9-CM,488.8,4888,Influenza due to novel influenza A,infectious,influenza,other infections,FALSE
+ICD-9-CM,488.81,48881,Influenza due to identified novel influenza A virus with pneumonia,infectious,influenza,other infections,FALSE
+ICD-9-CM,488.82,48882,Influenza due to identified novel influenza A virus with other respiratory manifestations,infectious,influenza,other infections,FALSE
+ICD-9-CM,488.89,48889,Influenza due to identified novel influenza A virus with other manifestations,infectious,influenza,other infections,FALSE
+ICD-10-CM,J12,J12,"viral pneumonia, not elsewhere classified",infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J12.0,J120,adenoviral pneumonia,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J12.1,J121,respiratory syncytial virus pneumonia,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J12.2,J122,parainfluenza virus pneumonia,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J12.3,J123,human metapneumovirus pneumonia,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J12.8,J128,other viral pneumonia,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J12.81,J1281,pneumonia due to sars-associated coronavirus,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J12.82,J1282,pneumonia due to coronavirus disease 2019,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J12.89,J1289,other viral pneumonia,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J12.9,J129,"viral pneumonia, unspecified",infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J13,J13,pneumonia due to streptococcus pneumoniae,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J14,J14,pneumonia due to hemophilus influenzae,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J15,J15,"bacterial pneumonia, not elsewhere classified",infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J15.0,J150,pneumonia due to klebsiella pneumoniae,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J15.1,J151,pneumonia due to pseudomonas,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J15.2,J152,pneumonia due to staphylococcus,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J15.20,J1520,"pneumonia due to staphylococcus, unspecified",infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J15.21,J1521,pneumonia due to staphylococcus aureus,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J15.211,J15211,pneumonia due to methicillin susceptible staphylococcus aureus,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J15.212,J15212,pneumonia due to methicillin resistant staphylococcus aureus,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J15.29,J1529,pneumonia due to other staphylococcus,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J15.3,J153,"pneumonia due to streptococcus, group b",infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J15.4,J154,pneumonia due to other streptococci,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J15.5,J155,pneumonia due to escherichia coli,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J15.6,J156,pneumonia due to other gram-negative bacteria,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J15.61,J1561,pneumonia due to acinetobacter baumannii,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J15.69,J1569,pneumonia due to other gram-negative bacteria,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J15.7,J157,pneumonia due to mycoplasma pneumoniae,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J15.8,J158,pneumonia due to other specified bacteria,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J15.9,J159,unspecified bacterial pneumonia,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J16,J16,"pneumonia due to other infectious organisms, not elsewhere classified",infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J16.0,J160,chlamydial pneumonia,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J16.8,J168,pneumonia due to other specified infectious organisms,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J17,J17,pneumonia in diseases classified elsewhere,infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J18,J18,"pneumonia, unspecified organism",infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J18.0,J180,"bronchopneumonia, unspecified organism",infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J18.1,J181,"lobar pneumonia, unspecified organism",infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J18.2,J182,"hypostatic pneumonia, unspecified organism",infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J18.8,J188,"other pneumonia, unspecified organism",infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J18.9,J189,"pneumonia, unspecified organism",infectious,pneumonia,other infections,FALSE
+ICD-9-CM,480,480,Viral pneumonia,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,480.0,4800,Pneumonia due to adenovirus,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,480.1,4801,Pneumonia due to respiratory syncytial virus,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,480.2,4802,Pneumonia due to parainfluenza virus,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,480.3,4803,Pneumonia due to SARS-associated coronavirus,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,480.8,4808,Pneumonia due to other virus not elsewhere classified,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,480.9,4809,"Viral pneumonia, unspecified",infectious,pneumonia,other infections,FALSE
+ICD-9-CM,481,481,Pneumococcal pneumonia [Streptococcus pneumoniae pneumonia],infectious,pneumonia,other infections,FALSE
+ICD-9-CM,482,482,Other bacterial pneumonia,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,482.0,4820,Pneumonia due to Klebsiella pneumoniae,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,482.1,4821,Pneumonia due to Pseudomonas,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,482.2,4822,Pneumonia due to Hemophilus influenzae [H. influenzae],infectious,pneumonia,other infections,FALSE
+ICD-9-CM,482.3,4823,Pneumonia due to Streptococcus,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,482.30,48230,"Pneumonia due to Streptococcus, unspecified",infectious,pneumonia,other infections,FALSE
+ICD-9-CM,482.31,48231,"Pneumonia due to Streptococcus, group A",infectious,pneumonia,other infections,FALSE
+ICD-9-CM,482.32,48232,"Pneumonia due to Streptococcus, group B",infectious,pneumonia,other infections,FALSE
+ICD-9-CM,482.39,48239,Pneumonia due to other Streptococcus,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,482.4,4824,Pneumonia due to Staphylococcus,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,482.40,48240,"Pneumonia due to Staphylococcus, unspecified",infectious,pneumonia,other infections,FALSE
+ICD-9-CM,482.41,48241,Methicillin susceptible pneumonia due to Staphylococcus aureus,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,482.42,48242,Methicillin resistant pneumonia due to Staphylococcus aureus,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,482.49,48249,Other Staphylococcus pneumonia,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,482.8,4828,Pneumonia due to other specified bacteria,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,482.81,48281,Pneumonia due to anaerobes,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,482.82,48282,Pneumonia due to escherichia coli [E. coli],infectious,pneumonia,other infections,FALSE
+ICD-9-CM,482.83,48283,Pneumonia due to other gram-negative bacteria,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,482.84,48284,Pneumonia due to Legionnaires' disease,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,482.89,48289,Pneumonia due to other specified bacteria,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,482.9,4829,"Bacterial pneumonia, unspecified",infectious,pneumonia,other infections,FALSE
+ICD-9-CM,483,483,Pneumonia due to other specified organism,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,483.0,4830,Pneumonia due to mycoplasma pneumoniae,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,483.1,4831,Pneumonia due to chlamydia,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,483.8,4838,Pneumonia due to other specified organism,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,484,484,Pneumonia in infectious diseases classified elsewhere,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,484.1,4841,Pneumonia in cytomegalic inclusion disease,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,484.3,4843,Pneumonia in whooping cough,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,484.5,4845,Pneumonia in anthrax,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,484.6,4846,Pneumonia in aspergillosis,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,484.7,4847,Pneumonia in other systemic mycoses,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,484.8,4848,Pneumonia in other infectious diseases classified elsewhere,infectious,pneumonia,other infections,FALSE
+ICD-9-CM,485,485,"Bronchopneumonia, organism unspecified",infectious,pneumonia,other infections,FALSE
+ICD-9-CM,486,486,"Pneumonia, organism unspecified",infectious,pneumonia,other infections,FALSE
+ICD-10-CM,J45,J45,asthma,noninfectious,asthma,asthma,FALSE
+ICD-10-CM,J45.2,J452,mild intermittent asthma,noninfectious,asthma,asthma,FALSE
+ICD-10-CM,J45.20,J4520,"mild intermittent asthma, uncomplicated",noninfectious,asthma,asthma,FALSE
+ICD-10-CM,J45.21,J4521,mild intermittent asthma with (acute) exacerbation,noninfectious,asthma,asthma,TRUE
+ICD-10-CM,J45.22,J4522,mild intermittent asthma with status asthmaticus,noninfectious,asthma,asthma,TRUE
+ICD-10-CM,J45.3,J453,mild persistent asthma,noninfectious,asthma,asthma,FALSE
+ICD-10-CM,J45.30,J4530,"mild persistent asthma, uncomplicated",noninfectious,asthma,asthma,FALSE
+ICD-10-CM,J45.31,J4531,mild persistent asthma with (acute) exacerbation,noninfectious,asthma,asthma,TRUE
+ICD-10-CM,J45.32,J4532,mild persistent asthma with status asthmaticus,noninfectious,asthma,asthma,TRUE
+ICD-10-CM,J45.4,J454,moderate persistent asthma,noninfectious,asthma,asthma,FALSE
+ICD-10-CM,J45.40,J4540,"moderate persistent asthma, uncomplicated",noninfectious,asthma,asthma,FALSE
+ICD-10-CM,J45.41,J4541,moderate persistent asthma with (acute) exacerbation,noninfectious,asthma,asthma,TRUE
+ICD-10-CM,J45.42,J4542,moderate persistent asthma with status asthmaticus,noninfectious,asthma,asthma,TRUE
+ICD-10-CM,J45.5,J455,severe persistent asthma,noninfectious,asthma,asthma,FALSE
+ICD-10-CM,J45.50,J4550,"severe persistent asthma, uncomplicated",noninfectious,asthma,asthma,FALSE
+ICD-10-CM,J45.51,J4551,severe persistent asthma with (acute) exacerbation,noninfectious,asthma,asthma,TRUE
+ICD-10-CM,J45.52,J4552,severe persistent asthma with status asthmaticus,noninfectious,asthma,asthma,TRUE
+ICD-10-CM,J45.9,J459,other and unspecified asthma,noninfectious,asthma,asthma,FALSE
+ICD-10-CM,J45.90,J4590,unspecified asthma,noninfectious,asthma,asthma,FALSE
+ICD-10-CM,J45.901,J45901,unspecified asthma with (acute) exacerbation,noninfectious,asthma,asthma,TRUE
+ICD-10-CM,J45.902,J45902,unspecified asthma with status asthmaticus,noninfectious,asthma,asthma,TRUE
+ICD-10-CM,J45.909,J45909,"unspecified asthma, uncomplicated",noninfectious,asthma,asthma,FALSE
+ICD-10-CM,J45.99,J4599,other asthma,noninfectious,asthma,asthma,FALSE
+ICD-10-CM,J45.990,J45990,exercise induced bronchospasm,noninfectious,asthma,asthma,FALSE
+ICD-10-CM,J45.991,J45991,cough variant asthma,noninfectious,asthma,asthma,FALSE
+ICD-10-CM,J45.998,J45998,other asthma,noninfectious,asthma,asthma,FALSE
+ICD-9-CM,493,493,Asthma,noninfectious,asthma,asthma,FALSE
+ICD-9-CM,493.0,4930,Extrinsic asthma,noninfectious,asthma,asthma,FALSE
+ICD-9-CM,493.00,49300,"Extrinsic asthma, unspecified",noninfectious,asthma,asthma,FALSE
+ICD-9-CM,493.01,49301,Extrinsic asthma with status asthmaticus,noninfectious,asthma,asthma,TRUE
+ICD-9-CM,493.02,49302,Extrinsic asthma with (acute) exacerbation,noninfectious,asthma,asthma,TRUE
+ICD-9-CM,493.1,4931,Intrinsic asthma,noninfectious,asthma,asthma,FALSE
+ICD-9-CM,493.10,49310,"Intrinsic asthma, unspecified",noninfectious,asthma,asthma,FALSE
+ICD-9-CM,493.11,49311,Intrinsic asthma with status asthmaticus,noninfectious,asthma,asthma,TRUE
+ICD-9-CM,493.12,49312,Intrinsic asthma with (acute) exacerbation,noninfectious,asthma,asthma,TRUE
+ICD-9-CM,493.2,4932,Chronic obstructive asthma,noninfectious,asthma,asthma,FALSE
+ICD-9-CM,493.20,49320,"Chronic obstructive asthma, unspecified",noninfectious,asthma,asthma,FALSE
+ICD-9-CM,493.21,49321,Chronic obstructive asthma with status asthmaticus,noninfectious,asthma,asthma,TRUE
+ICD-9-CM,493.22,49322,Chronic obstructive asthma with (acute) exacerbation,noninfectious,asthma,asthma,TRUE
+ICD-9-CM,493.8,4938,Other forms of asthma,noninfectious,asthma,asthma,FALSE
+ICD-9-CM,493.81,49381,Exercise induced bronchospasm,noninfectious,asthma,asthma,FALSE
+ICD-9-CM,493.82,49382,Cough variant asthma,noninfectious,asthma,asthma,FALSE
+ICD-9-CM,493.9,4939,"Asthma, unspecified",noninfectious,asthma,asthma,FALSE
+ICD-9-CM,493.90,49390,"Asthma, unspecified type, unspecified",noninfectious,asthma,asthma,FALSE
+ICD-9-CM,493.91,49391,"Asthma, unspecified type, with status asthmaticus",noninfectious,asthma,asthma,TRUE
+ICD-9-CM,493.92,49392,"Asthma, unspecified type, with (acute) exacerbation",noninfectious,asthma,asthma,TRUE
+ICD-10-CM,J30,J30,vasomotor and allergic rhinitis,noninfectious,rhinitis,(all respiratory only),FALSE
+ICD-10-CM,J30.0,J300,vasomotor rhinitis,noninfectious,rhinitis,(all respiratory only),FALSE
+ICD-10-CM,J30.1,J301,allergic rhinitis due to pollen,noninfectious,rhinitis,(all respiratory only),FALSE
+ICD-10-CM,J30.2,J302,other seasonal allergic rhinitis,noninfectious,rhinitis,(all respiratory only),FALSE
+ICD-10-CM,J30.5,J305,allergic rhinitis due to food,noninfectious,rhinitis,(all respiratory only),FALSE
+ICD-10-CM,J30.8,J308,other allergic rhinitis,noninfectious,rhinitis,(all respiratory only),FALSE
+ICD-10-CM,J30.81,J3081,allergic rhinitis due to animal (cat) (dog) hair and dander,noninfectious,rhinitis,(all respiratory only),FALSE
+ICD-10-CM,J30.89,J3089,other allergic rhinitis,noninfectious,rhinitis,(all respiratory only),FALSE
+ICD-10-CM,J30.9,J309,"allergic rhinitis, unspecified",noninfectious,rhinitis,(all respiratory only),FALSE
+ICD-10-CM,J31,J31,"chronic rhinitis, nasopharyngitis and pharyngitis",noninfectious,rhinitis,(all respiratory only),FALSE
+ICD-10-CM,J31.0,J310,chronic rhinitis,noninfectious,rhinitis,(all respiratory only),FALSE
+ICD-10-CM,J31.1,J311,chronic nasopharyngitis,noninfectious,rhinitis,(all respiratory only),FALSE
+ICD-10-CM,J31.2,J312,chronic pharyngitis,noninfectious,rhinitis,(all respiratory only),FALSE
+ICD-9-CM,472,472,Chronic pharyngitis and nasopharyngitis,noninfectious,rhinitis,(all respiratory only),FALSE
+ICD-9-CM,472.0,4720,Chronic rhinitis,noninfectious,rhinitis,(all respiratory only),FALSE
+ICD-9-CM,472.1,4721,Chronic pharyngitis,noninfectious,rhinitis,(all respiratory only),FALSE
+ICD-9-CM,472.2,4722,Chronic nasopharyngitis,noninfectious,rhinitis,(all respiratory only),FALSE
+ICD-9-CM,477,477,Allergic rhinitis,noninfectious,rhinitis,(all respiratory only),FALSE
+ICD-9-CM,477.0,4770,Allergic rhinitis due to pollen,noninfectious,rhinitis,(all respiratory only),FALSE
+ICD-9-CM,477.1,4771,Allergic rhinitis due to food,noninfectious,rhinitis,(all respiratory only),FALSE
+ICD-9-CM,477.2,4772,Allergic rhinitis due to animal (cat) (dog) hair and dander,noninfectious,rhinitis,(all respiratory only),FALSE
+ICD-9-CM,477.8,4778,Allergic rhinitis due to other allergen,noninfectious,rhinitis,(all respiratory only),FALSE
+ICD-9-CM,477.9,4779,"Allergic rhinitis, cause unspecified",noninfectious,rhinitis,(all respiratory only),FALSE
+ICD-10-CM,J40,J40,"bronchitis, not specified as acute or chronic",unspecified,bronchitis_nos,other infections,FALSE
+ICD-9-CM,490,490,"Bronchitis, not specified as acute or chronic",unspecified,bronchitis_nos,other infections,FALSE
+ICD-10-CM,J96,J96,"respiratory failure, not elsewhere classified",unspecified,resp_failure,(all respiratory only),FALSE
+ICD-10-CM,J96.0,J960,acute respiratory failure,unspecified,resp_failure,(all respiratory only),FALSE
+ICD-10-CM,J96.00,J9600,"acute respiratory failure, unspecified whether with hypoxia or hypercapnia",unspecified,resp_failure,(all respiratory only),FALSE
+ICD-10-CM,J96.01,J9601,acute respiratory failure with hypoxia,unspecified,resp_failure,(all respiratory only),FALSE
+ICD-10-CM,J96.02,J9602,acute respiratory failure with hypercapnia,unspecified,resp_failure,(all respiratory only),FALSE
+ICD-10-CM,J96.1,J961,chronic respiratory failure,unspecified,resp_failure,(all respiratory only),FALSE
+ICD-10-CM,J96.10,J9610,"chronic respiratory failure, unspecified whether with hypoxia or hypercapnia",unspecified,resp_failure,(all respiratory only),FALSE
+ICD-10-CM,J96.11,J9611,chronic respiratory failure with hypoxia,unspecified,resp_failure,(all respiratory only),FALSE
+ICD-10-CM,J96.12,J9612,chronic respiratory failure with hypercapnia,unspecified,resp_failure,(all respiratory only),FALSE
+ICD-10-CM,J96.2,J962,acute and chronic respiratory failure,unspecified,resp_failure,(all respiratory only),FALSE
+ICD-10-CM,J96.20,J9620,"acute and chronic respiratory failure, unspecified whether with hypoxia or hypercapnia",unspecified,resp_failure,(all respiratory only),FALSE
+ICD-10-CM,J96.21,J9621,acute and chronic respiratory failure with hypoxia,unspecified,resp_failure,(all respiratory only),FALSE
+ICD-10-CM,J96.22,J9622,acute and chronic respiratory failure with hypercapnia,unspecified,resp_failure,(all respiratory only),FALSE
+ICD-10-CM,J96.9,J969,"respiratory failure, unspecified",unspecified,resp_failure,(all respiratory only),FALSE
+ICD-10-CM,J96.90,J9690,"respiratory failure, unspecified, unspecified whether with hypoxia or hypercapnia",unspecified,resp_failure,(all respiratory only),FALSE
+ICD-10-CM,J96.91,J9691,"respiratory failure, unspecified with hypoxia",unspecified,resp_failure,(all respiratory only),FALSE
+ICD-10-CM,J96.92,J9692,"respiratory failure, unspecified with hypercapnia",unspecified,resp_failure,(all respiratory only),FALSE
+ICD-9-CM,518.81,51881,Acute respiratory failure,unspecified,resp_failure,(all respiratory only),FALSE
+ICD-9-CM,518.83,51883,Chronic respiratory failure,unspecified,resp_failure,(all respiratory only),FALSE
+ICD-9-CM,518.84,51884,Acute and chronic respiratory failure,unspecified,resp_failure,(all respiratory only),FALSE
+ICD-10-CM,R05,R05,cough,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R05.1,R051,acute cough,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R05.2,R052,subacute cough,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R05.3,R053,chronic cough,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R05.4,R054,cough syncope,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R05.8,R058,other specified cough,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R05.9,R059,"cough, unspecified",unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R06,R06,abnormalities of breathing,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R06.0,R060,dyspnea,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R06.00,R0600,"dyspnea, unspecified",unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R06.01,R0601,orthopnea,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R06.02,R0602,shortness of breath,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R06.03,R0603,acute respiratory distress,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R06.09,R0609,other forms of dyspnea,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R06.1,R061,stridor,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R06.2,R062,wheezing,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R06.3,R063,periodic breathing,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R06.4,R064,hyperventilation,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R06.5,R065,mouth breathing,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R06.6,R066,hiccough,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R06.7,R067,sneezing,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R06.8,R068,other abnormalities of breathing,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R06.81,R0681,"apnea, not elsewhere classified",unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R06.82,R0682,"tachypnea, not elsewhere classified",unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R06.83,R0683,snoring,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R06.89,R0689,other abnormalities of breathing,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-10-CM,R06.9,R069,unspecified abnormalities of breathing,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-9-CM,786.0,7860,Dyspnea and respiratory abnormalities,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-9-CM,786.00,78600,"Respiratory abnormality, unspecified",unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-9-CM,786.01,78601,Hyperventilation,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-9-CM,786.02,78602,Orthopnea,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-9-CM,786.03,78603,Apnea,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-9-CM,786.04,78604,Cheyne-Stokes respiration,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-9-CM,786.05,78605,Shortness of breath,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-9-CM,786.06,78606,Tachypnea,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-9-CM,786.07,78607,Wheezing,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-9-CM,786.09,78609,Other respiratory abnormalities,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-9-CM,786.1,7861,Stridor,unspecified,resp_symptoms,(all respiratory only),FALSE
+ICD-9-CM,786.2,7862,Cough,unspecified,resp_symptoms,(all respiratory only),FALSE

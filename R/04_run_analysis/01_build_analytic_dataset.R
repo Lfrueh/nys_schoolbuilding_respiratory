@@ -51,15 +51,16 @@ EXPOSURES <- c(
 )
 LAGS <- 0:14
 
-# Years of the exposure dataset to (re)build. Any subset works, e.g. 2017
-# alone: other years' files are left as they are. integer(0) skips the build
-# (the existing dataset is then only checked, and the exclusions at the end
-# still run). Use 2005:2019 only to rebuild from the CCO.
-YEARS <- integer(0)
+# Years of the exposure dataset to (re)build; the default rebuilds everything
+# from the CCO. Any subset works, e.g. 2017 alone: other years' files are left as
+# they are. integer(0) skips the build (the existing dataset is then only
+# checked, and the exclusions at the end still run). Note that the exclusion
+# step moves the unfiltered data to *_pre_exclusions and stops if that folder
+# already exists, so delete or move old ones before a full rerun.
+YEARS <- 2005:2019
 
-# Years of the building quality dataset to (re)build; integer(0) skips it
-# (as for YEARS)
-BCS_YEARS <- integer(0)
+# Years of the building quality dataset to (re)build (as for YEARS)
+BCS_YEARS <- 2005:2019
 
 # Building quality by assignment method: cell-level values (block group x age
 # x school year) made by 09_create_final_analytic_variables.R, one folder per
@@ -99,6 +100,12 @@ BCS_REQUIRED_METHOD <- "D"
 BCS_REQUIRED_VARS <- c("water_intrusion_any", "mold_water_damage", "moisture_poor",
                        "intake_hazard_any", "ventilation_poor_adj",
                        "count_water_intrusion", "count_ventilation_faults")
+
+# Respiratory groups that are not outcomes of this study. Respiratory failure
+# (J96; 518.81, 518.83, 518.84) is no longer in resp_icd_prefixes(), but data built
+# before that change still carry it, so those visits are left out here (they count
+# with the visits without a respiratory primary diagnosis).
+EXCLUDED_RESP_GROUPS <- "resp_failure"
 
 # A visit belongs to the school year that ends the following June when it is
 # in September or later; July and August count with the year just ended.
@@ -146,7 +153,7 @@ count_step <- function(ds, step) {
 }
 
 ds_years <- cco |> filter(year %in% STUDY_YEARS)
-ds_resp <- ds_years |> filter(!is.na(resp_icd_cat))
+ds_resp <- ds_years |> filter(!is.na(resp_icd_cat), !resp_group %in% EXCLUDED_RESP_GROUPS)
 ds_geoid <- ds_resp |> filter(!is.na(bg_id) & grepl(GEOID_REGEX, bg_id))
 ds_non_nyc <- ds_geoid |> filter(nyc == 0)
 
@@ -187,6 +194,7 @@ build_month <- function(yr, month) {
   # for geographic filtering later.
   rows <- open_dataset(CCO_PATH) |>
     filter(year == yr, nyc == 0, !is.na(resp_icd_cat),
+           !resp_group %in% EXCLUDED_RESP_GROUPS,
            !is.na(bg_id) & grepl(GEOID_REGEX, bg_id),   # drop faulty GEOIDs
            ccdate >= first_day, ccdate <= last_day) |>
     mutate(county_fips = substr(bg_id, 3, 5))
@@ -283,11 +291,7 @@ case_count_summary <- analytic |>
   collect() |>
   arrange(year, resp_icd_cat)
 
-case_count_summary |>
-  group_by(year) |>
-  mutate(total_visits = sum(n)) |>
-  ggplot() + 
-  geom_line(aes(x = year, y = n, color = resp_icd_cat))
+print(case_count_summary, n = Inf)
 
 
 ## ===============================================
@@ -311,6 +315,7 @@ build_bcs_month <- function(yr, month) {
 
   rows <- open_dataset(CCO_PATH) |>
     filter(year == yr, nyc == 0, !is.na(resp_icd_cat),
+           !resp_group %in% EXCLUDED_RESP_GROUPS,
            !is.na(bg_id) & grepl(GEOID_REGEX, bg_id),   # drop faulty GEOIDs
            ccdate >= first_day, ccdate <= last_day) |>
     mutate(age = as.integer(age), sch_yr_end = as.integer(sch_yr))
@@ -422,6 +427,45 @@ count_cases_rows <- function(ds) {
 
 aim2_in <- open_dataset(OUT_PATH)
 
+# Why a school has no building condition ----
+# For the matched sets dropped for a missing building condition: no school was
+# assigned to the case's block group x age x school year (no candidate school),
+# a school was assigned but has no building record in any survey wave, or the
+# school has a record but a required condition is missing. Uses the method D
+# crosswalk and the school-level building values (both made by
+# R/03_prep_school_data/, in the project's data folder). The cell-level version
+# of this check is printed by 09_create_final_analytic_variables.R.
+xw_required <- open_dataset(here("data", "crosswalks", BCS_REQUIRED_METHOD)) |>
+  select(bg_id, age, sch_yr_end, ncessch) |>
+  collect() |>
+  as_tibble() |>
+  mutate(age = as.integer(age), sch_yr_end = as.integer(sch_yr_end))
+schools_with_bcs <- readRDS(here("data", "analytic_vars", "school_year_values.rds")) |>
+  distinct(ncessch) |>
+  pull(ncessch)
+
+building_reasons <- function(ids, yr) {
+  if (!length(ids)) {
+    return(tibble(no_school = 0L, school_no_record = 0L, record_cond_missing = 0L))
+  }
+  cases <- open_dataset(BCS_OUT_PATH) |>
+    filter(bcs_method == BCS_REQUIRED_METHOD, year == yr, case == 1,
+           stratum_id %in% ids) |>
+    select(stratum_id, bg_id, age, ccdate) |>
+    collect() |>
+    as_tibble() |>
+    mutate(age = as.integer(age),
+           # visits from September on belong to the school year ending next June
+           sch_yr_end = pmin(lubridate::year(ccdate) +
+                               as.integer(lubridate::month(ccdate) >= SCHOOL_YEAR_START_MONTH),
+                             BCS_MAX_SCHOOL_YEAR)) |>
+    left_join(xw_required, by = c("bg_id", "age", "sch_yr_end"))
+  tibble(no_school = sum(is.na(cases$ncessch)),
+         school_no_record = sum(!is.na(cases$ncessch) & !cases$ncessch %in% schools_with_bcs),
+         record_cond_missing = sum(!is.na(cases$ncessch) & cases$ncessch %in% schools_with_bcs))
+}
+
+
 drop_log <- map(STUDY_YEARS, \(yr) {
   d_yr <- aim2_in |> filter(year == yr)
   any_ids <- d_yr |> filter(!!any_missing(REQUIRED_COLS)) |>
@@ -434,6 +478,7 @@ drop_log <- map(STUDY_YEARS, \(yr) {
     filter(!!any_missing(BCS_REQUIRED_VARS)) |>
     distinct(stratum_id) |> collect() |> pull(stratum_id)
   all_ids <- union(any_ids, bcs_ids)
+  bcs_reasons <- building_reasons(bcs_ids, yr)
   before <- count_cases_rows(d_yr)
   count_ids <- \(ids) if (length(ids)) {
     count_cases_rows(filter(d_yr, stratum_id %in% ids))
@@ -448,6 +493,7 @@ drop_log <- map(STUDY_YEARS, \(yr) {
                     sets_exposure = length(any_ids),
                     of_which_lag0 = length(lag0_ids),
                     sets_building_only = length(setdiff(bcs_ids, any_ids)),
+                    bcs_reasons,
                     cases_before = before$n_cases, rows_before = before$n_rows,
                     cases_dropped = dropped$n_cases, rows_dropped = dropped$n_rows,
                     cases_dropped_exposure = dropped_expo$n_cases)
@@ -538,6 +584,13 @@ writeLines(c(
          fmt(drop_counts$sets_exposure), " missing exposure, ",
          fmt(drop_counts$of_which_lag0), " of them at lag 0; ",
          fmt(drop_counts$sets_building_only), " missing a building condition only), ",
-         fmt(drop_counts$cases_dropped), " cases, ", fmt(drop_counts$rows_dropped), " rows")
+         fmt(drop_counts$cases_dropped), " cases, ", fmt(drop_counts$rows_dropped), " rows"),
+  "",
+  "Cases dropped for a missing building condition, by reason (this run; zero if already applied):",
+  paste0("  No assigned school (no candidate school): ", fmt(sum(drop_counts$no_school))),
+  paste0("  School assigned, no building record in any survey wave: ",
+         fmt(sum(drop_counts$school_no_record))),
+  paste0("  School with a building record, a required condition missing: ",
+         fmt(sum(drop_counts$record_cond_missing)))
 ), EXCLUSIONS_PATH)
 cat(readLines(EXCLUSIONS_PATH), sep = "\n")

@@ -9,9 +9,12 @@ confirm); see "To confirm" at the end.*
 
 We used the New York State Statewide Planning and Research Cooperative System
 (SPARCS) for 2005-2019, which records every hospital inpatient stay and
-hospital-based outpatient visit in the state (outpatient visits include
-emergency department and ambulatory surgery visits). We used the inpatient and
-outpatient files separately and combined them at the end. Each record carries
+hospital-based outpatient visit in the state. The outpatient file we received
+contains emergency department (ED) claims only (claim type `clm_type_cd` = "E"
+on every record in every year; ambulatory surgery and other outpatient claims
+are not in it), so outpatient records are ED visits. The processing keeps only
+ED claims as a safeguard. We used the inpatient and outpatient files separately
+and combined them at the end. Each record carries
 the patient's unique identifier (`upide`), admission date, age in years,
 diagnosis codes (ICD-9-CM for visits through September 2015 and ICD-10-CM
 from October 2015 on, with the version recorded for each code), and the census
@@ -113,13 +116,14 @@ York City residence, missing exposure) are documented separately in
 
 - **Geocoding.** Who assigned the block group (SPARCS, or the data provider),
   and with what vintage of census boundaries.
-- **Outpatient file contents.** The text says outpatient visits include
-  emergency department and ambulatory surgery visits (as in the EDA report);
-  check that this matches the files you received.
+- **Outpatient file contents.** Checked: `clm_type_cd` is "E" on every row of
+  the processed outpatient file (counts by year), so it is ED only.
 - **Duplicates across files.** Step 5 notes that inpatient stays admitted
   through the emergency department can be in both files. The deduplication was
   done within each file only, so such a stay would appear once as an inpatient
-  and once as an outpatient visit. Decide whether to deduplicate across files.
+  and once as an ED visit. We analyze ED visits and inpatient stays separately
+  and say so in the manuscript. The inpatient file's `emerg_admit_ind` ("Y" =
+  admitted through the ED) flags these stays if they ever need to be separated.
 - **Broad symptom codes.** ICD-9-CM 786.0 includes more than dyspnea and
   wheezing (for example 786.01 hyperventilation, 786.03 apnea, 786.04
   Cheyne-Stokes respiration); these fall in "respiratory symptoms".

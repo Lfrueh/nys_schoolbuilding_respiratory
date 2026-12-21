@@ -20,6 +20,11 @@ source(here("R", "00_helper_functions", "sparcs_paths.R"))
 
 LF_PATH <- sparcs_path("lf-dissertation-data")
 
+# Raw daily exposure predictions by block group (in the data-preparation project
+# folder on the encrypted drive, not in lf-dissertation-data)
+RAW_EXPO_PATH <- sparcs_path("prepare-CCO-dataset", "data", "01_raw",
+                             "environmental_exposures", "predictions.parquet")
+
 MAXLAG <- 14
 
 # Exposure files are in centikelvin (K x 100), so degrees Celsius are
@@ -55,9 +60,7 @@ out_root <- file.path(LF_PATH, "env-exposures",
 # Only the needed columns and dates are read, so the full 85-million-row file
 # is never held in memory. The date column can be text or a real date, so the
 # filter values are matched to its type.
-exposures_ds <- open_dataset(file.path(
-  CCO_PATH, "data", "01_raw", "environmental_exposures", "predictions.parquet"
-))
+exposures_ds <- open_dataset(RAW_EXPO_PATH)
 date_is_text <- grepl("string", exposures_ds$schema$GetFieldByName("date")$type$ToString())
 
 read_window <- function(from, to) {

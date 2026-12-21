@@ -60,9 +60,11 @@ build_cco_year <- function(yr) {
   # Year is in the id so strata stay unique when the years are combined
   health_yr[, stratum_id := paste0(year, "_", nyc, "_", icd_cat, "_", .I)]
 
+  # School level bands, the same as AGE_BANDS in analysis_run.R: elementary
+  # (5-10), middle (11-13), high (14-17)
   health_yr[, age_cat := fcase(
-    as.numeric(age) >= 5 & as.numeric(age) <= 9, 1L,
-    as.numeric(age) >= 10 & as.numeric(age) <= 13, 2L,
+    as.numeric(age) >= 5 & as.numeric(age) <= 10, 1L,
+    as.numeric(age) >= 11 & as.numeric(age) <= 13, 2L,
     as.numeric(age) >= 14 & as.numeric(age) <= 17, 3L,
     default = NA_integer_
   )]

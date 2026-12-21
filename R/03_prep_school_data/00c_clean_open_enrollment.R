@@ -4,7 +4,7 @@
 #' require students to attend their zoned school (N) are the ones where the
 #' crosswalk assignment is most likely to be right.
 #' Needs internet (district directory from the Education Data Portal); run any
-#' time after 00_pull_ccd.R.
+#' time after 00_get_federal_school_data.R.
 #' Output: data/ccd/district_open_enrollment.rds (one row per CCD district and
 #' school year) and results/data_prep/school_crosswalks/open_enrollment_*.csv.
 #' ================================================
@@ -21,7 +21,7 @@ library(here)
 source(here("R", "00_helper_functions", "ccd_pull.R"))
 source(here("R", "00_helper_functions", "open_enrollment.R"))
 
-# Same convention as 00_pull_ccd.R: portal year = fall year, sch_yr_end + 1
+# Same convention as 00_get_federal_school_data.R: portal year = fall year, sch_yr_end + 1
 SCH_YR_END <- 2005:2020
 PORTAL_YEARS <- SCH_YR_END - 1
 FIPS <- 36

@@ -2,7 +2,7 @@
 #' year: the schools of the serving district that enroll the grade, with
 #' distance to the BG population-weighted centroid. Shared input of all four
 #' assignment methods.
-#' Run after 00_pull_ccd.R, 01_prep_geography.R and 02_assign_districts.R.
+#' Run after 00_get_federal_school_data.R, 01_prep_geography.R and 02_assign_districts.R.
 #' Output: data/candidates/ (parquet, partitioned by sch_yr_end) and
 #' results/data_prep/school_crosswalks/candidates_summary.csv.
 #' ================================================

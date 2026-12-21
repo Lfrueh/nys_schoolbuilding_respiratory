@@ -31,12 +31,12 @@ dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
 
 # Data ----
 ## Cases and controls with exposures ----
-# Only the columns the models need are read (PM2.5 and minimum temperature,
-# all lags)
+# Only the columns the models need are read (PM2.5, mean temperature for the
+# PM2.5 adjustment, and minimum temperature for the temperature models; all lags)
 expo <- open_dataset(AIM2_PATH) |>
   select(stratum_id, case, ccdate, bg_id, county_fips,
          resp_icd_cat, resp_group, asthma_exacerbation, inpt,
-         starts_with("pm25"), starts_with("temp_min")) |>
+         starts_with("pm25"), starts_with("temp_mean"), starts_with("temp_min")) |>
   collect() |>
   mutate(summer_months = as.integer(lubridate::month(ccdate) %in% c(7, 8)))
 
@@ -236,7 +236,7 @@ dx_groups <- list(
   "Upper respiratory infection" = "acute_uri",
   "Lower respiratory infection" = c("acute_lri", "pneumonia", "bronchitis_nos"),
   "Influenza"                   = "influenza",
-  "Other (symptoms, failure)"   = c("resp_symptoms", "resp_failure")
+  "Respiratory symptoms"        = "resp_symptoms"
 )
 
 # Strata fitted: the diagnosis groups, then ED visits and inpatient stays (all
@@ -351,192 +351,3 @@ pm_final_rr <- rr_per(pm_final, PM_REF, PM_PER)
 pm_final_rr
 
 write_csv(pm_final_rr, file.path(OUT_DIR, "PM_primary_final_rr.csv"))
-
-## ===============================================
-#' Temperature, daily minimum (lags 0-14) ----
-## ===============================================
-
-# The temperature-response is expected to be U-shaped (cold and heat both raise
-# risk), usually well described by a natural spline with 3 df, so a linear
-# exposure-response is not considered. The main analysis does not adjust for
-# PM2.5; adjusting for it is a sensitivity analysis for later. The rows are
-# not trimmed (splines are flexible enough not to be driven by the extremes).
-temp_lag_cols <- paste0("temp_min_lag", 0:14)
-
-TEMP_XLAB <- "Daily minimum temperature (°C)"
-
-## Step 1: number of knots (df) ----
-# A natural spline with df degrees of freedom has df - 1 interior knots, put at
-# evenly spaced quantiles of temperature by default. So the number of knots is
-# chosen first, by comparing 2-4 df (1-3 knots) across every lag-response, and
-# their placement is searched in step 2. Lag-responses: as for PM2.5 plus
-# splines with knots evenly spaced on the log scale of lag (more flexibility at
-# the short lags), and a separate effect per lag ("integer"). "integer" with a
-# 3 df exposure-response gives 45 terms, so it is slow.
-temp_df_specs <- list(
-  ns2 = list(fun = "ns", df = 2),
-  ns3 = list(fun = "ns", df = 3),
-  ns4 = list(fun = "ns", df = 4),
-  ns5 = list(fun = "ns", df = 5)
-)
-temp_lag_specs <- list(
-  const = list(fun = "strata", df = 1),
-  lin = list(fun = "lin"),
-  ns2 = list(fun = "ns", df = 2),
-  ns3 = list(fun = "ns", df = 3),
-  ns4 = list(fun = "ns", df = 4),
-  log3 = list(fun = "ns", knots = dlnm::logknots(14, 3)),
-  log4 = list(fun = "ns", knots = dlnm::logknots(14, 4)),
-  integer = list(fun = "integer")
-)
-
-temp_grid_df <- fit_cb_grid(expo_temp, temp_lag_cols, temp_df_specs, temp_lag_specs)
-temp_grid_df
-
-write_csv(temp_grid_df, file.path(OUT_DIR, "temp_df_comparison.csv"))
-
-## Step 2: knot placement ----
-# Edit after reading temp_grid_df: the df to keep (so TEMP_DF - 1 knots) and the
-# lag-response held fixed during the search.
-
-# Using 4df and ns2 for lag, based on minimizing dBIC.
-TEMP_DF <- 4
-TEMP_LAG_SEARCH <- "ns2"
-
-# Every placement of the TEMP_DF - 1 knots on a grid between the 5th and 95th
-# percentile of temperature, at least 5 degrees apart and with at least 5% of
-# the rows between neighboring knots, fit as a natural spline with those knots.
-# Read the table and plot (a dip = the data locate a knot there; a flat line =
-# they do not). The knots are chosen from the data, so the AIC gain over the
-# default quantile knots is optimistic. Each candidate is one fit on all rows:
-# raise `by` if it is too slow (1 degree for one knot, 2 otherwise).
-temp_knots <- search_knots(
-  expo_temp, temp_lag_cols, temp_lag_specs[[TEMP_LAG_SEARCH]],
-  n_knots = TEMP_DF - 1, by = if (TEMP_DF - 1 == 1) 1 else 2, min_gap = 5,
-  type = "ns"
-)
-temp_knots
-
-# (3 knots can't be drawn: read the table)
-if (TEMP_DF - 1 <= 2) {
-  save_plot(plot_knot_search(temp_knots), "temp_knot_search", OUT_DIR)
-}
-
-write_csv(temp_knots, file.path(OUT_DIR, "temp_knot_search.csv"))
-
-## Step 3: compare placement and lag-response shapes ----
-# The best placement (ns_knots) against the default quantile knots at the same
-# df, across every lag-response. Prefer the default if AIC is within about 2.
-temp_var_specs <- c(
-  temp_df_specs,
-  list(ns_knots = knot_spec(temp_knots$knots[1], type = "ns"))
-)
-
-temp_grid <- fit_cb_grid(expo_temp, temp_lag_cols,
-                         temp_var_specs[c(paste0("ns", TEMP_DF), "ns_knots")],
-                         temp_lag_specs)
-temp_grid
-
-write_csv(temp_grid, file.path(OUT_DIR, "temp_model_comparison.csv"))
-
-## Step 4: reference temperature and figures ----
-# Edit these after reading temp_grid: "ns_knots" (searched placement) or
-# "ns2" / "ns3" / "ns4" (default quantile knots).
-TEMP_ER <- "ns_knots"
-TEMP_LAG <- "ns4"
-
-# Lag-responses compared in the lag figure (names from temp_lag_specs)
-TEMP_LAG_COMPARE <- c("lin", "ns3", "ns4", "integer")
-
-# Predictions stay within the 1st to 99th percentile (the tails are thin); the
-# rows themselves are not trimmed because the cold and hot ends are the point
-temp_range <- unname(quantile(expo_temp$temp_min_lag0, c(0.01, 0.99), na.rm = TRUE))
-
-### Reference: minimum-risk temperature ----
-# A U-shaped curve has no natural reference, so the rate ratios are measured
-# against the temperature where cumulative risk is lowest within the
-# prediction range.
-temp_fit <- fit_cb(expo_temp, temp_lag_cols, temp_var_specs[[TEMP_ER]],
-                   temp_lag_specs[[TEMP_LAG]])
-TEMP_MMT <- min_risk_value(temp_fit, temp_range)
-TEMP_MMT
-
-# Cold and hot points for the lag curves and the headline RRs: 5th and 95th
-# percentile of lag 0 temperature
-temp_pts <- round(unname(quantile(expo_temp$temp_min_lag0, c(0.05, 0.95),
-                                  na.rm = TRUE)), 1)
-
-temp_at <- sort(unique(c(seq(temp_range[[1]], temp_range[[2]], by = 0.5),
-                         TEMP_MMT, temp_pts)))
-temp_predict <- \(m) predict_cb(m, cen = TEMP_MMT, at = temp_at)
-
-### Exposure-response: df and knot placement ----
-# Same lag-response, all curves relative to the same reference. The dotted
-# lines mark the reference and the chosen shape's knots (the default quantile
-# knots are not stored in the spec, so none are drawn for ns2 / ns3 / ns4).
-temp_fit_er <- map(temp_var_specs, \(var_spec) {
-  fit_cb(expo_temp, temp_lag_cols, var_spec, temp_lag_specs[[TEMP_LAG]])
-})
-
-save_plot(plot_er(map(temp_fit_er, temp_predict), xlab = TEMP_XLAB,
-                  vline = c(TEMP_MMT, temp_var_specs[[TEMP_ER]]$knots)),
-          "temp_er_by_shape", OUT_DIR)
-
-### Lag-response shapes ----
-# Lag curves at the cold and hot points, relative to the reference temperature
-temp_fit_lag <- map(temp_lag_specs[TEMP_LAG_COMPARE], \(lag_spec) {
-  fit_cb(expo_temp, temp_lag_cols, temp_var_specs[[TEMP_ER]], lag_spec)
-})
-temp_pred_lag <- map(temp_fit_lag, temp_predict)
-
-save_plot(plot_er(temp_pred_lag, xlab = TEMP_XLAB, vline = TEMP_MMT),
-          "temp_er_by_lag_spec", OUT_DIR)
-save_plot(plot_lag(temp_pred_lag, at = temp_pts,
-                   at_labels = c("Cold (5th percentile)", "Hot (95th percentile)")),
-          "temp_lag_curves_by_lag_spec", OUT_DIR, width = 8)
-
-### Model-based vs county-clustered standard errors ----
-# As for PM2.5: same coefficients, only the CIs change. temp_fit above is the
-# model-based fit of the same specification.
-temp_fit_se <- list(
-  "Model-based SE" = temp_fit,
-  "County-clustered SE" = fit_cb(expo_temp, temp_lag_cols,
-                                 temp_var_specs[[TEMP_ER]],
-                                 temp_lag_specs[[TEMP_LAG]],
-                                 cluster = "county_fips")
-)
-save_plot(plot_er(map(temp_fit_se, temp_predict), xlab = TEMP_XLAB,
-                  vline = TEMP_MMT),
-          "temp_er_clustered_vs_model_se", OUT_DIR)
-
-# RR at the cold and hot points vs the reference temperature
-temp_rr_se <- imap(temp_fit_se, \(m, nm) {
-  mutate(rr_at(m, cen = TEMP_MMT, at = temp_pts), model = nm, .before = 1)
-}) |>
-  list_rbind()
-temp_rr_se
-
-write_csv(temp_rr_se, file.path(OUT_DIR, "temp_rr_se_comparison.csv"))
-
-## Step 5: temperature final model ----
-# Refit in the final analysis with
-#   spec <- load_model_spec("temp_min"); fit_from_spec(expo_temp, spec)
-temp_final_spec <- make_spec(
-  name = "temp_min",
-  lag_cols = temp_lag_cols,
-  argvar = temp_var_specs[[TEMP_ER]],
-  arglag = temp_lag_specs[[TEMP_LAG]],
-  cluster = "county_fips",
-  cen = TEMP_MMT,
-  at = temp_pts,
-  notes = paste0("Exposure-response ", TEMP_ER, ", lag-response ", TEMP_LAG,
-                 ", lags 0-14; centered at the minimum-risk temperature; ",
-                 "SEs clustered by county; summer months excluded")
-)
-save_model_spec(temp_final_spec, OUT_DIR)
-
-temp_final <- fit_from_spec(expo_temp, load_model_spec("temp_min", OUT_DIR))
-temp_final_rr <- rr_at(temp_final, cen = TEMP_MMT, at = temp_pts)
-temp_final_rr
-
-write_csv(temp_final_rr, file.path(OUT_DIR, "temp_final_rr.csv"))

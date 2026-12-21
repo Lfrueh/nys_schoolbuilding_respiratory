@@ -60,6 +60,7 @@ fit_cb_em <- function(data, spec, modifier) {
   list(cb = cb, fit = fit, k = ncol(cb), modifier = modifier,
        n_mod = length(modifier),
        n_rows = nrow(d), n_cases = sum(d$case),
+       n_clusters = if (!is.null(spec$cluster)) dplyr::n_distinct(d[[spec$cluster]]),
        mod_range = range(unlist(data[modifier])))
 }
 
@@ -156,7 +157,8 @@ em_results <- function(m, from, per, mod_values = c(0, 1), step = NULL) {
   dplyr::mutate(out,
                 p_interaction = 2 * stats::pnorm(-abs(est / se)),
                 p_joint = stats::pchisq(wald, df = m$k, lower.tail = FALSE),
-                n_rows = m$n_rows, n_cases = m$n_cases)
+                n_rows = m$n_rows, n_cases = m$n_cases,
+                n_clusters = m$n_clusters %||% NA_integer_)
 }
 
 # em_results_cat() ----
@@ -214,7 +216,39 @@ em_results_cat <- function(m, from, per, labels) {
   dplyr::bind_rows(by_level, ratios) |>
     dplyr::mutate(p_interaction = stats::pchisq(wald_cum, df = J, lower.tail = FALSE),
                   p_joint = stats::pchisq(wald, df = m$k * J, lower.tail = FALSE),
-                  n_rows = m$n_rows, n_cases = m$n_cases)
+                  n_rows = m$n_rows, n_cases = m$n_cases,
+                  n_clusters = m$n_clusters %||% NA_integer_)
+}
+
+## ===============================================
+#' One modifier among several ----
+## ===============================================
+
+# em_ratio_block() ----
+# Ratio of rate ratios (exposure contrast from -> from + per) for ONE modifier of
+# a model fitted with several, fit_cb_em(data, spec, c(main, others)): `block` is
+# the modifier's position (1 = the first column given). The interaction terms of
+# the other modifiers are in the model, so the ratio is adjusted for them. The
+# p-value is the Wald test of the cumulative ratio (1 df), as in em_results().
+em_ratio_block <- function(m, from, per, block = 1L) {
+  stopifnot(block >= 1, block <= m$n_mod)
+  j <- m$k * block + seq_len(m$k)
+  b <- stats::coef(m$fit)[j]
+  V <- stats::vcov(m$fit)[j, j, drop = FALSE]
+  pint <- dlnm::crosspred(m$cb, coef = b, vcov = V, model.link = "log",
+                          cen = from, at = from + per)
+  L <- cum_contrast(m$cb, from, from + per)
+  est <- sum(L * b)
+  se <- sqrt(as.numeric(t(L) %*% V %*% L))
+  z <- stats::qnorm(0.975)
+  tibble::tibble(
+    estimate = exp(pint$allfit),
+    lo = exp(pint$allfit - z * pint$allse),
+    hi = exp(pint$allfit + z * pint$allse),
+    p_interaction = 2 * stats::pnorm(-abs(est / se)),
+    n_cases = m$n_cases, n_rows = m$n_rows,
+    n_clusters = m$n_clusters %||% NA_integer_
+  )
 }
 
 ## ===============================================

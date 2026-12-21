@@ -3,7 +3,7 @@
 #' them over the schools assigned to a block group.
 #' Used by 09_create_final_analytic_variables.R; no dependencies to run
 #' beforehand. The flag definitions follow the "Proposed final analytic
-#' variables" section of nysed_bcs_2005_2015/03_clean_data/06_eda.Rmd.
+#' variables" section of nysed_bcs_extraction/03_clean_data/06_eda.Rmd.
 #' ================================================
 
 ## ===============================================
@@ -12,7 +12,7 @@
 
 #' Build the building-level flags from the BCS building-year table
 #'
-#' The 0/1 flags and counts are made in the nysed_bcs_2005_2015 project
+#' The 0/1 flags and counts are made in the nysed_bcs_extraction project
 #' (03_clean_data/02_harmonize_variables.R), so their definitions live in one
 #' place (see the variable table, 03_clean_data/07_variable_table.R). The four
 #' ventilation items are stored as "ok" answers (intakes unblocked, dampers
@@ -21,8 +21,8 @@
 #' not used for now.
 #'
 #' @param bcs The BCS building-year table (bcs_building_year.rds).
-#' @return Tibble with one row per building-year: keys, `gsf`, the building's
-#'   `students_registered` and `classroom_gsf` and the variables (`NA` where
+#' @return Tibble with one row per building-year: keys, `gsf`, `year_built`,
+#'   the building's `students_registered` and `classroom_gsf` and the variables (`NA` where
 #'   missing): 0/1 flags leaks_classroom, leaks_other, leaks_roof_active,
 #'   leaks_foundation, water_intrusion_any, mold_water_damage, moisture_poor,
 #'   intake_hazard_any, intakes_blocked, dampers_not_working, duct_debris,
@@ -40,7 +40,7 @@ build_bq_flags <- function(bcs) {
     ) |>
     dplyr::select(
       bcs_id, year, beds_district_12, building_id, match_status, ncessch, gsf,
-      students_registered, classroom_gsf,
+      year_built, students_registered, classroom_gsf,
       leaks_classroom, leaks_other, leaks_roof_active, leaks_foundation,
       water_intrusion_any, count_water_intrusion, mold_water_damage,
       moisture_poor, intake_hazard_any, intakes_blocked, dampers_not_working,
@@ -197,6 +197,39 @@ fill_from_other_wave <- function(school_wave, vars, waves = c(2005L, 2010L, 2015
     tidyr::pivot_wider(names_from = var, values_from = filled)
 
   dplyr::left_join(values, indicators, by = c("ncessch", "year"))
+}
+
+#' Building age of each school in each school year
+#'
+#' Year built is collapsed to the school the same way as the building flags
+#' (gsf-weighted mean over the school's buildings, campus-linked buildings only
+#' for a school with none of its own), filled from the school's other survey
+#' waves where missing, and the school year takes the most recent wave at or
+#' before it. Age is the school year end minus the (weighted mean) year built,
+#' so it grows over the years instead of being fixed at the survey year. A
+#' negative age (year built after the school year, e.g. a building filled from
+#' a later wave that replaced the one standing then) is set to NA.
+#'
+#' @param bcs The BCS building-year table (bcs_building_year.rds).
+#' @param links Building-school links (building_school_links.rds).
+#' @param sch_yr_ends School year ends to build (e.g. 2005:2020).
+#' @param use_campus If FALSE, only primary matches are used.
+#' @return Tibble with `ncessch`, `sch_yr_end`, `building_age` (years) and
+#'   `building_age_filled` (0 observed, 1 filled from another wave).
+school_year_building_age <- function(bcs, links, sch_yr_ends, use_campus = TRUE) {
+  school_wave <- build_bq_flags(bcs) |>
+    school_building_rows(links, use_campus = use_campus) |>
+    collapse_to_school("year_built") |>
+    fill_from_other_wave("year_built")
+
+  tibble::tibble(sch_yr_end = sch_yr_ends,
+                 wave = wave_for_school_year(sch_yr_ends)) |>
+    dplyr::inner_join(school_wave, by = c("wave" = "year"),
+                      relationship = "many-to-many") |>
+    dplyr::transmute(ncessch, sch_yr_end,
+                     building_age = dplyr::if_else(sch_yr_end >= year_built,
+                                                   sch_yr_end - year_built, NA_real_),
+                     building_age_filled = year_built_filled)
 }
 
 #' Survey wave in effect for each school year end

@@ -1,196 +1,196 @@
 visit,age,dx_group,n,pct
-All visits,5,Asthma & rhinitis,19097,18.580463125121618
-All visits,5,Influenza,7132,6.9390932087954855
-All visits,5,Lower respiratory infection,16347,15.904845300642148
-All visits,5,"Other (symptoms, failure)",6518,6.341700719984432
-All visits,5,Upper respiratory infection,53686,52.23389764545632
-All visits,6,Asthma & rhinitis,16334,20.324262446028843
-All visits,6,Influenza,6146,7.647417472345614
-All visits,6,Lower respiratory infection,11320,14.085383304092476
-All visits,6,"Other (symptoms, failure)",4770,5.935271939975363
-All visits,6,Upper respiratory infection,41797,52.007664837557705
-All visits,7,Asthma & rhinitis,14492,22.339031646447676
-All visits,7,Influenza,5185,7.992539269033342
-All visits,7,Lower respiratory infection,8439,13.008493518104604
-All visits,7,"Other (symptoms, failure)",3927,6.053365807038367
-All visits,7,Upper respiratory infection,32830,50.606569759376015
-All visits,8,Asthma & rhinitis,13422,23.962722273798473
-All visits,8,Influenza,4262,7.609083767764051
-All visits,8,Lower respiratory infection,6772,12.090266371491824
-All visits,8,"Other (symptoms, failure)",3584,6.398628865243162
-All visits,8,Upper respiratory infection,27972,49.93929872170249
-All visits,9,Asthma & rhinitis,12928,25.17771242721094
-All visits,9,Influenza,3679,7.164975558455216
-All visits,9,Lower respiratory infection,6115,11.909167039943911
-All visits,9,"Other (symptoms, failure)",3379,6.580715523789121
-All visits,9,Upper respiratory infection,25246,49.167429450600814
-All visits,10,Asthma & rhinitis,12138,25.610836814786683
-All visits,10,Influenza,3343,7.053635481284551
-All visits,10,Lower respiratory infection,5638,11.89602059332405
-All visits,10,"Other (symptoms, failure)",3208,6.768789298223404
-All visits,10,Upper respiratory infection,23067,48.67071781238131
-All visits,11,Asthma & rhinitis,10919,26.077092090179594
-All visits,11,Influenza,2881,6.880492930836836
-All visits,11,Lower respiratory infection,4943,11.805024837600305
-All visits,11,"Other (symptoms, failure)",2930,6.997516239969431
-All visits,11,Upper respiratory infection,20199,48.23987390141383
-All visits,12,Asthma & rhinitis,9646,25.179461745281788
-All visits,12,Influenza,2810,7.335090970790154
-All visits,12,Lower respiratory infection,4761,12.427889007804955
-All visits,12,"Other (symptoms, failure)",2630,6.865227492234201
-All visits,12,Upper respiratory infection,18462,48.192330783888906
-All visits,13,Asthma & rhinitis,8514,23.5596878631911
-All visits,13,Influenza,2691,7.446455254856384
-All visits,13,Lower respiratory infection,4618,12.778792406884719
-All visits,13,"Other (symptoms, failure)",2535,7.014776689357463
-All visits,13,Upper respiratory infection,17780,49.20028778571033
-All visits,14,Asthma & rhinitis,8194,22.443780985510422
-All visits,14,Influenza,2386,6.535374839080775
-All visits,14,Lower respiratory infection,4861,13.31452518557068
-All visits,14,"Other (symptoms, failure)",2661,7.288613766468542
-All visits,14,Upper respiratory infection,18407,50.41770522336958
-All visits,15,Asthma & rhinitis,8452,21.536501465154796
-All visits,15,Influenza,2573,6.55624920372022
-All visits,15,Lower respiratory infection,5336,13.596636514205631
-All visits,15,"Other (symptoms, failure)",3004,7.654478277487578
-All visits,15,Upper respiratory infection,19880,50.656134539431775
-All visits,16,Asthma & rhinitis,8705,20.676959619952495
-All visits,16,Influenza,2521,5.98812351543943
-All visits,16,Lower respiratory infection,5963,14.163895486935868
-All visits,16,"Other (symptoms, failure)",3160,7.505938242280285
-All visits,16,Upper respiratory infection,21751,51.665083135391924
-All visits,17,Asthma & rhinitis,9186,19.80808625336927
-All visits,17,Influenza,2654,5.722911051212938
-All visits,17,Lower respiratory infection,7013,15.122371967654987
-All visits,17,"Other (symptoms, failure)",3420,7.37466307277628
-All visits,17,Upper respiratory infection,24102,51.97196765498652
-ED visits,5,Asthma & rhinitis,15603,16.360147632428806
-ED visits,5,Influenza,6773,7.101665058927148
-ED visits,5,Lower respiratory infection,13569,14.227446210627857
-ED visits,5,"Other (symptoms, failure)",6299,6.604663842637252
-ED visits,5,Upper respiratory infection,53128,55.706077255378936
-ED visits,6,Asthma & rhinitis,13438,17.971487415411776
-ED visits,6,Influenza,5849,7.8222376761976085
-ED visits,6,Lower respiratory infection,9494,12.696926739240913
-ED visits,6,"Other (symptoms, failure)",4609,6.163907240484661
-ED visits,6,Upper respiratory infection,41384,55.34544092866504
-ED visits,7,Asthma & rhinitis,12116,20.044005492414843
-ED visits,7,Influenza,4977,8.233659238671894
-ED visits,7,Lower respiratory infection,7059,11.677998908134398
-ED visits,7,"Other (symptoms, failure)",3787,6.264992472744718
-ED visits,7,Upper respiratory infection,32508,53.77934388803415
-ED visits,8,Asthma & rhinitis,11338,21.67753283750454
-ED visits,8,Influenza,4094,7.827466875705026
-ED visits,8,Lower respiratory infection,5705,10.90759612259335
-ED visits,8,"Other (symptoms, failure)",3449,6.594268015219012
-ED visits,8,Upper respiratory infection,27717,52.99313614897807
-ED visits,9,Asthma & rhinitis,10994,22.88080917396824
-ED visits,9,Influenza,3530,7.346666944161169
-ED visits,9,Lower respiratory infection,5229,10.882640637682366
-ED visits,9,"Other (symptoms, failure)",3248,6.7597660721346955
-ED visits,9,Upper respiratory infection,25048,52.13011717205353
-ED visits,10,Asthma & rhinitis,10437,23.47450574660939
-ED visits,10,Influenza,3210,7.219810620543847
-ED visits,10,Lower respiratory infection,4824,10.84995839049954
-ED visits,10,"Other (symptoms, failure)",3105,6.9836485908998895
-ED visits,10,Upper respiratory infection,22885,51.47207665144734
-ED visits,11,Asthma & rhinitis,9506,24.113439196387805
-ED visits,11,Influenza,2761,7.003703515803359
-ED visits,11,Lower respiratory infection,4309,10.930444929227335
-ED visits,11,"Other (symptoms, failure)",2803,7.110243011516412
-ED visits,11,Upper respiratory infection,20043,50.84216934706509
-ED visits,12,Asthma & rhinitis,8418,23.330838945705494
-ED visits,12,Influenza,2708,7.505335217981763
-ED visits,12,Lower respiratory infection,4125,11.43260996092126
-ED visits,12,"Other (symptoms, failure)",2499,6.926082979961753
-ED visits,12,Upper respiratory infection,18331,50.80513289542973
-ED visits,13,Asthma & rhinitis,7493,21.899751570948414
-ED visits,13,Influenza,2603,7.607774367967266
-ED visits,13,Lower respiratory infection,4041,11.810609381850066
-ED visits,13,"Other (symptoms, failure)",2430,7.102148180622534
-ED visits,13,Upper respiratory infection,17648,51.57971649861172
-ED visits,14,Asthma & rhinitis,7367,21.169540229885058
-ED visits,14,Influenza,2303,6.617816091954023
-ED visits,14,Lower respiratory infection,4363,12.53735632183908
-ED visits,14,"Other (symptoms, failure)",2537,7.290229885057471
-ED visits,14,Upper respiratory infection,18230,52.38505747126437
-ED visits,15,Asthma & rhinitis,7663,20.47069509002511
-ED visits,15,Influenza,2465,6.584922797456858
-ED visits,15,Lower respiratory infection,4766,12.731741197841535
-ED visits,15,"Other (symptoms, failure)",2876,7.6828551584121385
-ED visits,15,Upper respiratory infection,19664,52.52978575626436
-ED visits,16,Asthma & rhinitis,7915,19.65287778715797
-ED visits,16,Influenza,2430,6.033669364850772
-ED visits,16,Lower respiratory infection,5386,13.373392262998461
-ED visits,16,"Other (symptoms, failure)",3027,7.516015295227691
-ED visits,16,Upper respiratory infection,21516,53.42404528976511
-ED visits,17,Asthma & rhinitis,8411,18.904097273728453
-ED visits,17,Influenza,2560,5.753714067381386
-ED visits,17,Lower respiratory infection,6424,14.438226237835165
-ED visits,17,"Other (symptoms, failure)",3290,7.394421594408109
-ED visits,17,Upper respiratory infection,23808,53.50954082664689
-Inpatient,5,Asthma & rhinitis,3494,47.16522678185745
-Inpatient,5,Influenza,359,4.846112311015119
-Inpatient,5,Lower respiratory infection,2778,37.5
-Inpatient,5,"Other (symptoms, failure)",219,2.9562634989200864
-Inpatient,5,Upper respiratory infection,558,7.532397408207343
-Inpatient,6,Asthma & rhinitis,2896,51.77900947613088
-Inpatient,6,Influenza,297,5.310209190059003
-Inpatient,6,Lower respiratory infection,1826,32.64795279814053
-Inpatient,6,"Other (symptoms, failure)",161,2.8785982478097623
-Inpatient,6,Upper respiratory infection,413,7.3842302878598245
-Inpatient,7,Asthma & rhinitis,2376,53.68278355173972
-Inpatient,7,Influenza,208,4.699502937189336
-Inpatient,7,Lower respiratory infection,1380,31.179394487121556
-Inpatient,7,"Other (symptoms, failure)",140,3.1631269769543606
-Inpatient,7,Upper respiratory infection,322,7.27519204699503
-Inpatient,8,Asthma & rhinitis,2084,56.18765165812888
-Inpatient,8,Influenza,168,4.529522782421138
-Inpatient,8,Lower respiratory infection,1067,28.767861957400918
-Inpatient,8,"Other (symptoms, failure)",135,3.6397950930169856
-Inpatient,8,Upper respiratory infection,255,6.875168509032084
-Inpatient,9,Asthma & rhinitis,1934,58.64160097028502
-Inpatient,9,Influenza,149,4.517889630078836
-Inpatient,9,Lower respiratory infection,886,26.864766525166768
-Inpatient,9,"Other (symptoms, failure)",131,3.972104305639782
-Inpatient,9,Upper respiratory infection,198,6.003638568829594
-Inpatient,10,Asthma & rhinitis,1701,57.995226730310264
-Inpatient,10,Influenza,133,4.534606205250597
-Inpatient,10,Lower respiratory infection,814,27.753153767473577
-Inpatient,10,"Other (symptoms, failure)",103,3.511762700306853
-Inpatient,10,Upper respiratory infection,182,6.205250596658711
-Inpatient,11,Asthma & rhinitis,1413,57.673469387755105
-Inpatient,11,Influenza,120,4.8979591836734695
-Inpatient,11,Lower respiratory infection,634,25.877551020408163
-Inpatient,11,"Other (symptoms, failure)",127,5.183673469387755
-Inpatient,11,Upper respiratory infection,156,6.36734693877551
-Inpatient,12,Asthma & rhinitis,1228,55.11669658886894
-Inpatient,12,Influenza,102,4.578096947935368
-Inpatient,12,Lower respiratory infection,636,28.545780969479353
-Inpatient,12,"Other (symptoms, failure)",131,5.879712746858169
-Inpatient,12,Upper respiratory infection,131,5.879712746858169
-Inpatient,13,Asthma & rhinitis,1021,53.094123764950595
-Inpatient,13,Influenza,88,4.5761830473218925
-Inpatient,13,Lower respiratory infection,577,30.005200208008322
-Inpatient,13,"Other (symptoms, failure)",105,5.46021840873635
-Inpatient,13,Upper respiratory infection,132,6.86427457098284
-Inpatient,14,Asthma & rhinitis,827,48.3908718548859
-Inpatient,14,Influenza,83,4.856641310708016
-Inpatient,14,Lower respiratory infection,498,29.139847864248097
-Inpatient,14,"Other (symptoms, failure)",124,7.255705090696313
-Inpatient,14,Upper respiratory infection,177,10.356933879461673
-Inpatient,15,Asthma & rhinitis,789,43.56709000552181
-Inpatient,15,Influenza,108,5.963556046383213
-Inpatient,15,Lower respiratory infection,570,31.474323578133628
-Inpatient,15,"Other (symptoms, failure)",128,7.06791827719492
-Inpatient,15,Upper respiratory infection,216,11.927112092766427
-Inpatient,16,Asthma & rhinitis,790,43.26396495071194
-Inpatient,16,Influenza,91,4.983570646221248
-Inpatient,16,Lower respiratory infection,577,31.599123767798467
-Inpatient,16,"Other (symptoms, failure)",133,7.28368017524644
-Inpatient,16,Upper respiratory infection,235,12.869660460021906
-Inpatient,17,Asthma & rhinitis,775,41.17959617428268
-Inpatient,17,Influenza,94,4.994686503719447
-Inpatient,17,Lower respiratory infection,589,31.296493092454835
-Inpatient,17,"Other (symptoms, failure)",130,6.9075451647183845
-Inpatient,17,Upper respiratory infection,294,15.621679064824654
+All visits,5,Asthma & rhinitis,19092,18.61526311170913
+All visits,5,Influenza,7130,6.951960296798978
+All visits,5,Lower respiratory infection,16343,15.934907030937685
+All visits,5,Respiratory symptoms,6324,6.166086524117355
+All visits,5,Upper respiratory infection,53672,52.33178303643685
+All visits,6,Asthma & rhinitis,16330,20.365405000935336
+All visits,6,Influenza,6143,7.661033859200598
+All visits,6,Lower respiratory infection,11318,14.114859387666023
+All visits,6,Respiratory symptoms,4603,5.74047515121282
+All visits,6,Upper respiratory infection,41791,52.118226600985224
+All visits,7,Asthma & rhinitis,14488,22.38324037882182
+All visits,7,Influenza,5184,8.009022509926305
+All visits,7,Lower respiratory infection,8439,13.037835833577951
+All visits,7,Respiratory symptoms,3789,5.853816799789887
+All visits,7,Upper respiratory infection,32827,50.71608447788404
+All visits,8,Asthma & rhinitis,13424,24.017318805574938
+All visits,8,Influenza,4262,7.625284024833164
+All visits,8,Lower respiratory infection,6773,12.117796504034494
+All visits,8,Respiratory symptoms,3456,6.183242982126563
+All visits,8,Upper respiratory infection,27978,50.05635768343084
+All visits,9,Asthma & rhinitis,12933,25.242017331563744
+All visits,9,Influenza,3680,7.182449839956281
+All visits,9,Lower respiratory infection,6117,11.938871106253416
+All visits,9,Respiratory symptoms,3259,6.360761964243891
+All visits,9,Upper respiratory infection,25247,49.27589975798267
+All visits,10,Asthma & rhinitis,12138,25.660106124347294
+All visits,10,Influenza,3343,7.067205039849481
+All visits,10,Lower respiratory infection,5639,11.921019808468808
+All visits,10,Respiratory symptoms,3113,6.580977950658521
+All visits,10,Upper respiratory infection,23070,48.770691076675895
+All visits,11,Asthma & rhinitis,10922,26.142946048159317
+All visits,11,Influenza,2887,6.910335583321365
+All visits,11,Lower respiratory infection,4946,11.838766815070132
+All visits,11,Respiratory symptoms,2808,6.721240844463593
+All visits,11,Upper respiratory infection,20215,48.38671070898559
+All visits,12,Asthma & rhinitis,9649,25.258501086358997
+All visits,12,Influenza,2814,7.3662993115363475
+All visits,12,Lower respiratory infection,4764,12.470877725713986
+All visits,12,Respiratory symptoms,2502,6.549566765267925
+All visits,12,Upper respiratory infection,18472,48.35475511112274
+All visits,13,Asthma & rhinitis,8518,23.6230517499584
+All visits,13,Influenza,2695,7.4740695546064675
+All visits,13,Lower respiratory infection,4623,12.821010594042932
+All visits,13,Respiratory symptoms,2428,6.733595873315214
+All visits,13,Upper respiratory infection,17794,49.348272228076986
+All visits,14,Asthma & rhinitis,8197,22.51119105813858
+All visits,14,Influenza,2388,6.5580973828028455
+All visits,14,Lower respiratory infection,4866,13.363359239831928
+All visits,14,Respiratory symptoms,2541,6.978276988987449
+All visits,14,Upper respiratory infection,18421,50.5890753302392
+All visits,15,Asthma & rhinitis,8455,21.60028613034259
+All visits,15,Influenza,2575,6.578443144368086
+All visits,15,Lower respiratory infection,5338,13.637176506655086
+All visits,15,Respiratory symptoms,2882,7.362746851288864
+All visits,15,Upper respiratory infection,19893,50.821347367345375
+All visits,16,Asthma & rhinitis,8708,20.73283969429299
+All visits,16,Influenza,2523,6.006999833337302
+All visits,16,Lower respiratory infection,5968,14.209185495583439
+All visits,16,Respiratory symptoms,3040,7.237922906597462
+All visits,16,Upper respiratory infection,21762,51.8130520701888
+All visits,17,Asthma & rhinitis,9188,19.854355295287075
+All visits,17,Influenza,2657,5.74151306264451
+All visits,17,Lower respiratory infection,7017,15.163039955053266
+All visits,17,Respiratory symptoms,3299,7.128811288545066
+All visits,17,Upper respiratory infection,24116,52.112280398470084
+ED visits,5,Asthma & rhinitis,15600,16.36317865234539
+ED visits,5,Influenza,6771,7.102248888142989
+ED visits,5,Lower respiratory infection,13566,14.229671897289586
+ED visits,5,Respiratory symptoms,6285,6.592472937819921
+ED visits,5,Upper respiratory infection,53114,55.71242762440212
+ED visits,6,Asthma & rhinitis,13434,17.975754007546765
+ED visits,6,Influenza,5846,7.822410147991543
+ED visits,6,Lower respiratory infection,9492,12.701046377820001
+ED visits,6,Respiratory symptoms,4584,6.133754382208901
+ED visits,6,Upper respiratory infection,41378,55.367035084432786
+ED visits,7,Asthma & rhinitis,12112,20.046674059484598
+ED visits,7,Influenza,4976,8.235819857991691
+ED visits,7,Lower respiratory infection,7059,11.683410847581058
+ED visits,7,Respiratory symptoms,3767,6.234793690726427
+ED visits,7,Upper respiratory infection,32505,53.79930154421622
+ED visits,8,Asthma & rhinitis,11338,21.67794730603036
+ED visits,8,Influenza,4094,7.827616534740545
+ED visits,8,Lower respiratory infection,5706,10.909716645634965
+ED visits,8,Respiratory symptoms,3441,6.579098313640014
+ED visits,8,Upper respiratory infection,27723,53.00562119995411
+ED visits,9,Asthma & rhinitis,10997,22.890387577536323
+ED visits,9,Influenza,3531,7.349818908455102
+ED visits,9,Lower respiratory infection,5231,10.888389326006411
+ED visits,9,Respiratory symptoms,3234,6.731609841388785
+ED visits,9,Upper respiratory infection,25049,52.13979434661338
+ED visits,10,Asthma & rhinitis,10437,23.478202186529895
+ED visits,10,Influenza,3210,7.220947496288298
+ED visits,10,Lower respiratory infection,4825,10.853916407972285
+ED visits,10,Respiratory symptoms,3094,6.960003599226166
+ED visits,10,Upper respiratory infection,22888,51.48693030998335
+ED visits,11,Asthma & rhinitis,9506,24.107935380791762
+ED visits,11,Influenza,2767,7.017321396870482
+ED visits,11,Lower respiratory infection,4312,10.935558317060181
+ED visits,11,Respiratory symptoms,2787,7.068042910400447
+ED visits,11,Upper respiratory infection,20059,50.87114199487713
+ED visits,12,Asthma & rhinitis,8421,23.33785993404096
+ED visits,12,Influenza,2712,7.516004766787684
+ED visits,12,Lower respiratory infection,4127,11.437519053293794
+ED visits,12,Respiratory symptoms,2482,6.87858548346867
+ED visits,12,Upper respiratory infection,18341,50.83003076240889
+ED visits,13,Asthma & rhinitis,7496,21.901478408227664
+ED visits,13,Influenza,2607,7.61701630339508
+ED visits,13,Lower respiratory infection,4045,11.818500555133523
+ED visits,13,Respiratory symptoms,2416,7.058961023783089
+ED visits,13,Upper respiratory infection,17662,51.60404370946065
+ED visits,14,Asthma & rhinitis,7369,21.172245367044965
+ED visits,14,Influenza,2305,6.622611693722166
+ED visits,14,Lower respiratory infection,4366,12.544174687544894
+ED visits,14,Respiratory symptoms,2521,7.243212182157736
+ED visits,14,Upper respiratory infection,18244,52.41775606953024
+ED visits,15,Asthma & rhinitis,7666,20.473786822637074
+ED visits,15,Influenza,2467,6.588681462489651
+ED visits,15,Lower respiratory infection,4768,12.734022380685309
+ED visits,15,Respiratory symptoms,2865,7.651630478327057
+ED visits,15,Upper respiratory infection,19677,52.551878855860906
+ED visits,16,Asthma & rhinitis,7918,19.657398212512412
+ED visits,16,Influenza,2432,6.037735849056604
+ED visits,16,Lower respiratory infection,5389,13.378848063555115
+ED visits,16,Respiratory symptoms,3014,7.482621648460775
+ED visits,16,Upper respiratory infection,21527,53.443396226415096
+ED visits,17,Asthma & rhinitis,8412,18.901247050893158
+ED visits,17,Influenza,2563,5.75890349398944
+ED visits,17,Lower respiratory infection,6428,14.443320975171329
+ED visits,17,Respiratory symptoms,3280,7.369958431636895
+ED visits,17,Upper respiratory infection,23822,53.52657004830918
+Inpatient,5,Asthma & rhinitis,3492,48.332179930795846
+Inpatient,5,Influenza,359,4.968858131487889
+Inpatient,5,Lower respiratory infection,2777,38.43598615916955
+Inpatient,5,Respiratory symptoms,39,0.5397923875432526
+Inpatient,5,Upper respiratory infection,558,7.72318339100346
+Inpatient,6,Asthma & rhinitis,2896,53.127866446523576
+Inpatient,6,Influenza,297,5.448541552008805
+Inpatient,6,Lower respiratory infection,1826,33.49844065309117
+Inpatient,6,Respiratory symptoms,19,0.3485598972665566
+Inpatient,6,Upper respiratory infection,413,7.576591451109888
+Inpatient,7,Asthma & rhinitis,2376,55.15320334261838
+Inpatient,7,Influenza,208,4.8282265552460535
+Inpatient,7,Lower respiratory infection,1380,32.033426183844014
+Inpatient,7,Respiratory symptoms,22,0.510677808727948
+Inpatient,7,Upper respiratory infection,322,7.474466109563602
+Inpatient,8,Asthma & rhinitis,2086,58.08966861598441
+Inpatient,8,Influenza,168,4.678362573099415
+Inpatient,8,Lower respiratory infection,1067,29.713171818434976
+Inpatient,8,Respiratory symptoms,15,0.4177109440267335
+Inpatient,8,Upper respiratory infection,255,7.101086048454469
+Inpatient,9,Asthma & rhinitis,1936,60.61365059486537
+Inpatient,9,Influenza,149,4.664996869129618
+Inpatient,9,Lower respiratory infection,886,27.739511584220413
+Inpatient,9,Respiratory symptoms,25,0.7827175954915466
+Inpatient,9,Upper respiratory infection,198,6.1991233562930494
+Inpatient,10,Asthma & rhinitis,1701,59.70515970515971
+Inpatient,10,Influenza,133,4.6683046683046685
+Inpatient,10,Lower respiratory infection,814,28.571428571428573
+Inpatient,10,Respiratory symptoms,19,0.6669006669006668
+Inpatient,10,Upper respiratory infection,182,6.388206388206388
+Inpatient,11,Asthma & rhinitis,1416,60.332339156369834
+Inpatient,11,Influenza,120,5.112910097997443
+Inpatient,11,Lower respiratory infection,634,27.013208351086494
+Inpatient,11,Respiratory symptoms,21,0.8947592671495527
+Inpatient,11,Upper respiratory infection,156,6.646783127396676
+Inpatient,12,Asthma & rhinitis,1228,57.97922568460812
+Inpatient,12,Influenza,102,4.81586402266289
+Inpatient,12,Lower respiratory infection,637,30.075542965061377
+Inpatient,12,Respiratory symptoms,20,0.9442870632672332
+Inpatient,12,Upper respiratory infection,131,6.185080264400377
+Inpatient,13,Asthma & rhinitis,1022,55.786026200873366
+Inpatient,13,Influenza,88,4.8034934497816595
+Inpatient,13,Lower respiratory infection,578,31.550218340611355
+Inpatient,13,Respiratory symptoms,12,0.6550218340611353
+Inpatient,13,Upper respiratory infection,132,7.205240174672489
+Inpatient,14,Asthma & rhinitis,828,51.492537313432834
+Inpatient,14,Influenza,83,5.161691542288557
+Inpatient,14,Lower respiratory infection,500,31.09452736318408
+Inpatient,14,Respiratory symptoms,20,1.243781094527363
+Inpatient,14,Upper respiratory infection,177,11.007462686567164
+Inpatient,15,Asthma & rhinitis,789,46.411764705882355
+Inpatient,15,Influenza,108,6.352941176470588
+Inpatient,15,Lower respiratory infection,570,33.529411764705884
+Inpatient,15,Respiratory symptoms,17,1
+Inpatient,15,Upper respiratory infection,216,12.705882352941176
+Inpatient,16,Asthma & rhinitis,790,45.90354445090064
+Inpatient,16,Influenza,91,5.287623474723998
+Inpatient,16,Lower respiratory infection,579,33.6432306798373
+Inpatient,16,Respiratory symptoms,26,1.5107495642068565
+Inpatient,16,Upper respiratory infection,235,13.654851830331204
+Inpatient,17,Asthma & rhinitis,776,43.792325056433405
+Inpatient,17,Influenza,94,5.3047404063205414
+Inpatient,17,Lower respiratory infection,589,33.239277652370205
+Inpatient,17,Respiratory symptoms,19,1.072234762979684
+Inpatient,17,Upper respiratory infection,294,16.591422121896162

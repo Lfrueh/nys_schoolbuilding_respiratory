@@ -1,6 +1,6 @@
 #' Helpers to pull the CCD school directory and grade-level enrollment from
 #' the Urban Institute Education Data Portal.
-#' Used by 00_pull_ccd.R; no dependencies to run beforehand.
+#' Used by 00_get_federal_school_data.R; no dependencies to run beforehand.
 #' ================================================
 
 ## ===============================================

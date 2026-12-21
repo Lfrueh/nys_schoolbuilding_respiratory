@@ -1,0 +1,36 @@
+unit,characteristic,group,n,mold_water_damage,moisture_poor,water_intrusion_any,moisture_any,intake_hazard_any,ventilation_poor_adj,vent_defect_any,ventilation_any,count_water_intrusion,count_ventilation_faults,pct_built_before_1950,median_year_built
+Cases,All,All cases,681776,31,14.6,47.8,54.3,9.4,13.8,23.4,30.9,25.4,9.1,34.1,1956
+Cases,Urbanicity,City,151055,31,12.9,48.9,56.2,5.9,15.1,26,30.8,21.3,10.5,52,1941.8135306148536
+Cases,Urbanicity,Suburb,312657,32.8,17.7,47.5,53.8,10.9,19.5,28.8,36.8,29.5,11.9,28.3,1957
+Cases,Urbanicity,Town,101893,30.4,12.1,46.5,54.3,8.1,4.6,12.2,20,21.8,3.5,31.8,1955
+Cases,Urbanicity,Rural,116101,26.7,10.5,48,53.3,11.1,4.8,15.6,24.6,22.6,4.4,28.7,1958
+Cases,Urbanicity,Missing,70,38.6,28.6,32.9,38.6,0,68.6,90,90,28.6,68.6,100,1900
+Cases,District proportion students in poverty,Low (<12%),227221,26.7,11.9,46.8,52,11.6,10.3,21.4,30.3,26.7,6.4,23.6,1957
+Cases,District proportion students in poverty,Middle (12-21%),226175,33.5,17.8,47.1,54,10.5,16.2,23.8,32.2,25.7,10.3,33.4,1956
+Cases,District proportion students in poverty,High (>21%),228380,32.7,14.1,49.3,57,6.2,14.9,25.1,30,23.7,10.6,45.4,1954
+Cases,School proportion non-Hispanic White,Low (<33%),227189,37.6,20.8,50.2,57.9,8.7,24.3,35.4,40.9,28.7,16.1,44.2,1954
+Cases,School proportion non-Hispanic White,Middle (33-82%),227268,28.8,12.7,46.4,52.6,9,10.7,19.6,27.3,24.7,6.8,30.2,1957
+Cases,School proportion non-Hispanic White,High (>82%),227319,26.6,10.3,46.7,52.5,10.5,6.4,15.3,24.4,22.6,4.4,28,1957
+Cases,School proportion Black,Low (<3%),227121,26,9.9,47.5,53,10.1,6.4,15.5,23.9,23.6,4.5,29.1,1956
+Cases,School proportion Black,Middle (3-20%),227346,28.9,12.3,43.8,50.3,9.8,14.3,21,29.8,22.7,8.9,26.2,1958
+Cases,School proportion Black,High (>20%),227309,38.1,21.6,52,59.6,8.3,20.6,33.8,38.8,29.8,13.9,47,1951
+Cases,School proportion Hispanic,High (>20%),227273,34.8,19.6,48.3,55.5,9.9,23.5,32.1,39.1,27.4,14.3,37,1956
+Cases,School proportion Hispanic,Low (<5%),227257,25.9,10.3,46.4,52.3,10.3,6.8,16.3,25.4,21.6,4.5,30.5,1956
+Cases,School proportion Hispanic,Middle (5-20%),227246,32.2,13.9,48.6,55.1,8,11,22,28.1,27.1,8.5,35,1957
+School-years,Urbanicity,City,4447,31.2,14,48.8,55.1,7.8,16.6,26.5,33.4,22.5,11,53.9,1938
+School-years,Urbanicity,Suburb,21886,28,12.3,45.5,51.6,9.7,13.2,22.8,30.9,26,7.8,24.3,1957
+School-years,Urbanicity,Town,5877,27.7,11.9,46.6,53.3,10.8,4.9,12.8,22.5,22.3,4.1,34.5,1955
+School-years,Urbanicity,Rural,11434,24.5,9.5,44.6,50.8,12.3,5.8,15.7,26.3,21.1,4.6,32.5,1957
+School-years,Urbanicity,Missing,6,66.7,33.3,50,66.7,0,33.3,66.7,66.7,33.3,33.3,100,1920
+School-years,District proportion students in poverty,Low (<12%),22868,26.1,10.9,46,51.5,10.7,10.2,20.1,29.2,25.1,6.1,24.3,1957
+School-years,District proportion students in poverty,Middle (12-21%),12943,28.3,12.5,43.9,51.3,11.3,9.6,18.2,27.9,21.6,6.7,34,1956
+School-years,District proportion students in poverty,High (>21%),7839,29.6,12.8,48,54.6,7.6,12.7,22.7,29.4,23.9,8.8,44.8,1953
+School-years,School proportion non-Hispanic White,Low (<33%),6394,34.9,17.2,48.2,55.6,8.7,19.7,32.7,38.9,27.2,13.3,44.4,1953
+School-years,School proportion non-Hispanic White,Middle (33-82%),14829,26.3,10.7,44.7,50.8,9,10.9,19.3,27.5,23.6,6.4,28.2,1957
+School-years,School proportion non-Hispanic White,High (>82%),22427,26,10.8,45.8,51.8,11.7,7.6,16.8,26.8,23.1,5.2,28.7,1957
+School-years,School proportion Black,Low (<3%),23521,26.2,10.3,46.4,52.6,11.2,7.5,16.6,26.2,23.9,5,29.7,1956
+School-years,School proportion Black,Middle (3-20%),13425,25.1,10.9,42.5,48.3,9.8,11.5,19.5,28.3,21.9,7.2,25.6,1958
+School-years,School proportion Black,High (>20%),6704,36.1,18.2,49.9,57.5,8.2,18.8,32.7,38.9,27.8,12.3,45.6,1952.694576829722
+School-years,School proportion Hispanic,High (>20%),8112,32,15.8,46.2,53.4,9.9,18.6,28.1,35.7,25.5,11.3,35.2,1955
+School-years,School proportion Hispanic,Low (<5%),21121,25.6,10.5,45.6,51.7,11.6,7.7,17.2,27.2,22.2,5.4,29,1956
+School-years,School proportion Hispanic,Middle (5-20%),14417,27.5,11.1,45.7,51.6,8.6,9.9,19.5,27.3,25.4,6.3,31,1957

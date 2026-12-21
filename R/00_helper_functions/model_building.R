@@ -52,7 +52,10 @@ fit_cb <- function(data, lag_cols, argvar, arglag, adjust = NULL,
   # "efron" because clogit's default ("exact") does not allow cluster(). With
   # one case per stratum there are no tied events, so the coefficients are the
   # same as "exact".
-  list(cb = cb, fit = survival::clogit(f, data = d, method = "efron"))
+  # n_clusters: groups the robust variance rests on (e.g. counties in the model
+  # rows). Few clusters make robust SEs and Wald tests too optimistic.
+  list(cb = cb, fit = survival::clogit(f, data = d, method = "efron"),
+       n_clusters = if (!is.null(cluster)) dplyr::n_distinct(d[[cluster]]))
 }
 
 # fit_cb_grid() ----

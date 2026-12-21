@@ -1,0 +1,66 @@
+visit,diagnosis,Urbanicity,n,pct_of_diagnosis
+ED visits,All respiratory,City,143776,22.4
+ED visits,All respiratory,Suburb,289161,45
+ED visits,All respiratory,Town,98307,15.3
+ED visits,All respiratory,Rural,110750,17.2
+ED visits,All respiratory,Unknown,66,0
+ED visits,Asthma & rhinitis,City,33153,25.4
+ED visits,Asthma & rhinitis,Suburb,68447,52.4
+ED visits,Asthma & rhinitis,Town,13332,10.2
+ED visits,Asthma & rhinitis,Rural,15761,12.1
+ED visits,Asthma & rhinitis,Unknown,13,0
+ED visits,Influenza,City,9396,20.3
+ED visits,Influenza,Suburb,23055,49.8
+ED visits,Influenza,Town,6458,14
+ED visits,Influenza,Rural,7371,15.9
+ED visits,Influenza,Unknown,1,0
+ED visits,Lower respiratory infection,City,13656,17.2
+ED visits,Lower respiratory infection,Suburb,34618,43.6
+ED visits,Lower respiratory infection,Town,14531,18.3
+ED visits,Lower respiratory infection,Rural,16504,20.8
+ED visits,Lower respiratory infection,Unknown,5,0
+ED visits,Pneumonia,City,6167,17.8
+ED visits,Pneumonia,Suburb,17608,51
+ED visits,Pneumonia,Town,4815,13.9
+ED visits,Pneumonia,Rural,5964,17.3
+ED visits,Pneumonia,Unknown,4,0
+ED visits,Respiratory symptoms,City,8404,19.2
+ED visits,Respiratory symptoms,Suburb,22241,50.8
+ED visits,Respiratory symptoms,Town,5716,13.1
+ED visits,Respiratory symptoms,Rural,7403,16.9
+ED visits,Respiratory symptoms,Unknown,6,0
+ED visits,Upper respiratory infection,City,79167,23.1
+ED visits,Upper respiratory infection,Suburb,140800,41.2
+ED visits,Upper respiratory infection,Town,58270,17
+ED visits,Upper respiratory infection,Rural,63711,18.6
+ED visits,Upper respiratory infection,Unknown,41,0
+Inpatient,All respiratory,City,7279,18.3
+Inpatient,All respiratory,Suburb,23496,59.2
+Inpatient,All respiratory,Town,3586,9
+Inpatient,All respiratory,Rural,5351,13.5
+Inpatient,All respiratory,Unknown,4,0
+Inpatient,Asthma & rhinitis,City,4846,22.7
+Inpatient,Asthma & rhinitis,Suburb,12718,59.6
+Inpatient,Asthma & rhinitis,Town,1502,7
+Inpatient,Asthma & rhinitis,Rural,2266,10.6
+Inpatient,Asthma & rhinitis,Unknown,4,0
+Inpatient,Influenza,City,289,14.4
+Inpatient,Influenza,Suburb,1249,62.5
+Inpatient,Influenza,Town,179,8.9
+Inpatient,Influenza,Rural,283,14.2
+Inpatient,Lower respiratory infection,City,1601,12.5
+Inpatient,Lower respiratory infection,Suburb,7377,57.5
+Inpatient,Lower respiratory infection,Town,1557,12.1
+Inpatient,Lower respiratory infection,Rural,2302,17.9
+Inpatient,Pneumonia,City,1529,12.4
+Inpatient,Pneumonia,Suburb,7131,58
+Inpatient,Pneumonia,Town,1468,11.9
+Inpatient,Pneumonia,Rural,2171,17.7
+Inpatient,Respiratory symptoms,City,43,15.7
+Inpatient,Respiratory symptoms,Suburb,164,59.9
+Inpatient,Respiratory symptoms,Town,24,8.8
+Inpatient,Respiratory symptoms,Rural,43,15.7
+Inpatient,Upper respiratory infection,City,500,15.3
+Inpatient,Upper respiratory infection,Suburb,1988,60.8
+Inpatient,Upper respiratory infection,Town,324,9.9
+Inpatient,Upper respiratory infection,Rural,457,14

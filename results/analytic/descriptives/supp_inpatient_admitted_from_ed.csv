@@ -1,0 +1,22 @@
+group,level,n_inpatient,n_from_ed,pct_from_ed
+All,All,39716,5920,14.9
+Year,2005,2844,0,0
+Year,2006,2894,0,0
+Year,2007,2713,0,0
+Year,2008,2521,0,0
+Year,2009,3807,1,0
+Year,2010,2617,4,0.2
+Year,2011,2859,497,17.4
+Year,2012,2678,929,34.7
+Year,2013,2395,722,30.1
+Year,2014,2759,769,27.9
+Year,2015,2429,732,30.1
+Year,2016,2397,684,28.5
+Year,2017,2282,563,24.7
+Year,2018,2393,525,21.9
+Year,2019,2128,494,23.2
+Diagnosis,Asthma & rhinitis,21336,3453,16.2
+Diagnosis,Upper respiratory infection,3269,474,14.5
+Diagnosis,Lower respiratory infection,12837,1605,12.5
+Diagnosis,Influenza,2000,350,17.5
+Diagnosis,Respiratory symptoms,274,38,13.9
