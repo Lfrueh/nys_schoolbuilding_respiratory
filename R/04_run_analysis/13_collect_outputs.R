@@ -2,7 +2,7 @@
 #' their manuscript names (Table1.docx, FigureS10.png, ...). Reads the mapping in
 #' documentation/output_map.csv; edit that file (not this script) when the manuscript
 #' is renumbered. Items made outside this project have no source file and are skipped.
-#' Run after 10, 11 and 12 (and after 02 and the data prep scripts have made their files).
+#' Run after 10, 11, 12 and 14 (and after 02 and the data prep scripts have made their files).
 #' Output: results/manuscript/ and results/supplement/ (copies, safe to delete and remake)
 #' ================================================
 

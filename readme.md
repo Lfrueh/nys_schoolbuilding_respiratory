@@ -106,10 +106,10 @@ time before `04_run_analysis/01`.
 | `06_stratified.R` | Main effect and effect modification within diagnosis, age band and school level, locale and district poverty strata (open enrollment is a sensitivity analysis in 07) | [drive] |
 | `07_sensitivity.R` | Sensitivity scenarios (assignment method, match confidence, months, periods, weekdays, lags, clustering, model form) | [drive] |
 | `08_effect_modification_adjusted.R` | Interaction adjusted for locale and district poverty | [drive] |
-| `09_attributable_burden.R` | Number and share of respiratory visits attributable to PM2.5 above a daily threshold, overall and by combined moisture and ventilation condition | [drive] |
 | `10_format_tables.R` | Word tables | [CSV] |
 | `11_make_forest_plots.R` | Forest and lag-response plots, manuscript figures | [CSV] |
 | `12_make_sensitivity_plots.R` | Sensitivity forest plots | [CSV] |
+| `14_excess_rates.R` | Excess respiratory visits per 100,000 children per school year for a 5 µg/m³ increase in PM2.5, overall and by combined moisture and ventilation condition; Census child counts give the denominators (needs a Census API key the first time). Run after 02, 04 and 05 | [CSV] |
 | `13_collect_outputs.R` | Copies the manuscript and supplement tables and figures into `results/manuscript/` and `results/supplement/` under their manuscript names (reads `documentation/output_map.csv`) | [CSV] |
 
 **One model, defined once.** `03_model_building.R` saves the final specification;
@@ -158,6 +158,7 @@ project, not this one.
 | Table S8 | 10_format_tables.R | `tables/supp_table_effect_modification.docx` | `TableS8.docx` |
 | Table S9 | 10_format_tables.R | `tables/supp_table_effect_modification_adjusted.docx` | `TableS9.docx` |
 | Table S10 | 10_format_tables.R | `tables/supp_table_figure2_ratio_by_diagnosis.docx` | `TableS10.docx` |
+| Table S11 | 14_excess_rates.R | `tables/supp_table_excess_rates.docx` | `TableS11.docx` |
 | Figure S1 | 03_prep_school_data/10_plot_assignment_summaries.R | `data_prep/school_crosswalks/max_district_overlap_hist.png` | `FigureS1.png` |
 | Figure S2 | 03_prep_school_data/10_plot_assignment_summaries.R | `data_prep/school_crosswalks/n_candidates_by_locale_grade.png` | `FigureS2.png` |
 | Figure S3 | 03_prep_school_data/07_method_d_tuned.R | `data_prep/school_crosswalks/method_d_beta_agreement.png` | `FigureS3.png` |
@@ -171,8 +172,8 @@ project, not this one.
 | Figure S11 | 11_make_forest_plots.R | `figures/supp_figure_ratio_by_locale.png` | `FigureS11.png` |
 | Figure S12 | 11_make_forest_plots.R | `figures/supp_figure_ratio_by_poverty.png` | `FigureS12.png` |
 | Figure S13 | 12_make_sensitivity_plots.R | `analytic/sensitivity/sensitivity_main_effects.png` | `FigureS13.png` |
-| Figure S14 | 12_make_sensitivity_plots.R | `analytic/sensitivity/sensitivity_ratio_of_rrs_any_moisture_related_condition.png` | `FigureS14.png` |
-| Figure S15 | 12_make_sensitivity_plots.R | `analytic/sensitivity/sensitivity_ratio_of_rrs_any_ventilation_related_condition.png` | `FigureS15.png` |
+| Figure S14 | 12_make_sensitivity_plots.R | `analytic/sensitivity/sensitivity_ratio_of_rrs_one_or_more_moisture_related_faults.png` | `FigureS14.png` |
+| Figure S15 | 12_make_sensitivity_plots.R | `analytic/sensitivity/sensitivity_ratio_of_rrs_one_or_more_ventilation_related_faults.png` | `FigureS15.png` |
 | Figure S16 | 12_make_sensitivity_plots.R | `analytic/sensitivity/sensitivity_method_a_ratio_of_rrs.png` | `FigureS16.png` |
 
 ## Data availability

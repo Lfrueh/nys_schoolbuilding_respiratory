@@ -27,6 +27,7 @@ source(here("R", "00_helper_functions", "visualization.R"))
 source(here("R", "00_helper_functions", "bq_link.R"))   # school_year_building_age()
 source(here("R", "00_helper_functions", "analysis_run.R"))   # AGE_BANDS
 source(here("R", "00_helper_functions", "building_conditions.R"))
+source(here("R", "00_helper_functions", "number_format.R"))
 
 LF_PATH <- sparcs_path("lf-dissertation-data")
 AIM2_PATH <- file.path(LF_PATH, "analytic_aim2")
@@ -338,7 +339,9 @@ print(tab_prev, width = Inf, n = Inf)
 # Word table from it. The per-group PM2.5 values are in table1_cases.csv.
 VISIT_COLS <- c("All visits" = "All visits", "ED visits" = "ED visits",
                 "Inpatient" = "Hospitalizations")
-fmt_np <- \(n, pct) paste0(fmt_n(n), " (", fmt_pct(pct), ")")
+# Percentages in the Word tables have 3 significant figures, not a fixed number of
+# decimals
+fmt_np <- \(n, pct) paste0(fmt_n(n), " (", fmt_sig(pct), ")")
 
 # Outcome, age and period rows: N (%) of that visit type's cases
 t1_counts <- table1 |>
@@ -508,9 +511,9 @@ by_traits <- bind_rows(
 ) |>
   # "Missing" last within its characteristic
   arrange(unit, factor(characteristic, levels = c("All", setdiff(unique(characteristic), "All"))),
-          group == "Missing", factor(group, levels = unique(group_order))) |>
-  mutate(across(c(all_of(c(EM_VARS, COUNT_VARS)), pct_built_before_1950),
-                \(x) round(x, 1)))
+          group == "Missing", factor(group, levels = unique(group_order)))
+# Written unrounded: 10_format_tables.R rounds to 3 significant figures, which needs
+# the second decimal for values under 10
 write_csv(by_traits, file.path(OUT_DIR, "table_conditions_by_school_traits.csv"))
 print(by_traits, width = Inf, n = Inf)
 
@@ -543,9 +546,9 @@ t2_cols <- c(ALL_VARS, "pct_built_before_1950", "median_year_built")
 hm_labels <- c(
   mold_water_damage = "Mold or\nwater\ndamage", moisture_poor = "Poor\nmoist.\nrating",
   water_intrusion_any = "Any\nwater\nintrusion", count_water_intrusion = "2+\nwater\nissues",
-  moisture_any = "Any\nmoisture\ncondition", intake_hazard_any = "Air intake\nhazard",
-  ventilation_poor_adj = "Poor\nvent.\nrating", vent_defect_any = "Any\nvent.\ndefect",
-  count_ventilation_faults = "2+\nvent.\ndefects", ventilation_any = "Any\nvent.\ncondition",
+  moisture_any = "1+\nmoisture\nfaults", intake_hazard_any = "Air intake\nhazard",
+  ventilation_poor_adj = "Poor\nvent.\nrating", vent_defect_any = "Any\nvent.\nissue",
+  count_ventilation_faults = "2+\nvent.\nissues", ventilation_any = "1+\nvent.\nfaults",
   pct_built_before_1950 = "Built\nbefore\n1950 (%)", median_year_built = "Median\nyear\nbuilt"
 )
 stopifnot(setequal(names(hm_labels), t2_cols))   # same columns as Table 2
@@ -665,7 +668,7 @@ write_csv(match_tab, file.path(OUT_DIR, "supp_match_confidence_long.csv"))
 count_rows <- match_tab |>
   pivot_longer(c(starts_with("High"), starts_with("Only"), starts_with("Several"),
                  starts_with("Matched")), names_to = "label", values_to = "k") |>
-  mutate(value = paste0(fmt_n(k), " (", fmt_pct(100 * k / n), ")")) |>
+  mutate(value = paste0(fmt_n(k), " (", fmt_sig(100 * k / n), ")")) |>
   select(column, label, value)
 dist_rows <- match_tab |>
   transmute(column, label = "Distance to assigned school, km: median (90th percentile)",

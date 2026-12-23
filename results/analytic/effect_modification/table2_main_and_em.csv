@@ -4,34 +4,34 @@ All visits,Mold or water damage,Present,"1.07 (1.06, 1.09) / 1.08 (1.06, 1.09)",
 All visits,Poor moisture rating,Present,"1.07 (1.06, 1.09) / 1.09 (1.07, 1.10)","1.01 (1.00, 1.03)",0.075,0.206,0.010
 All visits,Any water intrusion,Present,"1.08 (1.06, 1.09) / 1.07 (1.06, 1.09)","1.00 (0.99, 1.01)",0.808,0.937,0.235
 All visits,"Water intrusion issues (0, 1, 2+)",1 / 2+,"1.08 (1.06, 1.09) / 1.07 (1.05, 1.08) / 1.08 (1.06, 1.09)","0.99 (0.98, 1.01) / 1.00 (0.99, 1.01)",0.411,0.858,0.144
-All visits,Any moisture-related condition,Present,"1.07 (1.06, 1.09) / 1.08 (1.06, 1.09)","1.00 (0.99, 1.01)",0.937,0.937,0.283
+All visits,One or more moisture-related faults,Present,"1.07 (1.06, 1.09) / 1.08 (1.06, 1.09)","1.00 (0.99, 1.01)",0.937,0.937,0.283
 All visits,Air intake hazard,Present,"1.08 (1.06, 1.09) / 1.07 (1.05, 1.09)","1.00 (0.98, 1.01)",0.550,0.858,0.077
 All visits,Poor ventilation rating,Present,"1.07 (1.06, 1.09) / 1.08 (1.06, 1.10)","1.01 (0.99, 1.03)",0.469,0.858,0.167
-All visits,Any ventilation system defect,Present,"1.07 (1.06, 1.09) / 1.09 (1.07, 1.10)","1.01 (1.00, 1.03)",0.031,0.170,0.034
-All visits,"Ventilation system defects (0, 1, 2+)",1 / 2+,"1.07 (1.06, 1.09) / 1.10 (1.07, 1.12) / 1.07 (1.05, 1.09)","1.02 (1.00, 1.04) / 1.00 (0.98, 1.02)",0.047,0.172,0.080
-All visits,Any ventilation-related condition,Present,"1.07 (1.06, 1.08) / 1.08 (1.07, 1.10)","1.01 (1.00, 1.02)",0.022,0.170,0.076
+All visits,Any ventilation system issue,Present,"1.07 (1.06, 1.09) / 1.09 (1.07, 1.10)","1.01 (1.00, 1.03)",0.031,0.170,0.034
+All visits,"Ventilation system issues (0, 1, 2+)",1 / 2+,"1.07 (1.06, 1.09) / 1.10 (1.07, 1.12) / 1.07 (1.05, 1.09)","1.02 (1.00, 1.04) / 1.00 (0.98, 1.02)",0.047,0.172,0.080
+All visits,One or more ventilation-related faults,Present,"1.07 (1.06, 1.08) / 1.08 (1.07, 1.10)","1.01 (1.00, 1.02)",0.022,0.170,0.076
 All visits,Year built,1950-1979 / Before 1950,"1.08 (1.04, 1.11) / 1.08 (1.06, 1.09) / 1.07 (1.06, 1.09)","1.00 (0.98, 1.03) / 1.00 (0.96, 1.03)",0.917,0.937,0.004
 ED visits,Main effect (all schools),,"1.08 (1.06, 1.09)",,,,
 ED visits,Mold or water damage,Present,"1.08 (1.06, 1.09) / 1.08 (1.06, 1.09)","1.00 (0.99, 1.01)",0.969,0.969,0.883
 ED visits,Poor moisture rating,Present,"1.07 (1.06, 1.09) / 1.09 (1.07, 1.10)","1.01 (1.00, 1.03)",0.176,0.483,0.026
 ED visits,Any water intrusion,Present,"1.08 (1.06, 1.10) / 1.07 (1.06, 1.09)","1.00 (0.98, 1.01)",0.417,0.574,0.196
 ED visits,"Water intrusion issues (0, 1, 2+)",1 / 2+,"1.08 (1.06, 1.10) / 1.07 (1.05, 1.08) / 1.08 (1.07, 1.09)","0.99 (0.98, 1.00) / 1.00 (0.99, 1.01)",0.319,0.533,0.063
-ED visits,Any moisture-related condition,Present,"1.08 (1.06, 1.10) / 1.07 (1.06, 1.09)","1.00 (0.98, 1.01)",0.710,0.781,0.275
+ED visits,One or more moisture-related faults,Present,"1.08 (1.06, 1.10) / 1.07 (1.06, 1.09)","1.00 (0.98, 1.01)",0.710,0.781,0.275
 ED visits,Air intake hazard,Present,"1.08 (1.06, 1.09) / 1.07 (1.05, 1.09)","0.99 (0.98, 1.01)",0.291,0.533,0.089
 ED visits,Poor ventilation rating,Present,"1.07 (1.06, 1.09) / 1.08 (1.06, 1.11)","1.01 (0.99, 1.03)",0.339,0.533,0.389
-ED visits,Any ventilation system defect,Present,"1.07 (1.06, 1.09) / 1.09 (1.07, 1.10)","1.01 (1.00, 1.03)",0.023,0.095,0.026
-ED visits,"Ventilation system defects (0, 1, 2+)",1 / 2+,"1.07 (1.06, 1.09) / 1.10 (1.08, 1.12) / 1.07 (1.05, 1.09)","1.02 (1.01, 1.04) / 1.00 (0.98, 1.02)",0.026,0.095,0.045
-ED visits,Any ventilation-related condition,Present,"1.07 (1.06, 1.09) / 1.08 (1.07, 1.10)","1.01 (1.00, 1.02)",0.021,0.095,0.057
+ED visits,Any ventilation system issue,Present,"1.07 (1.06, 1.09) / 1.09 (1.07, 1.10)","1.01 (1.00, 1.03)",0.023,0.095,0.026
+ED visits,"Ventilation system issues (0, 1, 2+)",1 / 2+,"1.07 (1.06, 1.09) / 1.10 (1.08, 1.12) / 1.07 (1.05, 1.09)","1.02 (1.01, 1.04) / 1.00 (0.98, 1.02)",0.026,0.095,0.045
+ED visits,One or more ventilation-related faults,Present,"1.07 (1.06, 1.09) / 1.08 (1.07, 1.10)","1.01 (1.00, 1.02)",0.021,0.095,0.057
 ED visits,Year built,1950-1979 / Before 1950,"1.07 (1.03, 1.11) / 1.08 (1.06, 1.09) / 1.07 (1.06, 1.09)","1.01 (0.98, 1.04) / 1.00 (0.97, 1.04)",0.664,0.781,<0.001
 Inpatient,Main effect (all schools),,"1.06 (1.02, 1.09)",,,,
 Inpatient,Mold or water damage,Present,"1.04 (1.01, 1.08) / 1.09 (1.04, 1.13)","1.04 (1.01, 1.08)",0.026,0.145,0.005
 Inpatient,Poor moisture rating,Present,"1.05 (1.02, 1.08) / 1.09 (1.03, 1.16)","1.04 (0.99, 1.10)",0.132,0.241,0.032
 Inpatient,Any water intrusion,Present,"1.03 (1.00, 1.06) / 1.08 (1.03, 1.13)","1.05 (1.00, 1.10)",0.060,0.196,0.021
 Inpatient,"Water intrusion issues (0, 1, 2+)",1 / 2+,"1.03 (1.00, 1.07) / 1.08 (1.01, 1.17) / 1.08 (1.02, 1.13)","1.05 (0.98, 1.13) / 1.04 (0.98, 1.10)",0.209,0.328,0.021
-Inpatient,Any moisture-related condition,Present,"1.03 (1.00, 1.06) / 1.08 (1.03, 1.12)","1.04 (1.00, 1.09)",0.071,0.196,0.001
+Inpatient,One or more moisture-related faults,Present,"1.03 (1.00, 1.06) / 1.08 (1.03, 1.12)","1.04 (1.00, 1.09)",0.071,0.196,0.001
 Inpatient,Air intake hazard,Present,"1.05 (1.02, 1.08) / 1.10 (1.04, 1.16)","1.05 (0.99, 1.11)",0.112,0.241,0.245
 Inpatient,Poor ventilation rating,Present,"1.06 (1.03, 1.09) / 1.04 (0.96, 1.13)","0.98 (0.91, 1.06)",0.660,0.729,0.126
-Inpatient,Any ventilation system defect,Present,"1.05 (1.02, 1.09) / 1.06 (1.01, 1.12)","1.01 (0.96, 1.06)",0.704,0.729,0.900
-Inpatient,"Ventilation system defects (0, 1, 2+)",1 / 2+,"1.05 (1.02, 1.09) / 1.08 (1.02, 1.14) / 1.04 (0.96, 1.13)","1.02 (0.96, 1.09) / 0.99 (0.92, 1.06)",0.729,0.729,0.103
-Inpatient,Any ventilation-related condition,Present,"1.05 (1.02, 1.09) / 1.06 (1.02, 1.11)","1.01 (0.98, 1.05)",0.545,0.729,0.913
+Inpatient,Any ventilation system issue,Present,"1.05 (1.02, 1.09) / 1.06 (1.01, 1.12)","1.01 (0.96, 1.06)",0.704,0.729,0.900
+Inpatient,"Ventilation system issues (0, 1, 2+)",1 / 2+,"1.05 (1.02, 1.09) / 1.08 (1.02, 1.14) / 1.04 (0.96, 1.13)","1.02 (0.96, 1.09) / 0.99 (0.92, 1.06)",0.729,0.729,0.103
+Inpatient,One or more ventilation-related faults,Present,"1.05 (1.02, 1.09) / 1.06 (1.02, 1.11)","1.01 (0.98, 1.05)",0.545,0.729,0.913
 Inpatient,Year built,1950-1979 / Before 1950,"1.18 (1.10, 1.27) / 1.04 (1.00, 1.09) / 1.05 (0.99, 1.12)","0.88 (0.81, 0.96) / 0.89 (0.80, 1.00)",0.017,0.145,0.009

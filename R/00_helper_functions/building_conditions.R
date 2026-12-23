@@ -50,12 +50,12 @@ BC_LABELS <- c(
   moisture_poor = "Poor moisture rating",
   water_intrusion_any = "Any water intrusion",
   count_water_intrusion = "Water intrusion issues",
-  moisture_any = "Any moisture-related condition",
+  moisture_any = "One or more moisture-related faults",
   intake_hazard_any = "Air intake hazard",
   ventilation_poor_adj = "Poor ventilation rating",
-  vent_defect_any = "Any ventilation system defect",
-  count_ventilation_faults = "Ventilation system defects",
-  ventilation_any = "Any ventilation-related condition"
+  vent_defect_any = "Any ventilation system issue",
+  count_ventilation_faults = "Ventilation system issues",
+  ventilation_any = "One or more ventilation-related faults"
 )
 BC_LABELS_TABLE <- replace(
   BC_LABELS, c("count_water_intrusion", "count_ventilation_faults"),
@@ -63,10 +63,10 @@ BC_LABELS_TABLE <- replace(
 
 # Footnote text defining the combined flags and the defect count
 BC_NOTE <- paste0(
-  "Any moisture-related condition: mold or water damage, poor moisture rating or any ",
-  "water intrusion. Ventilation system defects: blocked air intakes, dampers not ",
-  "working, debris in air ducts, debris in air intakes. Any ventilation-related ",
-  "condition: air intake hazard, poor ventilation rating or any ventilation system defect.")
+  "One or more moisture-related faults: mold or water damage, poor moisture rating or any ",
+  "water intrusion. Ventilation system issues: blocked air intakes, dampers not ",
+  "working, debris in air ducts, debris in air intakes. One or more ventilation-related ",
+  "faults: air intake hazard, poor ventilation rating or any ventilation system issue.")
 
 ## ===============================================
 #' Derived flags ----

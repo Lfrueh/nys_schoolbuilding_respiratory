@@ -1,7 +1,7 @@
 label,All cases,City,Rural,Suburb,Town,Unknown
 Cases,"681,776","151,055","116,101","312,657","101,893",70
 High-confidence district assignment,"550,227 (80.7)","147,339 (97.5)","60,000 (51.7)","262,314 (83.9)","80,506 (79.0)",68 (97.1)
-Only one school serving the age (no matching rule needed),"289,485 (42.5)","21,583 (14.3)","94,752 (81.6)","106,879 (34.2)","66,268 (65.0)",3 (4.3)
+Only one school serving the age (no matching rule needed),"289,485 (42.5)","21,583 (14.3)","94,752 (81.6)","106,879 (34.2)","66,268 (65.0)",3 (4.29)
 Several candidate schools (matched by weighting),"392,291 (57.5)","129,472 (85.7)","21,349 (18.4)","205,778 (65.8)","35,625 (35.0)",67 (95.7)
 Matched building (not a campus-level link),"649,004 (95.2)","145,693 (96.5)","101,341 (87.3)","305,223 (97.6)","96,688 (94.9)",59 (84.3)
 "Distance to assigned school, km: median (90th percentile)",1.3 (5.7),0.8 (2.4),4.4 (10.5),1.2 (3.6),1.4 (6.5),0.7 (1.3)

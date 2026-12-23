@@ -20,6 +20,7 @@ library(flextable)
 library(here)
 
 source(here("R", "00_helper_functions", "building_conditions.R"))   # condition names, order, notes
+source(here("R", "00_helper_functions", "number_format.R"))
 source(here("R", "00_helper_functions", "docx_metadata.R"))   # blank the user name in Word properties
 
 DESC_DIR <- here("results", "analytic", "descriptives")
@@ -99,9 +100,9 @@ save_word(t1_ft, "table1_cases.docx")
 # Conditions in table order (building_conditions.R): moisture, then ventilation
 t2_cols <- c(BC_ORDER, "pct_built_before_1950", "median_year_built")
 t2_labels <- c("Mold / water damage", "Poor moisture rating", "Any water intrusion",
-               "2+ water issues", "Any moisture",
-               "Air intake hazard", "Poor vent. rating", "Any vent. defect",
-               "2+ vent. defects", "Any vent.",
+               "2+ water issues", "1+ moisture faults",
+               "Air intake hazard", "Poor vent. rating", "Any vent. issue",
+               "2+ vent. issues", "1+ vent. faults",
                "Built before 1950, %", "Median year built")
 t2_top <- c(rep("Moisture", 5), rep("Ventilation", 5), rep("Year built", 2))
 
@@ -111,7 +112,7 @@ t2_top <- c(rep("Moisture", 5), rep("Ventilation", 5), rep("Year built", 2))
 t2_data <- read_csv(file.path(DESC_DIR, "table_conditions_by_school_traits.csv"),
                     show_col_types = FALSE) |>
   filter(unit == "Cases") |>
-  mutate(across(all_of(setdiff(t2_cols, "median_year_built")), \(x) sprintf("%.1f", x)),
+  mutate(across(all_of(setdiff(t2_cols, "median_year_built")), fmt_sig),
          median_year_built = sprintf("%.0f", median_year_built),
          N = scales::comma(n))
 t2 <- map(unique(t2_data$characteristic), \(ch) {
